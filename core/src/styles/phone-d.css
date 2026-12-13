@@ -236,6 +236,14 @@ header.top.no-title { justify-content: flex-end; }
 .mobile-frame .phone main.stage { flex: 1 1 auto; min-height: 0; overflow: visible; }
 .mobile-frame .head-pills .chip { display: none; }
 
+/* Desktop placeholder (/shelf, /ritual deep links): desktop-c.css's bare
+   .stage rule (width min(620px,100%)) leaks into main.stage and pins the
+   placeholder block left. Span the full width so .ph centres on desktop.
+   Mobile unaffected — PhoneD never renders above 900px. */
+@media (min-width: 901px) {
+  .mobile-frame .phone main.stage { width: 100%; }
+}
+
 /* ---------- D variant ONLY: reference-style floating glass navbar ----------
    No outer bar. Frosted circle (Today) + grouped translucent pill
    (Archive/Ritual) + selected item as TRANSLUCENT smoked glass:

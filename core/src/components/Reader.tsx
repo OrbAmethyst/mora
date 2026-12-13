@@ -18,6 +18,9 @@ interface Props {
   state: MoraState;
   setState: React.Dispatch<React.SetStateAction<MoraState>>;
   onBack: () => void;
+  /** URL sync for the version toggle — App replaces (never pushes) the
+      /read/:slug entry so browser/native back still lands on Detail. */
+  onVersionChange?: (v: Version) => void;
   onToggleTheme: () => void;
 }
 
@@ -25,7 +28,7 @@ function words(p: string): number {
   return p.split(/\s+/).filter(Boolean).length;
 }
 
-export function Reader({ story, initialVersion, state, setState, onBack, onToggleTheme }: Props) {
+export function Reader({ story, initialVersion, state, setState, onBack, onVersionChange, onToggleTheme }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const gateRef = useRef<HTMLDivElement>(null);
   const saveTimer = useRef<number | undefined>(undefined);
@@ -106,6 +109,7 @@ export function Reader({ story, initialVersion, state, setState, onBack, onToggl
   const switchVersion = (v: Version) => {
     if (v === version) return;
     setVersion(v);
+    onVersionChange?.(v);
     setGateDismissed(v === "full" || savedMini > gateFrac + 0.02);
     setFrac(0);
     setFinished(false);
