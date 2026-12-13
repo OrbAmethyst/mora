@@ -246,7 +246,7 @@ no nav pill — adding one needs a new decision).
 - **Shipped (13 Dec 2026):** GitHub `OrbAmethyst/mora` (private, repo root =
   workspace; screenshots/node_modules/dist gitignored) connected to Vercel
   project `xero3/mora` with rootDirectory `core` — pushes auto-deploy.
-  Production: https://mora-gamma.vercel.app (deploy CLI from repo root,
+  Production: https://morareading.vercel.app (deploy CLI from repo root,
   not from `core/`; rootDirectory resolves against the upload). Audits run
   same day: Impeccable critique + technical audit, mobile-native baseline
   fixes (tap-highlight, overscroll, safe-area dock padding, 44px targets,
