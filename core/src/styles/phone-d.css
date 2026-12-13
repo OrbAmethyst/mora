@@ -127,7 +127,7 @@ main.stage { position: relative; z-index: 10; flex: 1; display: flex; flex-direc
 .fan-card {
   position: absolute; inset: 0; width: 280px; height: 410px; border-radius: 32px; overflow: hidden;
   border: none; cursor: pointer; background: #1c1c1e; padding: 0;
-  transition: transform 520ms cubic-bezier(.22,1,.36,1), opacity 420ms ease-out, box-shadow .52s ease, filter .4s ease;
+  transition: transform 520ms cubic-bezier(.22,1,.36,1), opacity 420ms ease-out, box-shadow .52s ease;
   transform-origin: center 80%; will-change: transform, opacity;
 }
 /* Rim ring (approved from TEST rimring.html, 13 Dec 2026): masked 1.5px
@@ -146,6 +146,9 @@ main.stage { position: relative; z-index: 10; flex: 1; display: flex; flex-direc
   background: linear-gradient(165deg, rgba(255,255,255,.95), rgba(255,255,255,.5) 28%, rgba(255,255,255,.26) 55%, rgba(255,255,255,.68));
 }
 .fan-card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; display: block; }
+/* Side-card dimming as an opacity layer instead of an animated brightness()
+   filter over the photo — same look, compositor-cheap while flipping. */
+.fan-card .card-dim { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity .4s ease; pointer-events: none; }
 .card-top { position: absolute; inset: 0 0 auto 0; padding: 14px; display: flex; justify-content: space-between; gap: 8px; }
 .card-top .tag { padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .card-bottom {

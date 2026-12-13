@@ -55,7 +55,7 @@ export default function App() {
     <div className="mora-root" data-theme={state.theme} data-screen={screen}>
       {screen !== "home" && (
         <>
-          <div key={ambient.slug} className="app-amb" style={{ backgroundImage: `url(${ambient.thumbImg})` }} aria-hidden="true" />
+          <div key={ambient.slug} className="app-amb" style={{ backgroundImage: `url(${ambient.ambImg})` }} aria-hidden="true" />
           <div className="app-veil" aria-hidden="true" />
         </>
       )}
@@ -80,9 +80,9 @@ export default function App() {
           onToggleTheme={toggleTheme}
         />
       ) : view === "library" ? (
-        <PlaceholderScreen tab="shelf" theme={state.theme} img={ambient.thumbImg} onNavigate={setView} onToggleTheme={toggleTheme} />
+        <PlaceholderScreen tab="shelf" theme={state.theme} img={ambient.ambImg} onNavigate={setView} onToggleTheme={toggleTheme} />
       ) : view === "progress" ? (
-        <PlaceholderScreen tab="ritual" theme={state.theme} img={ambient.thumbImg} onNavigate={setView} onToggleTheme={toggleTheme} />
+        <PlaceholderScreen tab="ritual" theme={state.theme} img={ambient.ambImg} onNavigate={setView} onToggleTheme={toggleTheme} />
       ) : (
         <Home
           state={state}

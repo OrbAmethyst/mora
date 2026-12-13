@@ -56,7 +56,7 @@ function DesktopHome({ state, active, setActive, onOpenDetail, onToggleTheme }: 
       transform: center
         ? "translateX(0) translateY(0) rotate(0deg) scale(1)"
         : `translateX(${off * 185}px) translateY(18px) rotate(${off * 6}deg) scale(.9)`,
-      opacity: 1, filter: center ? "none" : "brightness(.84)", zIndex: center ? 30 : 10,
+      opacity: 1, zIndex: center ? 30 : 10,
       /* glow/drop only — edge ring is the CSS rim ring (.fan-card-d::after) */
       boxShadow: `0 ${center ? 36 : 20}px ${center ? 80 : 44}px -18px rgba(${s.glow},${center ? ".65" : ".4"}), 0 10px 28px -10px rgba(0,0,0,.35)`,
     };
@@ -64,7 +64,7 @@ function DesktopHome({ state, active, setActive, onOpenDetail, onToggleTheme }: 
 
   return (
     <div className="desktop-root desktop-c" data-theme={theme}>
-      <img key={story.remoteImg} className="amb-img" src={story.remoteImg} alt="" aria-hidden="true" />
+      <img key={story.ambImg} className="amb-img" src={story.ambImg} alt="" aria-hidden="true" />
       <div className="amb-veil" aria-hidden="true" />
 
       <header className="c-nav">
@@ -86,7 +86,8 @@ function DesktopHome({ state, active, setActive, onOpenDetail, onToggleTheme }: 
           <div className="stage" aria-label="Today's curated reads">
             {STORIES.map((s, i) => (
               <button key={s.slug} type="button" className="fan-card-d" style={cardStyle(i)} aria-label={`${s.title}, ${s.minutes} min read`} onClick={() => setActive(i)}>
-                <img src={s.remoteImg} alt="" draggable={false} />
+                <img src={s.remoteImg} alt="" draggable={false} decoding="async" />
+                <span className="card-dim" style={{ opacity: i === active ? 0 : 0.16 }} />
                 <span className="card-top-d">
                   <span className="tag card-pill-d">{s.genre}</span>
                   <span className="tag card-pill-d">{s.minutes} min</span>

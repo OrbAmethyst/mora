@@ -44,7 +44,6 @@ export function PhoneD({ stories, theme, onToggleTheme, active, setActive, onOpe
         ? "translateX(0) translateY(0) rotate(0deg) scale(1)"
         : `translateX(${off * 118}px) translateY(14px) rotate(${off * 6}deg) scale(.92)`,
       opacity: 1,
-      filter: center ? "none" : "brightness(.82)",
       zIndex: center ? 30 : 10,
       /* coloured glow shadow; edge ring is the CSS rim ring (.fan-card::after) */
       boxShadow: `0 ${center ? 30 : 16}px ${center ? 64 : 36}px -14px rgba(${s.glow},${center ? ".60" : ".38"}), 0 8px 22px -8px rgba(0,0,0,.30)`,
@@ -65,7 +64,7 @@ export function PhoneD({ stories, theme, onToggleTheme, active, setActive, onOpe
             />
           ))}
         </div>
-        <div className="halo" aria-hidden="true"><img key={story.remoteImg} src={story.remoteImg} alt="" /></div>
+        <div className="halo" aria-hidden="true"><img key={story.ambImg} src={story.ambImg} alt="" /></div>
 
         <header className="top no-title">
           <div className="head-pills">
@@ -102,7 +101,8 @@ export function PhoneD({ stories, theme, onToggleTheme, active, setActive, onOpe
                   aria-label={`${s.title}, ${s.minutes} min read`}
                   onClick={() => (i === active ? onOpenDetail(s.slug) : setActive(i))}
                 >
-                  <img src={s.remoteImg} alt="" draggable={false} />
+                  <img src={s.remoteImg} alt="" draggable={false} decoding="async" />
+                  <span className="card-dim" style={{ opacity: i === active ? 0 : 0.18 }} />
                   <span className="card-top">
                     <span className="tag card-pill">{s.genre}</span>
                     <span className="tag card-pill">{s.minutes} min</span>

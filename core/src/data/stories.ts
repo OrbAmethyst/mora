@@ -1,7 +1,10 @@
-import stillCover from "../assets/still-water-cabin-cover.jpg";
-import thumbTimberline from "../assets/thumb-timberline.jpg";
-import thumbClay from "../assets/thumb-clay.jpg";
-import thumbStill from "../assets/thumb-still.jpg";
+import stillCover from "../assets/still-water-cabin-cover.webp";
+import thumbTimberline from "../assets/thumb-timberline.webp";
+import thumbClay from "../assets/thumb-clay.webp";
+import thumbStill from "../assets/thumb-still.webp";
+import ambTimberline from "../assets/amb-timberline.webp";
+import ambClay from "../assets/amb-clay.webp";
+import ambStill from "../assets/amb-still.webp";
 import timberlineTxt from "../content/first-light-on-the-timberline.md.txt?raw";
 import clayTxt from "../content/patience-of-wet-clay.md.txt?raw";
 import stillTxt from "../content/still-water-cabin.md.txt?raw";
@@ -30,8 +33,12 @@ export interface Story {
   likes: number;
   /** large detail cover (Still Water: generated baked-text cover) */
   coverImg: string;
-  /** card thumbnail + ambient (no baked text; = coverImg for the other two) */
+  /** card thumbnail (no baked text; = coverImg for the other two) */
   thumbImg: string;
+  /** tiny 320px derivative for the blurred ambient washes (Home amb-img,
+      mobile halo, app-amb) — same colour field, a fraction of the bytes
+      and GPU raster cost of blurring the full artwork (13 Dec 2026 perf). */
+  ambImg: string;
   glow: string; // "r,g,b"
   remoteImg: string; // card artwork: local thumb for Timberline/Clay; Still Water still the exact TEST SET_B lh3 url (login-gated for anonymous agents)
   excerpt: string;
@@ -104,6 +111,7 @@ const RAW: RawStory[] = [
     likes: 186,
     coverImg: thumbTimberline,
     thumbImg: thumbTimberline,
+    ambImg: ambTimberline,
     remoteImg: thumbTimberline, // user-supplied mountain sunrise thumb (13 Dec 2026), local
     excerpt: 'Why the quiet hour before sunrise above the tree line resets our sense of scale.',
     glow: "232,168,108",
@@ -126,6 +134,7 @@ const RAW: RawStory[] = [
     likes: 143,
     coverImg: thumbClay,
     thumbImg: thumbClay,
+    ambImg: ambClay,
     remoteImg: thumbClay, // user-supplied potter thumb (13 Dec 2026), local
     excerpt: 'What throwing stoneware by hand teaches an impatient mind about unhurried repetition.',
     glow: "196,120,84",
@@ -148,6 +157,7 @@ const RAW: RawStory[] = [
     likes: 214,
     coverImg: stillCover,
     thumbImg: thumbStill,
+    ambImg: ambStill,
     remoteImg: thumbStill, // local cabin artwork — the old lh3 URL now 302s to a Google login page
     excerpt: 'Three quiet evenings by a still mountain lake with only a lantern and a notebook.',
     glow: "88,138,118",
