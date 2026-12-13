@@ -100,9 +100,8 @@ button { font: inherit; }
 .card-author-d { font-size: 13px; opacity: .85; margin-bottom: 4px; }
 .card-title-d { font-family: "Instrument Serif", Georgia, serif; font-size: 30px; line-height: 34px; font-weight: 400; }
 .dots-d { display: flex; gap: 6px; }
-.dots-d button { width: 44px; height: 44px; border-radius: 999px; border: none; padding: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.dots-d button::after { content: ""; width: 7px; height: 7px; border-radius: 999px; background: var(--ink2); opacity: .4; transition: all .3s ease; }
-.dots-d button.on::after { width: 24px; opacity: 1; background: var(--ink); }
+.dots-d button { width: 7px; height: 7px; border-radius: 999px; border: none; padding: 0; background: var(--ink2); opacity: .4; cursor: pointer; transition: all .3s ease; }
+.dots-d button.on { width: 24px; opacity: 1; background: var(--ink); }
 
 .footer-d { position: relative; z-index: 10; text-align: center; padding: clamp(48px, 8vh, 80px) 24px 44px; color: var(--ink2); font-size: 13px; }
 svg.dic { width: 18px; height: 18px; flex-shrink: 0; }
