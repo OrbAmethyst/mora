@@ -10,3 +10,5 @@ TEST/screenshots/
 # misc
 *.log
 .DS_Store
+.vercel
+.env*
