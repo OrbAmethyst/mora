@@ -243,7 +243,7 @@ no nav pill — adding one needs a new decision).
   Today circle keeps its Liquid Glass frame even when inactive
   (`.circle-item` glass base in phone-d.css). Detail/Reader stay
   immersive; desktop C has no dock.
-- **Shipped (13 Dec 2026):** GitHub `OrbAmethyst/mora` (private, repo root =
+- **Shipped (13 Dec 2026):** GitHub `OrbAmethyst/mora` (public, repo root =
   workspace; screenshots/node_modules/dist gitignored) connected to Vercel
   project `xero3/mora` with rootDirectory `core` — pushes auto-deploy.
   Production: https://morareading.vercel.app (deploy CLI from repo root,
@@ -254,3 +254,12 @@ no nav pill — adding one needs a new decision).
   flags (brand fonts, --spring easing) accepted as intentional tokens.
   Open product calls: mobile Home primary action vs locked no-CTA
   Mobile D; Shelf/Ritual contents when specced.
+- **Safari desktop veil fix (13 Dec 2026):** WebKit paints the z-auto ambient
+  veil over the non-positioned `.c-main` grid, washing out headline/sub/
+  microline (wordmark survived via `z-index: 30`). Fixed WebKit-only in
+  `desktop-c.css`: `@supports (font: -apple-system-body)` raises `.c-main`
+  to `position: relative; z-index: 10`. Probe-verified: query is true in
+  Safari 27.2 (macOS+iOS), false in Chrome/Firefox; `-webkit-touch-callout`
+  reads false on macOS Safari and must not be used as the gate. Chrome
+  computed style unchanged (`static`/`auto`); verified visually in Safari
+  light + dark.

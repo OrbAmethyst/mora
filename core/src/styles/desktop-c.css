@@ -110,6 +110,16 @@ svg.dic { width: 18px; height: 18px; flex-shrink: 0; }
 .desktop-c { height: 100dvh; margin-top: 0; overflow: hidden; display: flex; flex-direction: column; }
 .desktop-c .amb-veil { background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 48%, transparent), color-mix(in srgb, var(--bg) 90%)); }
 .desktop-c .c-nav { position: relative; z-index: 30; display: flex; align-items: center; justify-content: space-between; padding: 64px clamp(16px, 2.5vw, 32px) 6px; flex-shrink: 0; }
+/* Safari/WebKit only: grid items don't paint above the z-auto ambient veil
+   there (Blink does), so the veil washes over the headline copy. Raise the
+   main column in WebKit only — Chromium/Firefox keep the current painting.
+   Detection: `font: -apple-system-body` is true in Safari (macOS+iOS),
+   false in Chrome/Firefox (verified by probe, 13 Dec 2026). Note:
+   `-webkit-touch-callout: none` reads false on macOS Safari (iOS-only
+   property), so it must NOT be used as the gate here. */
+@supports (font: -apple-system-body) {
+  .desktop-c .c-main { position: relative; z-index: 10; }
+}
 .desktop-c .c-main {
   flex: 1; min-height: 0; width: 100%; max-width: 1440px; margin: 0 auto;
   padding: 10px clamp(16px, 2.5vw, 32px) clamp(16px, 3vh, 32px);
