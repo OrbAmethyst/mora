@@ -233,4 +233,24 @@ no nav pill — adding one needs a new decision).
   "Craft", Still Water "Mystery" — replacing the Featured / Up Next /
   Warm-up badges (the `tag` field is deleted from stories.ts). Minutes
   pill (top-right) unchanged. Detail page still shows genre too.
-- **Persistent navbar (approved + applied 13 Dec 2026, source test\n  `TEST/navbar.html`):** shared `DockNav` (`components/Dock.tsx`) pinned\n  in-flow at the phone bottom across Home/Shelf/Ritual — smoked selection\n  follows the screen. Archive renamed to Shelf; Shelf/Ritual render\n  disconnected placeholders ("coming in the next build / under progress")\n  via `PlaceholderScreen` in Screens.tsx; the real Library/Progress\n  screens are parked there (not rendered) until contents are specced.\n  Today circle keeps its Liquid Glass frame even when inactive\n  (`.circle-item` glass base in phone-d.css). Detail/Reader stay\n  immersive; desktop C has no dock.
+- **Persistent navbar (approved + applied 13 Dec 2026, source test
+  `TEST/navbar.html`):** shared `DockNav` (`components/Dock.tsx`) pinned
+  in-flow at the phone bottom across Home/Shelf/Ritual — smoked selection
+  follows the screen. Archive renamed to Shelf; Shelf/Ritual render
+  disconnected placeholders ("coming in the next build / in progress")
+  via `PlaceholderScreen` in Screens.tsx; the real Library/Progress
+  screens are parked there (not rendered) until contents are specced.
+  Today circle keeps its Liquid Glass frame even when inactive
+  (`.circle-item` glass base in phone-d.css). Detail/Reader stay
+  immersive; desktop C has no dock.
+- **Shipped (13 Dec 2026):** GitHub `OrbAmethyst/mora` (private, repo root =
+  workspace; screenshots/node_modules/dist gitignored) connected to Vercel
+  project `xero3/mora` with rootDirectory `core` — pushes auto-deploy.
+  Production: https://mora-gamma.vercel.app (deploy CLI from repo root,
+  not from `core/`; rootDirectory resolves against the upload). Audits run
+  same day: Impeccable critique + technical audit, mobile-native baseline
+  fixes (tap-highlight, overscroll, safe-area dock padding, 44px targets,
+  theme-color sync on toggle), verification 33/33 checks pass. Detector
+  flags (brand fonts, --spring easing) accepted as intentional tokens.
+  Open product calls: mobile Home primary action vs locked no-CTA
+  Mobile D; Shelf/Ritual contents when specced.
