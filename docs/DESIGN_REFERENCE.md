@@ -1,0 +1,236 @@
+# Mora — Design Reference (canonical, do not improvise from memory)
+
+Last verified against code: 13 Dec 2026. If this doc and code disagree, code wins — then update this doc.
+**Variant naming warning:** "Mobile A/B/C/D" and "Desktop A/B/C/D" are two separate series.
+Desktop C ≠ Mobile C. Desktop build is locked to **Desktop C**. Mobile build is locked to **Mobile D**.
+
+## 0. Where things live
+
+| Thing | Location |
+|---|---|
+| Core web MVP (earlier loop: Today/Reader/Completion/Library/Progress) | `core/` (Vite app) |
+| Canonical logic (stamina engine, pure TS) | `core/src/lib/stamina.ts` — ports 1:1 to Kotlin `:shared` later |
+| Variant lab (all mobile + desktop variants) | `TEST/` (own Vite stack) |
+| Mobile variants sheet | `TEST/src/App.tsx` (Phones A–D in frames) |
+| Mobile single-screen entry | `TEST/src/mobile.tsx` → `/mobile.html` |
+| Desktop variants | `TEST/src/versions/Desktop{A,B,C,D}.tsx` + `Desktop{A,B,C,D}.css`, host `TEST/src/desktop.tsx` → `/desktop.html` (defaults to **C**) |
+| Story data (both sets) | `TEST/src/data/stories.ts` |
+| Original Stitch artwork + screens | `TEST/stitch-assets/` (see its README) |
+| Figma core file | `O6yDwW1CfMxQBym6lnlwDI` ("Mora") — D light frame `5:2`, D dark frame `8:2` |
+| Figma kit reference | iOS 27 Builder `nUf5LcN7jcPewLYFoOWub1` (community; duplicate before editing) |
+
+## 1. Mobile build — Variant D (locked)
+
+Base content = B set, navbar = reference floating cluster. Light theme default, per-phone
+theme toggle (top-right glass circle, sun in dark / moon in light).
+
+- **Canvas:** fills device width edge-to-edge (no side gaps/cropping), whole page scrolls
+  vertically as one page; **no horizontal scroll** (carousel keeps `touch-action: pan-y`).
+- **Top:** "Daily Curated / Today" header and streak pill are removed on the mobile entry.
+  (The A/B/C/D picker top-left in `mobile.html` is TEST harness only — never product UI.)
+- **Horizon halo:** active artwork blurred/saturated across the top, fading into the
+  background; plus a per-card ambient glow layer behind the carousel that crossfades
+  with the active story (glow colour per story in `stories.ts`).
+- **Carousel:** 280×410 cards, 32px continuous corners, no border (1px inset glass ring),
+  fanned: centre card front, side cards ±118px, rotate ∓6°, scale .92, brightness .82,
+  coloured glow shadow. Tap/dots/swipe to change. Card = artwork, smoked-glass pills
+  (tag top-left, minutes top-right), dark bottom scrim, author (sans 12) + serif title (27px).
+  **No** Essay/Craft/Journal kind pill anywhere.
+- **Below cards:** position dots (active = elongated pill) + one-line excerpt, centred.
+- **No Begin CTA and no stamina bar on Mobile D** (those existed only on Mobile A).
+- **Navbar (the D signature):** floating cluster pinned to the **bottom** on mobile
+  (fixed, safe-area padding, fade gradient behind, 128px clearance above it):
+  - Today = 48px frosted circle (sun icon); Archive/Ritual = grouped glass pill with labels.
+  - Selected item = lens glass per §3 (light: dark smoked vertical gradient;
+    dark: bright white vertical gradient, dark text), gradient rim + gloss.
+    (In core the dock selection follows §3; TEST keeps its earlier values.)
+  - Taps switch the selected item (visual state demo in TEST).
+- **Themes:** light `#F2F2F7` bg / dark `#0A0A0C`; glass swaps via `[data-theme]` tokens.
+
+Mobile A/B/C for reference only: A = Obsidian set A + CTA + stamina capsule + glass dock;
+B = Horizon set B + always-dark smoked dock (centre book button); C = B + A's glass dock
+with HIG labels/44pt targets. Do not build on these.
+
+## 2. Desktop build — Variant C (locked)
+
+Minimal split layout, **everything fits one screen (100dvh, no scroll)** on desktop.
+Opens by default in `/desktop.html` (toggle top-left A/B/C/D is TEST harness only).
+
+- **Chrome:** wordmark "Mora" (Instrument Serif, plain text) top-left; theme circle
+  (glass, icon uses theme ink — white in dark) top-right. No nav tabs, no pills.
+- **Grid:** container max 1440px, side padding `clamp(16px, 2.5vw, 32px)` (right side
+  +56px internal compensation for card overflow so *visible* outer strips are equal),
+  columns `1fr / 1.05fr`, gap `clamp(40px, 6vw, 96px)` — freed side space goes to the middle.
+- **Left (copy):** H1 "Read a little. / Finish something every day." (Instrument Serif,
+  clamp 42–70px), one-line sub ("One short read a day, sized to what you can finish."),
+  **Begin CTA** (smoked translucent glass pill, label = active story minutes, book icon),
+  stamina microline ("2 · 3 · 5 · 10 · 15 min — grows as you finish"). Nothing else.
+- **Right (carousel):** same fanned cards as mobile scaled by viewport
+  (`width: min(330px, 31vw, 44dvh)`, aspect 340/505, ±185px/rotate 6°/scale .9),
+  dots below, no excerpt paragraph.
+- **Backdrop:** active artwork blurred full-bleed (opacity .45 light / .34 dark) +
+  veil gradient (48%→90% page bg) so text stays legible.
+- Under 900px: single column, stacked, page scrolls.
+
+Desktop A (original fuller: nav cluster, stamina bar, shelf, ritual) and B (centred
+minimal) and D (bottom-anchored vertical stack) are reference only — do not build on them.
+
+## 3. Liquid Glass recipe (web, used by every variant above)
+
+**Canonical = Mobile D (`TEST/src/index.css`, the `mobile.html` screen), per
+user decision 13 Dec 2026.** Everything below is applied uniformly in
+`core/` (index.css, styles/desktop-c.css, styles/phone-d.css).
+
+1. Regular glass: `linear-gradient(155deg, white .62, white .30 50%, white .48)`
+   light / `white .16, .06 50%, .11` dark; border `white .72` light / `.18`
+   dark; `box-shadow: inset 0 1.5px 0 rgba(255,255,255,.92), inset 0 -1px 0
+   rgba(255,255,255,.42), 0 8px 24px -8px rgba(20,20,20,.10)` light, and
+   `inset 0 1px 0 .28, inset 0 -1px 0 .08, 0 10px 28px -8px rgba(0,0,0,.45)`
+   dark. No rim ring on controls, no side lights, no volume layers.\n   (Exception: home artwork cards carry the masked gradient rim ring —\n   see §7, approved 13 Dec 2026.)
+2. Primary / smoked: `165deg rgba(32,32,34,.88) -> rgba(16,16,18,.92)`,
+   border `white .22`, `inset 0 1px 0 white .34` + `0 10px 24px -8px`.
+   Dark theme inverts to the white lens `165deg rgba(252,251,249,.92) ->
+   rgba(236,233,226,.88)`, border `white .65`, `inset 0 1px 0 white .9`.
+3. Card pill: `155deg rgba(24,24,26,.72) -> rgba(16,16,18,.64)`, border
+   `white .26`, `inset 0 1px 0 white .34` + `inset 0 -1px 0 white .10`.
+4. Selected pill (dock / toggle / chips): light theme smoked
+   `160deg rgba(32,32,36,.74) -> rgba(22,22,26,.62)`; dark theme white
+   `160deg rgba(255,255,255,.88) -> .68`; `inset 0 1.5px 0 white .5/.95` +
+   `0 12px 26px -10px`.
+5. **Blur: `blur(20px)` on every control** (user-set 13 Dec 2026), keeping
+   each control's saturate/brightness: regular glass
+   `blur(20px) saturate(210%) brightness(1.04)`, primary / smoked / card pill
+   `blur(20px) saturate(190%)`, dock + selected pill
+   `blur(20px) saturate(190%) brightness(1.05)`, mobile toggle
+   `blur(20px) saturate(180%)`. Apple publishes no numeric blur cap (HIG >
+   Materials > Liquid Glass); 20px sits inside the community iPhone band
+   (<=40px). Blur only reads where the backdrop has texture (artwork,
+   ambient field) — over the flat `--bg` any radius looks identical, which is
+   why the light fill was dropped from `.72` to `.62` so the frost shows.
+   **Source rule (found 13 Dec 2026): declare the standard property only.**
+   A `-webkit-backdrop-filter` twin makes the CSS minifier drop the standard
+   declaration from dist, and Chrome ignores the prefixed one — computed
+   `backdrop-filter` was `none` on every control until the twins were removed
+   (the minifier then emits both forms itself). Detail screen ambient/veil
+   run at home strength (0.45 light / 0.34 dark, veil 48%->90%) so Detail
+   glass has texture to frost; reader/library/progress stay faint for text.
+6. **Mobile viewport layout (fixed 13 Dec 2026 after on-device test):** the
+   phone fills the real viewport height — `.mobile-root`/`.mobile-frame`/
+   `.phone-col`/`.phone` form a `min-height: 100dvh` flex column (not the
+   capped 852px test frame), `main.stage` is `flex: 1 1 auto` and centers the
+   carousel, and the dock is in flow at the bottom (no fixed positioning).
+   On short screens the column grows past 100dvh and the page scrolls as one
+   page. Verified at 412x915 and 360x740: no horizontal overflow, no void
+   between excerpt and dock.
+7. Layers per control: backdrop + body + content (3). Glass is the control
+   layer only. `prefers-reduced-transparency` -> solid fills (present).
+   No SVG displacement lens.
+   Native later: iOS system Liquid Glass (iOS 26+); Android Haze/Kyant with
+   these values.
+
+## 4. Tokens (canonical sources)
+
+- **Type:** Instrument Serif (display/titles) + Plus Jakarta Sans (UI) on web.
+  Native iOS: SF Pro/New York system text styles. Ramp (HIG Large): 34/41, 28/34, 22/28,
+  20/25, 17/22 semibold headline, 17/22 body, 15/20, 13/18, 12/16, 11/13 (pt/leading).
+- **Colour:** HIG system colours post-WWDC25 (systemBlue `#0088FF` light / `#0091FF` dark),
+  referenced semantically (label, secondary label, fill, separator…), light/dark pairs.
+  Verified via `hig-mcp` (`hig_get_tokens`) and iOS 27 Builder Figma variables.
+- **Layout:** 8pt spacing grid (4/8/12/16/20/24/32/40/48), margins 16/20, 44pt min targets,
+  continuous corners (concentric radii), card radius 32 (mobile) as in specs above.
+
+## 5. Content (stories.ts, both sets)
+
+Set B (mobile D + desktop C): *First Light on the Timberline* — Elena Rostova, 4 min ·
+*Patience of Wet Clay* — Kenji Sato, 6 min · *Still Water Cabin* — Maren Solberg, 3 min.
+Set A: *The Architecture of Quiet Attention* — Clara Vance, 3 min ·
+*Letters from a Winter Lighthouse* — Julian Mercer, 5 min ·
+*Why We Remember Rain on Stone* — Soren Lindqvist, 2 min.
+Kind labels (Essay/Craft/Journal…) were removed everywhere by product decision\n— superseded 13 Dec 2026 for home cards only: the top-left card pill now\nshows the story's genre (see §7).
+
+## 6. Product logic (from core app, unchanged by variants)
+
+Stamina levels 2/3/5/10/15 min · 3 finishes at a level → up one · "too hard" → down one ·
+missed days freeze (never reset) · one finished read per day is the win metric ·
+reader resumes exact position · optional one-line reflection + difficulty feedback.
+
+## 7. Main build (`core/`) — decisions locked 13 Dec 2026
+
+Main implementation lives in `core/` (TEST remains the lab — do not ship from TEST).
+**No onboarding screen.** Home is a verbatim copy of the locked TEST builds
+(Desktop C ≥901px / Mobile D ≤900px; `core/src/styles/desktop-c.css` +
+`phone-d.css` are copied files — only TEST host/body lines were neutralised).
+Flow: Home → tap side card = shuffle only → Begin (desktop) opens Detail →
+Begin there opens Reader → Completion. Mobile D has no Begin button (locked),
+so tapping the CENTRE card opens Detail there. Archive/Ritual map to core
+Library/Progress (reachable via the mobile navbar; pure Desktop C chrome has
+no nav pill — adding one needs a new decision).
+
+- **Detail:** reference layout in Mora glass (author → serif title → blurb →
+  meta → CTA → ♥/shelf → About Author → illustration credit; large cover
+  opposite on desktop, stacked on mobile). **No read counter** (removed).
+  Genre on detail only. Secondary ♥/shelf are functional local toggles.
+- **Reader body:** Inter Light 300 — 20px desktop / 19px mobile, fixed
+  28px line-height both. No weight/size toggles in main.
+- **Halfway gate (mini only):** at ~50% of mini words, remainder blurs inline
+  (no popup, no reveal before it). Teaser in Newsreader Italic Light 300
+  (400 on mobile only, raised 44px, both cuts loaded):
+  “Are you enjoying the story? Would you like to…” Buttons: smoked
+  “Continue {n} min read” vs glass “Read the full story” (no minute label).
+- **Dynamic CTA:** Home desktop button reads simply “Open” (→ Detail).
+  Detail/Reader: Begin {n} min read → Continue · {pct}% → Read again,
+  from localStorage progress (per mini/full version). Finishing either
+  version records finish + reflection/difficulty via the stamina engine.
+  All buttons use the §3 recipe (gate base + rim/gloss/volume, hig-mcp
+  guardrails) uniformly in both themes.
+- **Stories:** texts verbatim in `core/src/content/*.md.txt` (metadata +
+  mini + expanded full). Still Water full 7,828w; Timberline/Clay fulls are
+  ~1.4k drafts (extend later if parity wanted).
+- **Artwork:** all three cards are local files — Timberline
+  (`thumb-timberline.jpg`), Clay (`thumb-clay.jpg`), Still Water
+  (`thumb-still.jpg`). The old Google `lh3` "aida" URL for Still Water now
+  302s to a login page, so the home card was black; it was replaced with the
+  local cabin thumb on 13 Dec 2026. Detail covers are local
+  (`still-water-cabin-cover.jpg` etc.). No remote artwork remains.
+- **Home ambient follows the carousel (fixed 13 Dec 2026):** mobile halo was
+  hardcoded to `stories[0]` in the TEST original — now bound to the active
+  story with a keyed crossfade (`haloIn`). Desktop `.amb-img` was already
+  keyed by `remoteImg` and verified switching.
+- **Non-home ambient is always a blurred wash:** `.app-amb` carries
+  `filter: blur(56px) saturate(1.55)` (same as home `.amb-img`), never a
+  sharp photo. Detail veil stays home-level (48%->90%).
+- **Full-story parsing (fixed 13 Dec 2026):** content files have two
+  `\n---\n` separators (metadata | mini | full); `splitTxt` now joins all
+  post-metadata parts before splitting on `### Full story`. Previously
+  `fullParas` was empty for every story, so "Read the full story" rendered
+  only the finish panel. Counts now: Timberline 24p/1442w, Clay 21p/1417w,
+  Still Water 212p/7611w; mini parsing unchanged (gate positions preserved).
+- **Reader finish panel gated on reaching the end:** "One line to keep" /
+  reflection renders only once `atEnd` latches (>=98.5% scrolled, or content
+  fits the viewport), for both mini-after-gate and full versions.
+  "Read the full story" opens the full text at its top (or saved full
+  position); nothing else appears mid-story.
+- **Reader version toggle (added 13 Dec 2026):** segmented Liquid Glass pill
+  in the reader header (`{minutes} min read` | `Full story`, dynamic per
+  story 3/4/6) switches versions at any time — before the gate, after
+  Continue, or after choosing Full (previously one-way, stuck). Unified
+  `switchVersion`: each version restores its own saved position (top if
+  none), resets finish/end latches, and returning to a pre-gate mini
+  re-engages the halfway gate. The gate buttons remain as the contextual
+  prompt; the toggle makes the choice freely reversible, so the gate is a
+  soft nudge rather than a forced one-way decision.
+- **TEST-only rule (user-set 13 Dec 2026): anything requested as a test is
+  built and stored in `TEST/` only** (own `.html` entry + `src/` files +
+  screenshots in `TEST/screenshots/`), never wired into `core/` until the
+  user approves it.
+- **Card rim ring (approved + applied 13 Dec 2026):** home cards (mobile
+  `.fan-card`, desktop `.fan-card-d`) carry a masked 1.5px gradient
+  `::after` rim ring (165deg white gradient, brighter top), replacing the
+  flat 1px inset ring; glow/drop shadows unchanged inline. Source test:
+  `TEST/rimring.html`. Controls keep the no-rim rule in §3.
+- **Genre on home cards (13 Dec 2026, supersedes "genre on Detail only"):**
+  top-left card pill shows the story genre — Timberline "Nature", Clay
+  "Craft", Still Water "Mystery" — replacing the Featured / Up Next /
+  Warm-up badges (the `tag` field is deleted from stories.ts). Minutes
+  pill (top-right) unchanged. Detail page still shows genre too.
+- **Persistent navbar (approved + applied 13 Dec 2026, source test\n  `TEST/navbar.html`):** shared `DockNav` (`components/Dock.tsx`) pinned\n  in-flow at the phone bottom across Home/Shelf/Ritual — smoked selection\n  follows the screen. Archive renamed to Shelf; Shelf/Ritual render\n  disconnected placeholders ("coming in the next build / under progress")\n  via `PlaceholderScreen` in Screens.tsx; the real Library/Progress\n  screens are parked there (not rendered) until contents are specced.\n  Today circle keeps its Liquid Glass frame even when inactive\n  (`.circle-item` glass base in phone-d.css). Detail/Reader stay\n  immersive; desktop C has no dock.

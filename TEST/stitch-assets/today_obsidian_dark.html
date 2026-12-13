@@ -1,0 +1,495 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Today — Vellum</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#1C1C1E',
+        'on-accent': '#FFFFFF',
+        'accent-soft': '#E5E5EA',
+        'stone-muted': '#636366',
+        'light-background': '#F2F2F7',
+        'light-on-background': '#000000',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#111111',
+        'light-surface-muted': '#E5E5EA',
+        'light-on-surface-muted': '#58585C',
+        'light-outline': '#D1D1D6',
+        'light-primary': '#000000',
+        'light-on-primary': '#FFFFFF',
+        'dark-background': '#0A0A0C',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#1C1C1E',
+        'dark-on-surface': '#F2F2F7',
+        'dark-surface-muted': '#2C2C2E',
+        'dark-on-surface-muted': '#98989F',
+        'dark-outline': '#38383A',
+        'dark-primary': '#FFFFFF',
+        'dark-on-primary': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '28px',
+        'xl': '32px',
+        'full': '999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Serif"', 'sans-serif'],
+        'headline': ['"Instrument Serif"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '35px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'headline-lg': ['32px', { lineHeight: '35px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'headline-md': ['26px', { lineHeight: '28px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'title-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '28px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '-0.01em', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '-0.01em', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '-0.01em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'carousel-spring': '480ms',
+        'ambient-crossfade': '600ms',
+        'theme-shift': '240ms',
+        'pill-press': '140ms',
+      },
+      transitionDelay: {
+        'carousel-spring': '0ms',
+        'ambient-crossfade': '0ms',
+        'theme-shift': '0ms',
+        'pill-press': '0ms',
+      },
+      transitionTimingFunction: {
+        'carousel-spring': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'ambient-crossfade': 'cubic-bezier(0.4, 0, 0.2, 1)',
+        'theme-shift': 'ease-out',
+        'pill-press': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    /* Native iOS Refractive Glass (Liquid Glass) */
+    .ios-glass {
+      backdrop-filter: blur(28px) saturate(210%) brightness(1.04);
+      -webkit-backdrop-filter: blur(28px) saturate(210%) brightness(1.04);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.38) 50%, rgba(255, 255, 255, 0.56) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow:
+        inset 0 1.5px 0 0 rgba(255, 255, 255, 0.92),
+        inset 0 -1px 0 0 rgba(255, 255, 255, 0.42),
+        0 8px 24px -8px rgba(20, 20, 20, 0.10),
+        0 1px 2px rgba(20, 20, 20, 0.04);
+    }
+    .dark .ios-glass {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 50%, rgba(255, 255, 255, 0.11) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 0 rgba(255, 255, 255, 0.08),
+        0 10px 28px -8px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Smoked refractive glass CTA pill */
+    .ios-glass-cta {
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      background: linear-gradient(165deg, rgba(32, 32, 34, 0.88) 0%, rgba(16, 16, 18, 0.92) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.34),
+        inset 0 -1px 0 0 rgba(255, 255, 255, 0.08),
+        0 10px 24px -8px rgba(20, 20, 20, 0.28);
+    }
+    .dark .ios-glass-cta {
+      background: linear-gradient(165deg, rgba(252, 251, 249, 0.92) 0%, rgba(236, 233, 226, 0.88) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
+        0 10px 26px -8px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Card-overlay refractive glass pills */
+    .card-glass-pill {
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      background: linear-gradient(155deg, rgba(24, 24, 26, 0.72) 0%, rgba(16, 16, 18, 0.64) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.34),
+        inset 0 -1px 0 0 rgba(255, 255, 255, 0.10);
+    }
+
+    /* Tactile spring physics for fanned carousel */
+    .fan-card {
+      transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease-out;
+      will-change: transform, opacity;
+      transform-origin: center 80%;
+    }
+
+    /* Ambient glow crossfade */
+    .ambient-layer {
+      transition: opacity 650ms cubic-bezier(0.4, 0, 0.2, 1), background 650ms cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body transition-colors duration-theme-shift ease-theme-shift antialiased selection:bg-accent/20">
+
+  <!-- Desktop Presentation Wrapper: centers the 393x852 iPhone frame over diffused artwork ambience -->
+  <div class="relative min-h-[884px] w-full flex items-center justify-center sm:py-gutter-xl sm:px-gutter-md overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Desktop outer ambient glow (sampled from active story artwork) -->
+    <div id="desktop-ambient" class="ambient-layer hidden sm:block fixed inset-0 opacity-60 dark:opacity-45 blur-3xl" aria-hidden="true"></div>
+
+    <!-- Mobile-First App Shell (393x852 iPhone 16 Pro proportions on desktop, full-bleed on mobile) -->
+    <div class="relative w-full sm:w-[393px] min-h-[884px] sm:min-h-[852px] sm:rounded-[46px] bg-light-background dark:bg-dark-background sm:border sm:border-light-outline sm:dark:border-dark-outline overflow-x-hidden flex flex-col justify-between transition-colors duration-theme-shift ease-theme-shift" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+      <!-- Dynamic Artwork Radial Glow behind Hero Carousel -->
+      <div id="hero-ambient" class="ambient-layer absolute inset-x-0 top-20 h-[480px] rounded-full blur-3xl opacity-80 dark:opacity-55" aria-hidden="true"></div>
+
+      <!-- Top Header -->
+      <header class="relative z-20 px-page-margin pt-gutter-lg pb-gutter-sm flex items-start justify-between gap-gutter-sm">
+        <div class="flex flex-col gap-0.5">
+          <span data-component-id="typography-label" data-component-type="typography" data-component-variant="label" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Daily Curated</span>
+          <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-light-on-background dark:text-dark-on-background">Today</h1>
+        </div>
+
+        <!-- Right Controls: Streak & Stamina Pill + Theme Switcher -->
+        <div class="flex items-center gap-gutter-sm pt-1">
+          <!-- COMPONENT: chip-with-icon -->
+          <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" aria-label="Current reading streak and stamina tier" class="ios-glass inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-light-on-surface dark:text-dark-on-surface font-label text-label-md transition-transform duration-pill-press ease-pill-press active:scale-95">
+            <span class="material-symbols-outlined text-[15px] text-light-on-surface dark:text-dark-on-surface" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span>
+            <span data-design-text-token="label-md" class="tabular-nums">6d streak · 3 min</span>
+          </button>
+
+          <!-- COMPONENT: button-icon (Theme Switcher) -->
+          <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Switch between Paper Stone light and Obsidian Dusk dark theme" class="ios-glass inline-flex items-center justify-center w-9 h-9 rounded-full text-light-on-surface dark:text-dark-on-surface transition-transform duration-pill-press ease-pill-press active:scale-95">
+            <span id="theme-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">light_mode</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content: Fanned Hero Card Carousel + Calm Editorial Footer -->
+      <main class="relative z-10 flex-1 flex flex-col justify-center gap-gutter-lg py-gutter-sm">
+
+        <!-- Fanned 3-Card Hero Carousel -->
+        <section aria-label="Today&#39;s curated reads" class="relative w-full h-[416px] flex items-center justify-center select-none touch-pan-y">
+          <div id="carousel-stage" class="relative w-[280px] h-[395px]">
+
+            <!-- Card 0: Featured (3 min read) -->
+            <article data-index="0" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" role="button" tabindex="0" aria-label="The Architecture of Quiet Attention, Featured, 3 min read" class="fan-card absolute inset-0 w-[280px] h-[395px] rounded-xl overflow-hidden border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface cursor-pointer">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAaDQVLFJYO3jdors3p-AmbYE7EY8ARBOnsWjgZr1o074rLBq9oKj8GkUscrqG_aZP-vG0wrFuxaKhxYBpWCTW61g5MOogeQrlx5t60WmmOSFcoyyo3q4L0Zkm4njp3RLMCF3VV3QMlI_8RAuyhYjFcDuByzEFDMATDNcnS1lrVJfH_G3_fKtgcLPOejPlZwBty2Em5cwbZFS8_eTcnlV31S1ZpQlnz9pz9DFkb6ERAGYi6t42GuGtD58MBYqp5" alt="Painterly botanical gouache illustration of wild olive branches and dried figs" class="w-full h-full object-cover pointer-events-none">
+              <!-- Top Floating Frosted Pills -->
+              <div class="absolute inset-x-0 top-0 p-gutter-md flex items-center justify-between gap-gutter-sm">
+                <span class="card-glass-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-light-on-primary font-label text-label-md">
+                  <span class="w-1.5 h-1.5 rounded-full bg-light-on-primary" aria-hidden="true"></span>
+                  <span data-design-text-token="label-md">Featured</span>
+                </span>
+                <span class="card-glass-pill inline-flex items-center px-3 py-1 rounded-full text-light-on-primary font-label text-label-md tabular-nums">
+                  <span data-design-text-token="label-md">3 min read</span>
+                </span>
+              </div>
+              <!-- Bottom Legibility Scrim + Serif Title -->
+              <!-- Bottom Legibility Scrim + Serif Title -->
+              <div class="absolute inset-x-0 bottom-0 pt-24 px-gutter-lg pb-gutter-lg bg-gradient-to-t from-dark-background via-dark-background/85 to-transparent flex flex-col gap-1.5">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Essay · Clara Vance</span>
+                <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface text-balance">
+                  The Architecture of Quiet Attention
+                </h2>
+              </div>
+            </article>
+
+            <!-- Card 1: Up Next (5 min read) -->
+            <article data-index="1" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" role="button" tabindex="0" aria-label="Letters from a Winter Lighthouse, Up Next, 5 min read" class="fan-card absolute inset-0 w-[280px] h-[395px] rounded-xl overflow-hidden border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface cursor-pointer">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBV4fnRPqlp3eL3PoN8q36Y8W37QZtOwXUS4qC8mLP3oQW-IfmuZPVLo4ppRwzngAQapLf5_Rc6vHKmNLJxjHZZFHX4nL2WCiMpw5faVk5soq564aeJaaA4QgB77P9_zzFEQOuEN17sn1jrWBPbh6J19Zol_OTHDR2jT0HHfrq_PK4lNt3O3i-zWhHaCtgRgGb7KNNlE1JU4kM2RBa7My-tb9wVedvfH2t0i-YIITEMJsJDaQ-mkadpTxQ4" alt="Painterly gouache illustration of misty sea cliffs and a distant lantern" class="w-full h-full object-cover pointer-events-none">
+              <div class="absolute inset-x-0 top-0 p-gutter-md flex items-center justify-between gap-gutter-sm">
+                <span class="card-glass-pill inline-flex items-center px-3 py-1 rounded-full text-light-on-primary font-label text-label-md">
+                  <span data-design-text-token="label-md">Up Next</span>
+                </span>
+                <span class="card-glass-pill inline-flex items-center px-3 py-1 rounded-full text-light-on-primary font-label text-label-md tabular-nums">
+                  <span data-design-text-token="label-md">5 min read</span>
+                </span>
+              </div>
+              <!-- Bottom Legibility Scrim + Serif Title -->
+              <div class="absolute inset-x-0 bottom-0 pt-24 px-gutter-lg pb-gutter-lg bg-gradient-to-t from-dark-background via-dark-background/85 to-transparent flex flex-col gap-1.5">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Dispatch · Julian Mercer</span>
+                <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface text-balance">
+                  Letters from a Winter Lighthouse
+                </h2>
+              </div>
+            </article>
+
+            <!-- Card 2: Warm-up (2 min read) -->
+            <article data-index="2" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" role="button" tabindex="0" aria-label="Why We Remember Rain on Stone, Up Next, 2 min read" class="fan-card absolute inset-0 w-[280px] h-[395px] rounded-xl overflow-hidden border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface cursor-pointer">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrD2KTFjUwKz1lyjAtKrquCQ9ZAhtLuClYd-Lblcr9Rrv2VxTP-TSh7M15WSnDWkFXn40fegSSwJJduTVA9vkjrX_eNNkpdgHN6JeswUdgVHuQhFmWo4aY74vpjoEYwZAHdFS5tKeiYet47WH071XhKImLKbhy-q-my5TQFcyvVQDplJJYx3y7xK41bqJA8RJHGcxfa3WOY19NO-icOkgwkwCLhtUIC7eACLX66FNa8zjdwe9OkoUfMjdjRv1Bw" alt="Painterly gouache illustration of autumn persimmons and wet river stones" class="w-full h-full object-cover pointer-events-none">
+              <div class="absolute inset-x-0 top-0 p-gutter-md flex items-center justify-between gap-gutter-sm">
+                <span class="card-glass-pill inline-flex items-center px-3 py-1 rounded-full text-light-on-primary font-label text-label-md">
+                  <span data-design-text-token="label-md">Up Next</span>
+                </span>
+                <span class="card-glass-pill inline-flex items-center px-3 py-1 rounded-full text-light-on-primary font-label text-label-md tabular-nums">
+                  <span data-design-text-token="label-md">2 min read</span>
+                </span>
+              </div>
+              <!-- Bottom Legibility Scrim + Serif Title -->
+              <div class="absolute inset-x-0 bottom-0 pt-24 px-gutter-lg pb-gutter-lg bg-gradient-to-t from-dark-background via-dark-background/85 to-transparent flex flex-col gap-1.5">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Field Note · Soren Lindqvist</span>
+                <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface text-balance">
+                  Why We Remember Rain on Stone
+                </h2>
+              </div>
+            </article>
+
+          </div>
+        </section>
+
+        <!-- Minimal Carousel Position Indicator -->
+        <div class="flex items-center justify-center gap-1.5 -mt-gutter-sm" role="tablist" aria-label="Story position">
+          <button type="button" data-dot="0" aria-label="Story 1" class="carousel-dot h-1.5 w-5 rounded-full bg-light-on-background dark:bg-dark-on-background transition-transform duration-pill-press"></button>
+          <button type="button" data-dot="1" aria-label="Story 2" class="carousel-dot h-1.5 w-1.5 rounded-full bg-light-outline dark:bg-dark-outline transition-transform duration-pill-press"></button>
+          <button type="button" data-dot="2" aria-label="Story 3" class="carousel-dot h-1.5 w-1.5 rounded-full bg-light-outline dark:bg-dark-outline transition-transform duration-pill-press"></button>
+        </div>
+
+        <!-- Active Story Excerpt, Stamina Progression & Primary Action -->
+        <section class="px-page-margin flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-sm text-center items-center">
+            <p id="story-excerpt" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted max-w-[310px] text-pretty">
+              How unhurried morning pages gently retrain a fragmented mind to linger on a single thought.
+            </p>
+
+            <!-- Primary CTA (Refractive Glass Capsule) -->
+            <button id="begin-reading-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="ios-glass-cta inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full text-light-on-primary dark:text-dark-on-primary font-label text-label-md transition-transform duration-pill-press ease-pill-press hover:opacity-95 active:scale-95">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_stories</span>
+              <span id="cta-label" data-design-text-token="label-md">Begin 3 min Read</span>
+            </button>
+          </div>
+
+          <!-- Progressive Stamina Ladder (Pure iOS Frosted Glass Capsule) -->
+          <div class="ios-glass rounded-full px-gutter-md py-2.5 flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted pl-1">Stamina</span>
+            <div class="flex items-center gap-1 font-label text-label-md tabular-nums">
+              <span data-design-text-token="label-md" class="px-2 py-0.5 rounded-full text-light-on-surface-muted dark:text-dark-on-surface-muted">2m</span>
+              <span data-design-text-token="label-md" class="px-2.5 py-0.5 rounded-full bg-light-surface/90 dark:bg-dark-surface/90 border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_2px_8px_-2px_rgba(20,20,20,0.12)]">3m</span>
+              <span data-design-text-token="label-md" class="px-2 py-0.5 rounded-full text-light-on-surface-muted dark:text-dark-on-surface-muted">5m</span>
+              <span data-design-text-token="label-md" class="px-2 py-0.5 rounded-full text-light-on-surface-muted dark:text-dark-on-surface-muted">10m</span>
+              <span data-design-text-token="label-md" class="px-2 py-0.5 rounded-full text-light-on-surface-muted dark:text-dark-on-surface-muted">15m</span>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Minimal Refractive-Glass Bottom Navigation Dock -->
+      <nav aria-label="Primary navigation" class="relative z-20 px-page-margin pb-gutter-lg pt-gutter-xs flex justify-center">
+        <div class="ios-glass inline-flex items-center gap-gutter-xs p-1.5 rounded-full">
+          <a href="#today" aria-current="page" class="ios-glass-cta inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-light-on-primary dark:text-dark-on-primary font-label text-label-md">
+            <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">wb_sunny</span>
+            <span data-design-text-token="label-md">Today</span>
+          </a>
+          <a href="#library" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-theme-shift">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">menu_book</span>
+            <span data-design-text-token="label-md">Archive</span>
+          </a>
+          <a href="#stamina" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-theme-shift">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">spa</span>
+            <span data-design-text-token="label-md">Ritual</span>
+          </a>
+        </div>
+      </nav>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const stories = [
+        {
+          excerpt: "How unhurried morning pages gently retrain a fragmented mind to linger on a single thought.",
+          cta: "Begin 3 min Read",
+          heroGlow: "radial-gradient(circle at 50% 42%, rgba(142, 142, 147, 0.24) 0%, rgba(99, 99, 102, 0.14) 45%, transparent 74%)",
+          desktopGlow: "radial-gradient(circle at 50% 45%, rgba(142, 142, 147, 0.24) 0%, rgba(72, 72, 74, 0.14) 40%, transparent 70%)"
+        },
+        {
+          excerpt: "Keeper's logs from a solitary headland, written across three weeks of North Atlantic gales.",
+          cta: "Begin 5 min Read",
+          heroGlow: "radial-gradient(circle at 50% 42%, rgba(110, 118, 128, 0.24) 0%, rgba(174, 174, 178, 0.16) 45%, transparent 74%)",
+          desktopGlow: "radial-gradient(circle at 50% 45%, rgba(110, 118, 128, 0.24) 0%, rgba(142, 142, 147, 0.14) 40%, transparent 70%)"
+        },
+        {
+          excerpt: "Why petrichor and cool slate unlock deeper autobiographical memory than any photograph.",
+          cta: "Begin 2 min Read",
+          heroGlow: "radial-gradient(circle at 50% 42%, rgba(99, 99, 102, 0.22) 0%, rgba(199, 199, 204, 0.18) 45%, transparent 74%)",
+          desktopGlow: "radial-gradient(circle at 50% 45%, rgba(99, 99, 102, 0.22) 0%, rgba(174, 174, 178, 0.14) 40%, transparent 70%)"
+        }
+      ];
+
+      let activeIndex = 0;
+      const cards = Array.from(document.querySelectorAll('.fan-card'));
+      const heroAmbient = document.getElementById('hero-ambient');
+      const desktopAmbient = document.getElementById('desktop-ambient');
+      const excerptEl = document.getElementById('story-excerpt');
+      const ctaLabelEl = document.getElementById('cta-label');
+      const carouselStage = document.getElementById('carousel-stage');
+
+      function updateCarousel() {
+        const total = cards.length;
+        cards.forEach((card, idx) => {
+          // Compute circular offset: -1 (left), 0 (center), +1 (right)
+          let offset = idx - activeIndex;
+          if (offset > 1) offset -= total;
+          if (offset < -1) offset += total;
+
+          if (offset === 0) {
+            card.style.transform = 'translateX(0px) translateY(0px) rotate(0deg) scale(1)';
+            card.style.opacity = '1';
+            card.style.filter = 'none';
+            card.style.boxShadow = '0 20px 44px -16px rgba(20, 20, 20, 0.24)';
+            card.style.zIndex = '30';
+          } else if (offset === -1) {
+            card.style.transform = 'translateX(-118px) translateY(14px) rotate(-6deg) scale(0.92)';
+            card.style.opacity = '1';
+            card.style.filter = 'brightness(0.82)';
+            card.style.boxShadow = 'none';
+            card.style.zIndex = '10';
+          } else {
+            card.style.transform = 'translateX(118px) translateY(14px) rotate(6deg) scale(0.92)';
+            card.style.opacity = '1';
+            card.style.filter = 'brightness(0.82)';
+            card.style.boxShadow = 'none';
+            card.style.zIndex = '10';
+          }
+        });
+
+        const dots = document.querySelectorAll('.carousel-dot');
+        dots.forEach((dot, idx) => {
+          if (idx === activeIndex) {
+            dot.classList.remove('w-1.5', 'bg-light-outline', 'dark:bg-dark-outline');
+            dot.classList.add('w-5', 'bg-light-on-background', 'dark:bg-dark-on-background');
+          } else {
+            dot.classList.remove('w-5', 'bg-light-on-background', 'dark:bg-dark-on-background');
+            dot.classList.add('w-1.5', 'bg-light-outline', 'dark:bg-dark-outline');
+          }
+        });
+
+        const current = stories[activeIndex];
+        heroAmbient.style.background = current.heroGlow;
+        desktopAmbient.style.background = current.desktopGlow;
+        excerptEl.textContent = current.excerpt;
+        ctaLabelEl.textContent = current.cta;
+      }
+
+      document.querySelectorAll('.carousel-dot').forEach((dot) => {
+        dot.addEventListener('click', () => {
+          activeIndex = Number(dot.getAttribute('data-dot'));
+          updateCarousel();
+        });
+      });
+
+      cards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const idx = Number(card.getAttribute('data-index'));
+          if (idx !== activeIndex) {
+            activeIndex = idx;
+            updateCarousel();
+          } else {
+            window.location.href = '../reader/CalmReader.html?story=' + activeIndex;
+          }
+        });
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            const idx = Number(card.getAttribute('data-index'));
+            if (idx !== activeIndex) {
+              activeIndex = idx;
+              updateCarousel();
+            } else {
+              window.location.href = '../reader/CalmReader.html?story=' + activeIndex;
+            }
+          } else if (e.key === 'ArrowRight') {
+            activeIndex = (activeIndex + 1) % cards.length;
+            updateCarousel();
+          } else if (e.key === 'ArrowLeft') {
+            activeIndex = (activeIndex - 1 + cards.length) % cards.length;
+            updateCarousel();
+          }
+        });
+      });
+
+      const beginBtn = document.getElementById('begin-reading-btn');
+      if (beginBtn) {
+        beginBtn.addEventListener('click', () => {
+          window.location.href = '../reader/CalmReader.html?story=' + activeIndex;
+        });
+      }
+
+      // Touch / pointer swipe support
+      let startX = 0;
+      carouselStage.addEventListener('pointerdown', (e) => {
+        startX = e.clientX;
+      });
+      carouselStage.addEventListener('pointerup', (e) => {
+        const delta = e.clientX - startX;
+        if (Math.abs(delta) > 40) {
+          if (delta < 0) {
+            activeIndex = (activeIndex + 1) % cards.length;
+          } else {
+            activeIndex = (activeIndex - 1 + cards.length) % cards.length;
+          }
+          updateCarousel();
+        }
+      });
+
+      // Paper Stone (light) <-> Obsidian Dusk (dark) theme toggle
+      const themeToggle = document.getElementById('theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+      const rootEl = document.documentElement;
+
+      themeToggle.addEventListener('click', () => {
+        const isDark = rootEl.classList.toggle('dark');
+        themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+      });
+
+      updateCarousel();
+    })();
+  </script>
+
+
+</body></html>

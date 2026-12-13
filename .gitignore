@@ -1,0 +1,12 @@
+# dependencies / build output
+node_modules/
+dist/
+.vercel/
+
+# verification captures (local only)
+core/screenshots/
+TEST/screenshots/
+
+# misc
+*.log
+.DS_Store

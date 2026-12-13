@@ -1,0 +1,138 @@
+/* Desktop — minimal. One headline, one CTA, the carousel. Negative space does the work. */
+body { margin: 0; }
+button { font: inherit; }
+.desktop-root {
+  --ink: #141416; --ink2: rgba(20,20,22,.58); --bg: #f2f2f7;
+  --glass-bg: linear-gradient(155deg, rgba(255,255,255,.62), rgba(255,255,255,.30) 52%, rgba(255,255,255,.48));
+  --glass-brd: rgba(255,255,255,.65);
+  --seg-on: linear-gradient(160deg, rgba(32,32,36,.78), rgba(22,22,26,.64));
+  min-height: 100dvh; position: relative; overflow-x: clip;
+  background: var(--bg); color: var(--ink);
+  font-family: "Plus Jakarta Sans", -apple-system, "Segoe UI", sans-serif;
+  transition: background .45s ease, color .45s ease;
+}
+.desktop-root[data-theme="dark"] {
+  --ink: #f2f2f7; --ink2: rgba(242,242,247,.58); --bg: #0a0a0c;
+  --glass-bg: linear-gradient(155deg, rgba(255,255,255,.16), rgba(255,255,255,.06) 52%, rgba(255,255,255,.11));
+  --glass-brd: rgba(255,255,255,.20);
+  --seg-on: linear-gradient(160deg, rgba(255,255,255,.90), rgba(255,255,255,.70));
+}
+.desktop-root * { box-sizing: border-box; }
+
+/* Glass only on controls (HIG: Liquid Glass is the functional layer) */
+.d-glass {
+  backdrop-filter: blur(26px) saturate(200%) brightness(1.05);
+  -webkit-backdrop-filter: blur(26px) saturate(200%) brightness(1.05);
+  background: var(--glass-bg); border: 1px solid var(--glass-brd);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(255,255,255,.16), 0 14px 36px -16px rgba(20,20,24,.28);
+}
+.d-seg-on {
+  background: var(--seg-on); border: 1px solid rgba(255,255,255,.45);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.5), 0 14px 32px -12px rgba(20,20,24,.45);
+  backdrop-filter: blur(18px) saturate(190%);
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+}
+.desktop-root[data-theme="dark"] .d-seg-on { color: #111; }
+.desktop-root[data-theme="light"] .d-seg-on { color: #fff; }
+@supports (backdrop-filter: url("#mora-lens")) {
+  .desktop-root .glass-refract {
+    backdrop-filter: blur(3px) saturate(180%) brightness(1.05) url("#mora-lens");
+    -webkit-backdrop-filter: blur(3px) saturate(180%) brightness(1.05) url("#mora-lens");
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .desktop-root .d-glass, .desktop-root .d-seg-on { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) { .desktop-root * { transition-duration: .05s !important; animation: none !important; } }
+
+/* Ambient artwork field (content layer stays opaque; this is atmosphere only) */
+.amb-img { position: absolute; inset: -6%; width: 112%; height: 112%; object-fit: cover; filter: blur(56px) saturate(1.55); opacity: .45; animation: ambIn .8s ease both; pointer-events: none; }
+.desktop-root[data-theme="dark"] .amb-img { opacity: .34; }
+@keyframes ambIn { from { opacity: 0; } }
+.amb-veil { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 34%, var(--bg) 94%); pointer-events: none; transition: background .45s ease; }
+
+.d-nav { position: relative; z-index: 30; display: flex; align-items: center; justify-content: space-between; padding: 26px clamp(20px, 4vw, 48px); }
+.wordmark { font-family: "Instrument Serif", Georgia, serif; font-size: 28px; letter-spacing: -0.01em; }
+.theme-btn { color: var(--ink); width: 48px; height: 48px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: transform .2s cubic-bezier(.34,1.45,.64,1); }
+.theme-btn:active { transform: scale(.92); }
+
+.hero { position: relative; z-index: 10; max-width: 880px; margin: 0 auto; padding: clamp(28px, 6vh, 64px) 24px 0; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.h1 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: clamp(46px, 7vw, 84px); line-height: 1.04; letter-spacing: -0.02em; margin: 0 0 20px; text-wrap: balance; }
+.sub { font-size: clamp(16px, 1.8vw, 20px); line-height: 1.5; color: var(--ink2); margin: 0 0 34px; }
+.btn-begin { display: inline-flex; align-items: center; gap: 9px; min-height: 60px; padding: 15px 36px; border-radius: 999px; font-size: 17px; font-weight: 600; cursor: pointer; transition: transform .22s cubic-bezier(.34,1.45,.64,1); }
+.btn-begin:active { transform: scale(.95); }
+.microline { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink2); margin: 18px 0 0; }
+
+.stage-col { margin-top: clamp(44px, 8vh, 76px); display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.stage { position: relative; width: min(620px, 100%); height: 530px; display: flex; align-items: center; justify-content: center; }
+.fan-card-d {
+  position: absolute; width: 340px; height: 505px; border-radius: 36px; overflow: hidden; border: none; padding: 0;
+  cursor: pointer; background: #1c1c1e; text-align: left;
+  transition: transform .55s cubic-bezier(.22,1,.36,1), opacity .45s ease, box-shadow .55s ease, filter .4s ease;
+  transform-origin: center 82%;
+}
+@media (max-width: 520px) { .fan-card-d { width: 272px; height: 404px; } .stage { height: 440px; } }
+.fan-card-d img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.card-top-d { position: absolute; inset: 14px 14px auto 14px; display: flex; justify-content: space-between; }
+.card-top-d .tag { padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; color: #fff; }
+.card-pill-d {
+  backdrop-filter: blur(24px) saturate(190%); -webkit-backdrop-filter: blur(24px) saturate(190%);
+  background: linear-gradient(155deg, rgba(24,24,26,.72), rgba(16,16,18,.64));
+  border: 1px solid rgba(255,255,255,.26);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.34), inset 0 -1px 0 rgba(255,255,255,.10);
+}
+.card-bottom-d { position: absolute; inset: auto 0 0 0; padding: 110px 22px 22px; color: #fff; background: linear-gradient(to top, rgba(10,10,12,.94), rgba(10,10,12,.58) 55%, transparent); }
+.card-author-d { font-size: 13px; opacity: .85; margin-bottom: 4px; }
+.card-title-d { font-family: "Instrument Serif", Georgia, serif; font-size: 30px; line-height: 34px; font-weight: 400; }
+.dots-d { display: flex; gap: 6px; }
+.dots-d button { width: 7px; height: 7px; border-radius: 999px; border: none; padding: 0; background: var(--ink2); opacity: .4; cursor: pointer; transition: all .3s ease; }
+.dots-d button.on { width: 24px; opacity: 1; background: var(--ink); }
+
+.footer-d { position: relative; z-index: 10; text-align: center; padding: clamp(48px, 8vh, 80px) 24px 44px; color: var(--ink2); font-size: 13px; }
+svg.dic { width: 18px; height: 18px; flex-shrink: 0; }
+
+/* ===== Version A (original fuller layout) — scoped overrides ===== */
+.desktop-a .wordmark { padding: 8px 22px; border-radius: 999px; font-size: 26px; }
+.desktop-a .nav-cluster { display: inline-flex; align-items: center; gap: 10px; }
+.desktop-a .nav-circle { width: 48px; height: 48px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: transform .2s cubic-bezier(.34,1.45,.64,1); }
+.desktop-a .nav-circle:active { transform: scale(.92); }
+.desktop-a .nav-group { display: inline-flex; gap: 4px; padding: 5px; border-radius: 999px; }
+.desktop-a .nav-item { min-height: 44px; padding: 10px 20px; border-radius: 999px; border: 1px solid transparent; background: transparent; cursor: pointer; font-size: 14px; font-weight: 600; color: inherit; display: inline-flex; align-items: center; gap: 7px; transition: transform .2s cubic-bezier(.34,1.45,.64,1), background .3s ease, color .3s ease; }
+.desktop-a .nav-item:active { transform: scale(.94); }
+.desktop-a .hero { display: grid; grid-template-columns: minmax(340px,1fr) minmax(380px,1.1fr); gap: clamp(24px,5vw,72px); align-items: center; max-width: 1240px; margin: 0 auto; padding: clamp(10px,3vh,36px) clamp(18px,4vw,44px) 26px; text-align: left; }
+.desktop-a .kicker { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--ink2); margin: 0 0 14px; }
+.desktop-a .h1 { font-size: clamp(44px,6vw,76px); line-height: 1.02; margin: 0 0 18px; }
+.desktop-a .lede { font-size: clamp(16px,1.6vw,19px); line-height: 1.55; color: var(--ink2); max-width: 500px; margin: 0 0 26px; }
+.desktop-a .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 26px; }
+.desktop-a .btn-ghost { display: inline-flex; align-items: center; min-height: 58px; padding: 14px 26px; border-radius: 999px; font-size: 15px; font-weight: 600; cursor: pointer; color: inherit; transition: transform .22s cubic-bezier(.34,1.45,.64,1); }
+.desktop-a .btn-ghost:active { transform: scale(.95); }
+.desktop-a .stamina-bar { border-radius: 999px; padding: 10px 14px; display: flex; align-items: center; gap: 14px; max-width: 520px; }
+.desktop-a .stamina-bar .lab { font-size: 13px; font-weight: 600; color: var(--ink2); padding-left: 8px; white-space: nowrap; }
+.desktop-a .stamina-steps { display: flex; gap: 4px; flex: 1; }
+.desktop-a .stamina-steps button { flex: 1; min-height: 44px; border-radius: 999px; border: 1px solid transparent; background: transparent; cursor: pointer; font-weight: 700; font-size: 14px; color: inherit; opacity: .55; transition: all .25s cubic-bezier(.34,1.45,.64,1); }
+.desktop-a .stamina-steps button.on { opacity: 1; }
+.desktop-a .stamina-steps button:active { transform: scale(.93); }
+.desktop-a .hero-note { font-size: 13px; color: var(--ink2); margin-top: 12px; }
+.desktop-a .stage { width: min(560px,100%); height: 520px; }
+.desktop-a .fan-card-d { width: 330px; height: 490px; }
+.desktop-a .excerpt-d { text-align: center; font-size: 15px; line-height: 23px; color: var(--ink2); max-width: 420px; margin: 0; }
+.desktop-a .section-d { position: relative; z-index: 10; max-width: 1240px; margin: 0 auto; padding: 34px clamp(18px,4vw,44px) 10px; }
+.desktop-a .section-title-d { font-family: "Instrument Serif", Georgia, serif; font-size: 34px; font-weight: 400; margin: 0 0 6px; }
+.desktop-a .section-sub { color: var(--ink2); font-size: 15px; margin: 0 0 20px; }
+.desktop-a .shelf { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+.desktop-a .shelf-card { border-radius: 28px; overflow: hidden; cursor: pointer; text-align: left; padding: 0; color: inherit; transition: transform .3s cubic-bezier(.34,1.45,.64,1); }
+.desktop-a .shelf-card:active { transform: scale(.98); }
+.desktop-a .shelf-card img { width: 100%; height: 190px; object-fit: cover; display: block; }
+.desktop-a .shelf-body { padding: 18px 20px 20px; }
+.desktop-a .shelf-title { font-family: "Instrument Serif", Georgia, serif; font-size: 21px; line-height: 26px; margin: 0 0 4px; }
+.desktop-a .shelf-meta { font-size: 13px; color: var(--ink2); }
+.desktop-a .ritual-panel { border-radius: 32px; padding: 28px; display: grid; grid-template-columns: 1.2fr .8fr; gap: 26px; align-items: center; }
+.desktop-a .stats-d { display: flex; gap: 26px; }
+.desktop-a .stat-d .n { font-family: "Instrument Serif", Georgia, serif; font-size: 40px; line-height: 1; }
+.desktop-a .stat-d .l { font-size: 12px; color: var(--ink2); text-transform: uppercase; letter-spacing: .12em; font-weight: 700; margin-top: 6px; }
+.desktop-a .footer-d { text-align: left; display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; max-width: 1240px; margin: 0 auto; padding: 34px clamp(18px,4vw,44px) 42px; }
+@media (max-width: 980px) {
+  .desktop-a .hero { grid-template-columns: 1fr; }
+  .desktop-a .shelf { grid-template-columns: 1fr; }
+  .desktop-a .ritual-panel { grid-template-columns: 1fr; }
+}

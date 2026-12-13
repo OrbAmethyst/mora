@@ -1,0 +1,193 @@
+/* TEST ONLY — halfway reader gate. Mora Liquid Glass tokens (light #F2F2F7 /
+   dark #0A0A0C, Instrument Serif + Plus Jakarta Sans), same recipe as the
+   locked Desktop C / Mobile D screens. No popup: the gate is inline in the
+   reading flow, remainder blurred behind the two glass options. */
+
+.gate-root {
+  --bg: #f2f2f7;
+  --ink: #14161a;
+  --ink2: rgba(20, 22, 26, 0.62);
+  --hair: rgba(20, 22, 26, 0.12);
+  --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.34));
+  --glass-brd: rgba(255, 255, 255, 0.55);
+  --smoked: linear-gradient(160deg, rgba(32, 32, 36, 0.82), rgba(32, 32, 36, 0.64));
+  --smoked-ink: #fff;
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Plus Jakarta Sans", -apple-system, system-ui, sans-serif;
+  overflow: hidden;
+}
+.gate-root[data-theme="dark"] {
+  --bg: #0a0a0c;
+  --ink: #f5f5f2;
+  --ink2: rgba(245, 245, 242, 0.62);
+  --hair: rgba(255, 255, 255, 0.14);
+  --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.08));
+  --glass-brd: rgba(255, 255, 255, 0.28);
+  --smoked: linear-gradient(160deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+  --smoked-ink: #111;
+}
+.gate-root * { box-sizing: border-box; }
+
+.gate-amb {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 0%; transform: scale(1.3); transform-origin: 50% 0%;
+  opacity: 0.1; pointer-events: none;
+}
+.gate-root[data-theme="dark"] .gate-amb { opacity: 0.08; }
+.gate-veil {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 80%, transparent), color-mix(in srgb, var(--bg) 95%));
+}
+
+.gate-root .glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-brd);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.16), 0 14px 36px -16px rgba(20, 20, 24, 0.28);
+  backdrop-filter: blur(24px) saturate(190%) brightness(1.04);
+  -webkit-backdrop-filter: blur(24px) saturate(190%) brightness(1.04);
+  color: var(--ink);
+}
+
+.gate-head {
+  position: relative; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px clamp(16px, 3vw, 32px) 6px;
+  flex-shrink: 0;
+}
+.gate-icon-btn {
+  width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: transform 0.2s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+.gate-icon-btn svg { width: 20px; height: 20px; }
+.gate-icon-btn:active { transform: scale(0.92); }
+
+/* Test-only body-weight toggle (Light 300 / Regular 400) — not product UI */
+.gate-ver-toggle {
+  display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px;
+}
+.gate-ver-toggle button {
+  min-height: 34px; padding: 6px 14px; border-radius: 999px;
+  border: 1px solid transparent; background: transparent; cursor: pointer;
+  color: var(--ink2); font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: 0.02em;
+  transition: transform 0.18s cubic-bezier(0.34, 1.45, 0.64, 1), background 0.2s ease, color 0.2s ease;
+}
+.gate-ver-toggle button:active { transform: scale(0.94); }
+.gate-ver-toggle button[aria-pressed="true"] {
+  background: var(--smoked); color: var(--smoked-ink);
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 16px -8px rgba(10, 10, 14, 0.5);
+}
+.gate-root[data-body="regular"] .gate-body p { font-weight: 400; }
+
+.gate-scroll {
+  position: relative; z-index: 2;
+  flex: 1; min-height: 0; overflow-y: auto;
+  scrollbar-width: none;
+}
+.gate-scroll::-webkit-scrollbar { display: none; }
+
+.gate-col {
+  width: min(680px, 100%);
+  margin: 0 auto;
+  padding: 14px clamp(22px, 5vw, 44px) 24dvh;
+}
+.gate-kicker {
+  font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--ink2); margin: 0 0 10px;
+}
+.gate-title {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400; font-size: 38px; line-height: 1.08;
+  margin: 0 0 20px;
+}
+.gate-progress {
+  height: 3px; border-radius: 99px; background: var(--hair); overflow: hidden;
+}
+.gate-progress span {
+  display: block; height: 100%; border-radius: 99px;
+  background: var(--smoked);
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gate-progress-meta {
+  display: flex; justify-content: space-between;
+  font-size: 12px; font-weight: 600; color: var(--ink2);
+  margin-top: 9px;
+}
+
+.gate-body { margin-top: 30px; }
+.gate-body p {
+  font-family: "Inter", system-ui, sans-serif; font-weight: 300;
+  font-size: 20px; line-height: 28px;
+  margin: 0 0 1.15em;
+}
+.gate-body.revealed p { animation: gate-fade 0.55s ease both; }
+.gate-body.revealed p:nth-child(2) { animation-delay: 0.05s; }
+.gate-body.revealed p:nth-child(3) { animation-delay: 0.1s; }
+@keyframes gate-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.gate-end { text-align: center; color: var(--ink2); letter-spacing: 0.3em; padding-top: 6px; }
+
+/* Blurred remainder + inline actions (not a popup) */
+.gate-wrap { position: relative; margin-top: 26px; }
+.gate-blurred {
+  height: 320px; overflow: hidden; user-select: none;
+  filter: blur(6px); opacity: 0.62;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 85%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 85%);
+}
+.gate-blurred .gate-body { margin-top: 0; }
+.gate-actions {
+  position: relative; z-index: 3;
+  margin-top: -212px;
+  display: flex; flex-direction: column; align-items: center; gap: 18px;
+  text-align: center;
+}
+.gate-teaser {
+  font-family: "Newsreader", Georgia, serif; font-style: italic; font-weight: 300; font-optical-sizing: auto;
+  font-size: 20px; line-height: 1.35; color: var(--ink);
+  max-width: 430px; margin: 0;
+  text-shadow: 0 1px 12px var(--bg);
+  text-wrap: balance;
+}
+.gate-teaser-nowrap { white-space: nowrap; }
+.gate-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.gate-btn {
+  min-height: 54px; padding: 15px 28px; border-radius: 999px;
+  font-family: inherit; font-size: 15px; font-weight: 600;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  transition: transform 0.22s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+.gate-btn:active { transform: scale(0.95); }
+.gate-btn.primary {
+  background: var(--smoked); color: var(--smoked-ink);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.38), 0 18px 42px -14px rgba(10, 10, 14, 0.5);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+}
+.gate-root[data-theme="dark"] .gate-btn.primary { border-color: rgba(255, 255, 255, 0.55); color: var(--smoked-ink); }
+
+@media (max-width: 640px) {
+  .gate-title { font-size: 30px; }
+  .gate-body p { font-size: 19px; line-height: 28px; }
+  .gate-blurred { height: 260px; }
+  .gate-actions { margin-top: -168px; gap: 16px; }
+  .gate-teaser { font-size: 18px; max-width: 300px; }
+  .gate-btns { flex-direction: column; align-items: stretch; width: min(340px, 100%); }
+  .gate-btn { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gate-progress span, .gate-btn, .gate-icon-btn { transition: none; }
+  .gate-body.revealed p { animation: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .gate-root .glass, .gate-btn.primary { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .gate-root .glass { background: color-mix(in srgb, var(--bg) 92%, var(--ink) 8%); }
+}

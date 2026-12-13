@@ -1,0 +1,44 @@
+// Extracted verbatim from "Still water cabin.md.txt" (user-supplied).
+export const MINI_PARAS: string[] = [
+  "The smoke from the stone chimney rose in a plumb line toward the stars, because nothing at Lake Vesper was allowed to move.",
+  "Ansel had spent eleven days inside the timber cabin measuring that stillness. On his desk sat a brass barograph, three clothbound field journals, and a seismograph needle that had drawn an unbroken ink line since the afternoon he arrived. No wind threaded the black spruce along the ridge. No trout broke the surface. Even the pebbles along the shore felt unusually heavy, as though gravity pulled slightly harder at the edge of the basin.",
+  "In his fourth journal entry, Ansel wrote down his working theory: the lake was not calm; it was dense. Meltwater from the glacier above carried dissolved minerals so thick that the water swallowed kinetic energy whole. Drop a pine cone from the porch steps, and it vanished without a ring. Speak too loudly near the bank, and your voice died a foot past your teeth.",
+  "Because the lake drank motion, it also slowed light.",
+  "Ansel discovered this on the seventh night while brewing tea. He had been seated at the study desk under the warm amber glow of the oil lamp, surrounded by the cabin’s floor-to-ceiling bookshelves, sketching the opposite ridge. At 11:14 by his pocket watch, he stood, carried his mug out onto the wooden porch, and looked down at the obsidian mirror of the cove.",
+  "In the water’s reflection, the cabin’s multi-pane window still burned gold—and inside that reflected room, Ansel was still sitting at the desk, pen moving across paper.",
+  "He held his breath and counted. At 11:18, the reflection of himself finally set the pen down, pushed back the chair, and walked out of frame.",
+  "Four minutes. The water held onto images the way peat holds onto iron, releasing them only after four full minutes of reluctance. Once Ansel understood the rule, the isolation stopped feeling lonely. Every night at eleven, he would sit in the lamplight, write a single sentence in his ledger, step outside into the cold pine air, and watch his own past self finish the thought down in the dark water.",
+  "Tonight was the twelfth night, and the air smelled sharply of frost and wet granite.",
+  "At 11:10, Ansel sat at the desk, opened the fresh page of his ledger, and wrote: The lake does not reflect. It remembers. He underlined the final word twice, capped his fountain pen, and walked out onto the porch steps, wrapping his wool coat tighter against the chill.",
+  "Down on the glass-still surface of the cove, the amber square of the study window glowed steadily between the reflected silhouettes of the pines. Through the panes in the water, Ansel watched himself lean over the desk, uncapping the pen.",
+  "He waited for the double underline.",
+  "Instead, the figure in the reflection stopped writing. Slowly, deliberately, it set the pen beside the brass barograph—even though Ansel’s own pen was still tucked inside his breast pocket.",
+  "Ansel’s pulse hammered against his collar. Above him, the real cabin stood empty, its yellow lamp illuminating an unoccupied chair.",
+  "Down in the lake, the man at the desk did not stand up to leave the room. He turned his chair away from the ledger, faced the reflected window glass, and tilted his head upward—looking straight through four minutes of dark water, directly into Ansel’s eyes."
+];
+
+// Expanded/full story — opening chunk only for this gate test.
+export const FULL_OPENING: string[] = [
+  "The smoke from the stone chimney rose in a plumb line toward the stars, because nothing at Lake Vesper was allowed to move.",
+  "Ansel stood on the gravel shoulder of the cove for a long time after unloading his pack, watching that narrow grey thread climb fifty feet into the slate-blue dusk without bending an inch. Behind him, ten miles of washed-out logging track wound down through black spruce and glacial scree to the forestry gate where he had left his station wagon. He had walked the final six miles on foot after a fallen birch blocked the culvert, his wool coat soaked through at the shoulders and his knitted charcoal scarf tucked tight beneath his chin. Along the last two miles, the wind had died in abrupt, terraced drops—first losing its whistle in the upper boughs, then its rustle in the bracken, until the air felt like something kept inside a sealed cellar.",
+  "No birds crossed the basin. No midges hovered above the reeds. Even the spruce boughs overhanging the timber roof seemed cast in dark iron.",
+  "He had come here for money, and because Torben Lind had asked him in a way that was difficult to refuse.",
+  "Three weeks earlier, in a glass-walled café overlooking the wet cobblestones of Bergen’s harbor, Torben had slid a thick manila folder across the table between two untouched cups of black coffee. He was a lean man in his late fifties with silver-threaded hair combed straight back from a high forehead and hands so steady they looked braced from the inside. Ansel knew his reputation before they shook hands: twenty years as a limnologist at the university, author of three dense monographs on sub-arctic glacial basins, and recently—according to department gossip—quietly retired after a solitary autumn spent at his family’s remote cabin in the interior.",
+  "\"I need an acoustic baseline,\" Torben had told him. His voice was remarkably even, carrying none of the gravel or breathiness of a man who had spent two months breathing woodsmoke. \"Twelve days. Two weeks at most. My hydrophone winch is still mounted on the pier, and the barograph and seismograph are already calibrated on the study desk. I walked out in November without pulling the deep array, and my knees won't take the ridge trail before spring.\"",
+  "\"You could wait for the thaw,\" Ansel had said, flipping through the folder. Inside were crisp topographical maps of a narrow, steep-walled tarn labeled Vespervatnet—Lake Vesper—along with a remarkably generous retainer check from a private account.",
+  "\"The winter inversion matters,\" Torben replied. He hadn't blinked once during the sentence. \"When the surface drops near freezing without icing over, the mineral gradient sharpens. I want twelve consecutive days of ambient recordings, atmospheric pressure logs, and whatever notes you see fit to keep. You have a reputation for patience, Mr. Halvorsen. Most people get twitchy after forty-eight hours without cell service.\"",
+  "Ansel had glanced down at Torben’s wrist as the older man reached to align the edge of the folder with the table grain. A steel field watch sat over his cuff. Its hands read 2:11. Above the espresso bar behind him, the café’s brass wall clock read 2:15.",
+  "\"You're running slow,\" Ansel had remarked lightly."
+];
+
+// Expanded story — next chunk (blurred behind the full-story gate).
+export const FULL_NEXT: string[] = [
+  "Torben paused. For half a second, his eyes shifted toward the rain-streaked harbor window, where his own faint reflection hung over the grey swells. \"Mountain air makes everything lag,\" he said softly. \"You'll see when you get up there. Just keep the hearth going, leave the study lamp lit after dusk so the condensation stays off the instruments, and don't bother dragging the boat out. The oars are rotten.\"",
+  "He had paid for both coffees without taking a single sip of his own. Looking back now, standing on the granite stones at the edge of Lake Vesper, Ansel realized what had bothered him about that meeting. It wasn't the watch. It was the coffee. The surface in Torben’s porcelain cup hadn't even trembled when he slid the saucer aside.",
+  "Ansel hoisted his rucksack, climbed the three low timber steps onto the cabin porch, and tried the iron latch.",
+  "The door wasn't locked. It swung inward on oiled hinges without a creak, releasing the dry scent of cedar planks, old paper, and—faintly, unmistakably—woodsmoke.",
+  "He froze on the threshold, one hand still on the latch.",
+  "Inside, a single room served as both living quarters and study. Floor-to-ceiling bookshelves lined the rear wall, packed tight with clothbound hydrographic ledgers, soil manuals, and glass specimen jars. Before the wide multi-pane window overlooking the cove sat a heavy oak desk holding a brass barograph under a glass bell, an old drum-style seismograph, and a clean oil lamp with a freshly trimmed wick. To his right stood a field stone hearth.",
+  "Ansel crossed the floorboards and held his bare palm six inches above the iron grate.",
+  "A faint, dry warmth radiated from the bed of white ash. Not the heat of a fire burned out an hour ago—perhaps twelve hours, perhaps a full day—but Torben had sworn he hadn't set foot in the valley since early November. Today was the first of December."
+];

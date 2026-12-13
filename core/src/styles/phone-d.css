@@ -1,0 +1,275 @@
+/* TEST trial — Liquid Glass recipe with per-card ambient glow.
+   Theme is driven by [data-theme] on each .phone (switchable per phone). */
+* { box-sizing: border-box; }
+body { margin: 0; }
+button { font: inherit; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 36px 20px 70px; }
+.kicker { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgba(242,242,247,.5); margin: 0 0 8px; }
+.page-title { font-family: "Instrument Serif", Georgia, serif; font-size: 40px; line-height: 1.05; font-weight: 400; margin: 0 0 8px; }
+.page-sub { color: rgba(242,242,247,.62); font-size: 15px; line-height: 22px; max-width: 640px; margin: 0 0 6px; }
+.hint { color: rgba(242,242,247,.45); font-size: 13px; margin: 0 0 30px; }
+.phones { display: flex; flex-wrap: wrap; gap: 44px; justify-content: center; align-items: flex-start; }
+.phone-col { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.phone-label { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: rgba(242,242,247,.55); }
+.phone-label b { color: #f2f2f7; }
+
+/* ---------- phone + themes ---------- */
+.phone {
+  --p-label2: rgba(0,0,0,.55);
+  --glass-bg: linear-gradient(155deg, rgba(255,255,255,.62), rgba(255,255,255,.30) 50%, rgba(255,255,255,.48));
+  --glass-border: rgba(255,255,255,.72);
+  --glass-shadow: inset 0 1.5px 0 rgba(255,255,255,.92), inset 0 -1px 0 rgba(255,255,255,.42), 0 8px 24px -8px rgba(20,20,20,.10);
+  --card-ring: rgba(255,255,255,.45);
+  --dot-off: rgba(0,0,0,.22);
+  --halo-tint: rgba(242,242,247,.32);
+  --excerpt: #58585c;
+  position: relative; width: 393px; max-width: 94vw; height: 852px; max-height: 94dvh;
+  border-radius: 46px; overflow: hidden; display: flex; flex-direction: column;
+  background: #f2f2f7; color: #111;
+  box-shadow: 0 30px 80px -20px rgba(0,0,0,.7);
+  transition: background .45s ease, color .45s ease;
+}
+.phone[data-theme="dark"] {
+  --p-label2: rgba(255,255,255,.6);
+  --glass-bg: linear-gradient(155deg, rgba(255,255,255,.16), rgba(255,255,255,.06) 50%, rgba(255,255,255,.11));
+  --glass-border: rgba(255,255,255,.18);
+  --glass-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(255,255,255,.08), 0 10px 28px -8px rgba(0,0,0,.45);
+  --card-ring: rgba(255,255,255,.30);
+  --dot-off: rgba(255,255,255,.35);
+  --halo-tint: rgba(10,10,12,.45);
+  --excerpt: rgba(242,242,247,.6);
+  background: #0a0a0c; color: #fff;
+}
+
+/* ---------- glass primitives — Mobile D recipe (TEST/src/index.css) ----------
+   Frosted fill + one top light + soft drop; no rim ring. Backdrop blur is
+   20px on every control (user-set, 13 Dec 2026). */
+.glass {
+  position: relative;
+  backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+  background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);
+  transition: background .45s ease, border-color .45s ease, box-shadow .45s ease;
+}
+.smoked {
+  position: relative;
+  backdrop-filter: blur(20px) saturate(190%);
+  background: linear-gradient(165deg, rgba(32,32,34,.88), rgba(16,16,18,.92));
+  border: 1px solid rgba(255,255,255,.22); color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.34), inset 0 -1px 0 rgba(255,255,255,.08), 0 10px 24px -8px rgba(20,20,20,.28);
+  transition: background .45s ease, color .45s ease;
+}
+.phone[data-theme="dark"] .cta-themed { position: relative;
+  background: linear-gradient(165deg, rgba(252,251,249,.92), rgba(236,233,226,.88));
+  border-color: rgba(255,255,255,.65); color: #111;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 10px 26px -8px rgba(0,0,0,.45);
+}
+.card-pill {
+  position: relative;
+  backdrop-filter: blur(20px) saturate(190%);
+  background: linear-gradient(155deg, rgba(24,24,26,.72), rgba(16,16,18,.64));
+  border: 1px solid rgba(255,255,255,.26); color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.34), inset 0 -1px 0 rgba(255,255,255,.10);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .smoked, .card-pill { backdrop-filter: none; }
+  .phone[data-theme="dark"] .glass { background: #1c1c1e; }
+  .phone[data-theme="light"] .glass { background: #fff; }
+}
+
+/* ---------- ambient glow (per-card, crossfading) ---------- */
+.ambient-stack { position: absolute; inset: 0; pointer-events: none; }
+.ambient-layer {
+  position: absolute; inset: 0; opacity: 0; transition: opacity .65s ease;
+  background: radial-gradient(460px 360px at 50% 36%, rgba(var(--glow), .34), rgba(var(--glow), .13) 46%, transparent 74%);
+}
+.ambient-layer.on { opacity: 1; }
+.halo {
+  position: absolute; inset: 0 0 auto 0; height: 520px; pointer-events: none; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.98) 0%, rgba(0,0,0,.78) 52%, transparent 100%);
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,.98) 0%, rgba(0,0,0,.78) 52%, transparent 100%);
+  opacity: .8; transition: opacity .6s ease;
+}
+.halo img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.25); filter: blur(24px) saturate(1.5); display: block; animation: haloIn .8s ease both; }
+@keyframes haloIn { from { opacity: 0; } }
+.halo::after { content: ""; position: absolute; inset: 0; background: var(--halo-tint); transition: background .45s ease; }
+/* Shelf/Ritual placeholders: halo at whisper strength */
+.halo.dim { opacity: .18; }
+
+/* Shelf/Ritual placeholder message (disconnected until next build) */
+.ph { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 28px; animation: phIn .35s ease both; }
+@keyframes phIn { from { opacity: 0; transform: translateY(6px); } }
+.ph-icon {
+  width: 52px; height: 52px; border-radius: 50%; margin-bottom: 18px;
+  display: flex; align-items: center; justify-content: center;
+}
+.ph-icon svg { width: 22px; height: 22px; }
+.ph-title { font-family: "Instrument Serif", Georgia, serif; font-size: 24px; line-height: 29px; font-weight: 400; color: var(--ink); margin: 0 0 8px; }
+.ph-body { font-size: 13.5px; line-height: 20px; color: var(--ink2); margin: 0; max-width: 280px; text-wrap: pretty; }
+
+/* ---------- content ---------- */
+header.top { position: relative; z-index: 20; padding: 26px 20px 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.today-kicker { font-size: 12px; font-weight: 600; opacity: .55; }
+.today-title { font-family: "Instrument Serif", Georgia, serif; font-size: 34px; line-height: 38px; font-weight: 400; margin: 2px 0 0; }
+.head-pills { display: flex; align-items: center; gap: 8px; padding-top: 4px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.icon-circle {
+  width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: transform .14s ease; flex-shrink: 0;
+}
+.icon-circle:active { transform: scale(.92); }
+/* uniform header theme-icon size (unclassed icons.tsx SVGs have no size
+   context here and rendered at default SVG size — the oversized sun bug) */
+.head-pills .icon-circle svg { width: 20px; height: 20px; }
+main.stage { position: relative; z-index: 10; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 8px 0 4px; }
+.carousel { position: relative; height: 428px; display: flex; align-items: center; justify-content: center; }
+.fan-stage { position: relative; width: 280px; height: 410px; touch-action: pan-y; }
+/* NO hard border (that read as a black outline) — CSS rim ring + coloured glow shadow instead */
+.fan-card {
+  position: absolute; inset: 0; width: 280px; height: 410px; border-radius: 32px; overflow: hidden;
+  border: none; cursor: pointer; background: #1c1c1e; padding: 0;
+  transition: transform 520ms cubic-bezier(.22,1,.36,1), opacity 420ms ease-out, box-shadow .52s ease, filter .4s ease;
+  transform-origin: center 80%; will-change: transform, opacity;
+}
+/* Rim ring (approved from TEST rimring.html, 13 Dec 2026): masked 1.5px
+   gradient edge — bright top, easing sides, lifted bottom corner. Replaces
+   the flat 1px inset ring; glow/drop shadows stay inline in PhoneD.tsx. */
+.fan-card::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  background: linear-gradient(165deg, rgba(255,255,255,.9), rgba(255,255,255,.38) 28%, rgba(255,255,255,.16) 55%, rgba(255,255,255,.55));
+}
+.phone[data-theme="light"] .fan-card::after {
+  background: linear-gradient(165deg, rgba(255,255,255,.95), rgba(255,255,255,.5) 28%, rgba(255,255,255,.26) 55%, rgba(255,255,255,.68));
+}
+.fan-card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; display: block; }
+.card-top { position: absolute; inset: 0 0 auto 0; padding: 14px; display: flex; justify-content: space-between; gap: 8px; }
+.card-top .tag { padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.card-bottom {
+  position: absolute; inset: auto 0 0 0; padding: 96px 20px 20px; color: #fff; text-align: left;
+  background: linear-gradient(to top, rgba(10,10,12,.94), rgba(10,10,12,.6) 55%, transparent);
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;
+}
+.card-author { font-size: 12px; opacity: .85; margin-bottom: 3px; }
+.card-title { font-family: "Instrument Serif", Georgia, serif; font-size: 27px; line-height: 30px; font-weight: 400; margin: 0; text-wrap: balance; }
+.dots { display: flex; justify-content: center; gap: 6px; }
+.dot { width: 44px; height: 44px; border-radius: 999px; border: none; padding: 0; cursor: pointer; background: transparent; display: flex; align-items: center; justify-content: center; }
+.dot::after { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--dot-off); transition: all .3s ease; }
+.dot.on::after { width: 20px; background: currentColor; }
+.excerpt { text-align: center; font-size: 14px; line-height: 21px; max-width: 310px; margin: 0 auto; padding: 0 20px; text-wrap: pretty; color: var(--excerpt); transition: color .45s ease; }
+
+.cta-row { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 0 20px; }
+.cta { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; transition: transform .14s ease, background .45s ease, color .45s ease; }
+.cta:active { transform: scale(.95); }
+.stamina { width: 100%; border-radius: 999px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.stamina .steps { display: flex; gap: 2px; align-items: center; font-variant-numeric: tabular-nums; }
+.stamina .step { padding: 3px 9px; border-radius: 999px; opacity: .55; }
+.stamina .step.current { opacity: 1; background: linear-gradient(160deg, rgba(255,255,255,.88), rgba(255,255,255,.68)); color: #111; box-shadow: inset 0 1.5px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.4), 0 12px 26px -10px rgba(0,0,0,.5); }
+
+nav.dock-wrap { position: relative; z-index: 20; padding: 6px 20px calc(22px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; }
+.dock { display: inline-flex; align-items: center; gap: 6px; padding: 6px; border-radius: 999px; }
+.dock a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 500; text-decoration: none; color: inherit; opacity: .6; }
+.dock a.dock-active { opacity: 1; }
+.dock a.icon-only { padding: 9px; }
+/* --- C variant ONLY (HIG tab bar): scoped so A/B docks are untouched --- */
+.dock-c .dock-item-c {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; min-width: 44px; padding: 10px 16px; border-radius: 999px;
+  border: 1px solid transparent; background: transparent; cursor: pointer;
+  font-size: 13px; font-weight: 500; color: inherit; opacity: .6;
+  transition: transform .2s cubic-bezier(.34,1.45,.64,1), opacity .25s ease, background .3s ease, color .3s ease;
+}
+.dock-c .dock-item-c:active { transform: scale(.94); }
+.dock-c .dock-item-c.dock-active { opacity: 1; }
+.dock-smoked-active { position: relative; background: linear-gradient(160deg, rgba(32,32,36,.74), rgba(22,22,26,.62)); border: 1px solid rgba(255,255,255,.42); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(255,255,255,.14), 0 12px 26px -10px rgba(20,20,24,.45); }
+
+.recipe { margin-top: 52px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.recipe .r-card { border-radius: 22px; padding: 18px; color: #f2f2f7; }
+.recipe h3 { margin: 0 0 6px; font-size: 15px; }
+.recipe p { margin: 0; font-size: 13px; line-height: 19px; color: rgba(242,242,247,.65); }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: #7cc4ff; }
+svg.ic { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* ---------- mobile screen (separate entry, /mobile.html) ---------- */
+header.top.no-title { justify-content: flex-end; }
+.mobile-root { min-height: 100dvh; display: flex; flex-direction: column; overflow-x: clip; }
+.mobile-frame { position: relative; width: 100%; flex: 1; min-height: 100dvh; display: flex; flex-direction: column; overflow-x: clip; }
+.mobile-frame .phone-col { flex: 1; display: flex; flex-direction: column; min-height: 0; width: 100%; }
+.mobile-frame .phone { flex: 1; width: 100%; max-width: none; height: auto; min-height: 100dvh; max-height: none; display: flex; flex-direction: column; overflow-x: clip; overflow-y: visible; }
+.mobile-frame .phone-label { display: none; }
+.mobile-toggle {
+  position: absolute; top: max(16px, env(safe-area-inset-top)); left: 16px; z-index: 60;
+  display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px;
+  background: rgba(20,20,22,.45); border: 1px solid rgba(255,255,255,.22);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 8px 24px -8px rgba(0,0,0,.4);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+.mobile-toggle button {
+  min-width: 44px; min-height: 44px; padding: 8px 14px; border-radius: 999px;
+  border: 1px solid transparent; background: transparent; cursor: pointer;
+  color: rgba(255,255,255,.75); font-size: 14px; font-weight: 700;
+  transition: transform .2s cubic-bezier(.34,1.45,.64,1), background .25s ease, color .25s ease;
+}
+.mobile-toggle button:active { transform: scale(.92); }
+.mobile-toggle button[aria-pressed="true"] {
+  background: rgba(255,255,255,.92); color: #111; border-color: rgba(255,255,255,.6);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 4px 14px -4px rgba(0,0,0,.35);
+}
+/* Real phones: fill the complete device width edge-to-edge (no cap/floor,
+   no side gaps, no cropped edges). Desktop preview keeps the 393px frame. */
+@media (max-width: 640px) {
+  .mobile-frame { width: 100%; }
+  .mobile-frame .phone { border-radius: 0; }
+}
+/* mobile only: the phone fills the REAL viewport height (100dvh via the flex
+   chain above, not a capped 852px frame) so tall phones have no dead void
+   between the excerpt and the dock — main.stage flexes and centers the
+   carousel, the dock sits in flow at the bottom. On short screens the column
+   grows past 100dvh and the whole page scrolls as one. Horizontal scrolling
+   stays blocked (overflow-x: clip) so card swipes stay clean; the fanned
+   stage keeps touch-action: pan-y for vertical page scroll. */
+.mobile-frame .phone main.stage { flex: 1 1 auto; min-height: 0; overflow: visible; }
+.mobile-frame .head-pills .chip { display: none; }
+
+/* ---------- D variant ONLY: reference-style floating glass navbar ----------
+   No outer bar. Frosted circle (Today) + grouped translucent pill
+   (Archive/Ritual) + selected item as TRANSLUCENT smoked glass:
+   backdrop blur/saturate stays visible through the selection — no dense solid. */
+.dock-d { display: inline-flex; align-items: center; gap: 10px; }
+.dock-d .dock-item-d {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 48px; min-width: 48px; padding: 10px 18px; border-radius: 999px;
+  border: 1px solid transparent; background: transparent; cursor: pointer;
+  font-size: 13px; font-weight: 500; color: inherit;
+  transition: transform .22s cubic-bezier(.34,1.45,.64,1), background .3s ease, color .3s ease, border-color .3s ease, box-shadow .3s ease;
+}
+.dock-d .dock-item-d:active { transform: scale(.94); }
+/* Today circle keeps its Liquid Glass frame even when inactive
+   (user feedback 13 Dec 2026); the dock-active lens overrides when selected. */
+.dock-d .circle-item {
+  width: 48px; height: 48px; padding: 0; border-radius: 50%;
+  background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+}
+.dock-d .dock-item-d svg { width: 18px; height: 18px; flex-shrink: 0; }
+.dock-d .dock-group { display: inline-flex; align-items: center; gap: 4px; padding: 5px; border-radius: 999px; }
+.phone[data-theme="light"] .dock-d .dock-item-d.dock-active {
+  background: linear-gradient(160deg, rgba(32,32,36,.74), rgba(22,22,26,.62));
+  backdrop-filter: blur(20px) saturate(190%) brightness(1.05);
+  border-color: rgba(255,255,255,.42); color: #fff;
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(255,255,255,.14), 0 12px 26px -10px rgba(20,20,24,.45);
+}
+.phone[data-theme="dark"] .dock-d .dock-item-d.dock-active {
+  background: linear-gradient(160deg, rgba(255,255,255,.88), rgba(255,255,255,.68));
+  backdrop-filter: blur(20px) saturate(190%) brightness(1.05);
+  border-color: rgba(255,255,255,.55); color: #111;
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.4), 0 12px 26px -10px rgba(0,0,0,.5);
+}
+
+/* Dock is in flow at the bottom of the 100dvh phone (see mobile block above):
+   stage flexes, dock anchors to the viewport bottom on tall phones and
+   scrolls with the page on short ones. No fixed positioning, no void. */

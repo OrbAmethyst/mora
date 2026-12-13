@@ -1,0 +1,224 @@
+/* TEST ONLY — button A/B comparison.
+   Two identical sets of controls. Only the glass recipe differs:
+   [data-recipe="test"] = Mobile D as locked in TEST/src/index.css (mobile.html)
+   [data-recipe="core"] = what core/ ships now (gate base + reduced rim/gloss/volume)
+   No SVG lens, no shared classes with either app — fully isolated. */
+
+.cmp-page {
+  min-height: 100dvh;
+  padding: 40px 28px 64px;
+  font-family: "Plus Jakarta Sans", -apple-system, system-ui, sans-serif;
+  background: #0e0e11;
+  color: #f2f2f7;
+  transition: background 0.35s ease, color 0.35s ease;
+}
+.cmp-page[data-theme="light"] { background: #e8e8ee; color: #14161a; }
+
+.cmp-top {
+  max-width: 900px; margin: 0 auto 34px;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+}
+.cmp-kicker { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.5; margin: 0 0 6px; }
+.cmp-title { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: 34px; line-height: 1.05; margin: 0; }
+
+.cmp-switch { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12); }
+.cmp-page[data-theme="light"] .cmp-switch { background: rgba(0, 0, 0, 0.05); border-color: rgba(0, 0, 0, 0.1); }
+.cmp-switch button {
+  min-width: 68px; min-height: 34px; padding: 6px 14px; border-radius: 999px; border: 1px solid transparent;
+  background: transparent; color: inherit; opacity: 0.6; font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+.cmp-switch button[aria-pressed="true"] { background: rgba(255, 255, 255, 0.14); opacity: 1; }
+.cmp-page[data-theme="light"] .cmp-switch button[aria-pressed="true"] { background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+
+.cmp-grid { display: flex; gap: 28px; justify-content: center; align-items: flex-start; flex-wrap: wrap; }
+
+.cmp-col { width: 393px; max-width: 100%; }
+.cmp-head { margin: 0 0 12px 4px; }
+.cmp-head h2 { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; margin: 0; }
+.cmp-head p { font-size: 12px; margin: 3px 0 0; opacity: 0.5; }
+
+.cmp-stage {
+  position: relative; border-radius: 34px; overflow: hidden;
+  min-height: 660px; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 26px 70px -24px rgba(0, 0, 0, 0.6);
+}
+.cmp-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cmp-scrim { position: absolute; inset: 0; background: rgba(8, 8, 10, 0.34); }
+.cmp-page[data-theme="light"] .cmp-scrim { background: rgba(240, 240, 245, 0.3); }
+
+.cmp-stack { position: relative; z-index: 2; width: 100%; padding: 26px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.cmp-row { display: flex; gap: 10px; width: 100%; }
+.cmp-row--tight { justify-content: space-between; }
+.cmp-row--tight:last-of-type { justify-content: flex-end; }
+
+/* ---------------- shared control shells ---------------- */
+.cmp-glass, .cmp-primary, .cmp-cardpill, .cmp-dock-group, .cmp-dock-active {
+  position: relative;
+  border: 1px solid var(--g-brd);
+  background: var(--g-bg);
+  box-shadow: var(--g-shadow);
+  backdrop-filter: var(--g-blur);
+  -webkit-backdrop-filter: var(--g-blur);
+  color: var(--g-fg, inherit);
+  transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.cmp-glass { border-radius: 999px; font-size: 13px; font-weight: 500; }
+.cmp-glass svg { width: 17px; height: 17px; flex-shrink: 0; }
+
+.cmp-icon { width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+.cmp-icon svg { width: 18px; height: 18px; }
+
+.cmp-wide { width: 100%; min-height: 46px; padding: 12px 20px; cursor: pointer; }
+.cmp-half { flex: 1; min-height: 46px; padding: 12px 14px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; white-space: nowrap; }
+
+.cmp-primary {
+  width: 100%; min-height: 48px; padding: 13px 24px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  border-color: var(--p-brd); background: var(--p-bg); box-shadow: var(--p-shadow);
+  backdrop-filter: var(--p-blur); -webkit-backdrop-filter: var(--p-blur); color: var(--p-fg);
+}
+
+.cmp-cardpill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;
+  font-size: 12px; font-weight: 500;
+  border-color: var(--c-brd); background: var(--c-bg); box-shadow: var(--c-shadow);
+  backdrop-filter: var(--c-blur); -webkit-backdrop-filter: var(--c-blur); color: #fff;
+}
+
+.cmp-dock { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.cmp-dock-group { display: inline-flex; align-items: center; gap: 4px; padding: 5px; border-radius: 999px; }
+.cmp-dock-item {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; min-width: 44px; padding: 9px 16px; border-radius: 999px;
+  border: 1px solid transparent; background: transparent; color: inherit;
+  font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.cmp-dock-item svg { width: 17px; height: 17px; }
+.cmp-dock-active {
+  border-radius: 50%; width: 48px; height: 48px; padding: 0;
+  border-color: var(--d-brd); background: var(--d-bg); box-shadow: var(--d-shadow);
+  backdrop-filter: var(--d-blur); -webkit-backdrop-filter: var(--d-blur); color: var(--d-fg);
+}
+
+.cmp-chip { padding: 7px 12px; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* ---------------- rim ring (core only) ---------------- */
+.rimmed .cmp-glass::after,
+.rimmed .cmp-primary::after,
+.rimmed .cmp-cardpill::after,
+.rimmed .cmp-dock-group::after,
+.rimmed .cmp-dock-active::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  background: var(--rim);
+}
+.rimmed .cmp-primary::after, .rimmed .cmp-dock-active::after { background: var(--rim-strong); }
+
+/* ================= RECIPE A — Mobile D (TEST) ================= */
+.cmp-col[data-recipe="test"] {
+  --g-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.38) 50%, rgba(255, 255, 255, 0.56));
+  --g-brd: rgba(255, 255, 255, 0.72);
+  --g-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(255, 255, 255, 0.42), 0 8px 24px -8px rgba(20, 20, 20, 0.1);
+  --g-blur: blur(28px) saturate(210%) brightness(1.04);
+  --g-fg: #14161a;
+
+  --p-bg: linear-gradient(165deg, rgba(32, 32, 34, 0.88), rgba(16, 16, 18, 0.92));
+  --p-brd: rgba(255, 255, 255, 0.22);
+  --p-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(255, 255, 255, 0.08), 0 10px 24px -8px rgba(20, 20, 20, 0.28);
+  --p-blur: blur(24px) saturate(190%);
+  --p-fg: #fff;
+
+  --c-bg: linear-gradient(155deg, rgba(24, 24, 26, 0.72), rgba(16, 16, 18, 0.64));
+  --c-brd: rgba(255, 255, 255, 0.26);
+  --c-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+  --c-blur: blur(24px) saturate(190%);
+
+  --d-bg: linear-gradient(160deg, rgba(32, 32, 36, 0.74), rgba(22, 22, 26, 0.62));
+  --d-brd: rgba(255, 255, 255, 0.42);
+  --d-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.14), 0 12px 26px -10px rgba(20, 20, 24, 0.45);
+  --d-blur: blur(18px) saturate(190%) brightness(1.05);
+  --d-fg: #fff;
+}
+.cmp-page[data-theme="dark"] .cmp-col[data-recipe="test"] {
+  --g-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06) 50%, rgba(255, 255, 255, 0.11));
+  --g-brd: rgba(255, 255, 255, 0.18);
+  --g-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.08), 0 10px 28px -8px rgba(0, 0, 0, 0.45);
+  --g-fg: #fff;
+
+  --p-bg: linear-gradient(165deg, rgba(252, 251, 249, 0.92), rgba(236, 233, 226, 0.88));
+  --p-brd: rgba(255, 255, 255, 0.65);
+  --p-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 26px -8px rgba(0, 0, 0, 0.45);
+  --p-fg: #111;
+
+  --d-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.68));
+  --d-brd: rgba(255, 255, 255, 0.55);
+  --d-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.4), 0 12px 26px -10px rgba(0, 0, 0, 0.5);
+  --d-fg: #111;
+}
+
+/* ================= RECIPE B — core (current) ================= */
+.cmp-col[data-recipe="core"] {
+  --g-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01) 42%, rgba(255, 255, 255, 0) 64%), linear-gradient(160deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.34));
+  --g-brd: rgba(255, 255, 255, 0.55);
+  --g-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.17), inset 0 -1px 0 rgba(20, 20, 24, 0.06), 0 14px 36px -16px rgba(20, 20, 24, 0.28);
+  --g-blur: blur(24px) saturate(190%) brightness(1.04);
+  --g-fg: #14161a;
+  --rim: linear-gradient(165deg, rgba(255, 255, 255, 0.43), rgba(255, 255, 255, 0.23) 30%, rgba(150, 150, 160, 0.23) 62%, rgba(255, 255, 255, 0.36));
+  --rim-strong: linear-gradient(165deg, rgba(255, 255, 255, 0.43), rgba(255, 255, 255, 0.2) 40%, rgba(130, 130, 138, 0.24) 78%, rgba(255, 255, 255, 0.34));
+
+  --p-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, 0.14) 100%), linear-gradient(160deg, rgba(32, 32, 36, 0.82), rgba(32, 32, 36, 0.64));
+  --p-brd: rgba(255, 255, 255, 0.4);
+  --p-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.13), inset 0 -1px 0 rgba(0, 0, 0, 0.14), 0 10px 24px -8px rgba(20, 20, 20, 0.28);
+  --p-blur: blur(18px) saturate(180%);
+  --p-fg: #fff;
+
+  --c-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.12) 100%), linear-gradient(155deg, rgba(24, 24, 26, 0.72), rgba(16, 16, 18, 0.64));
+  --c-brd: rgba(255, 255, 255, 0.3);
+  --c-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.15), inset 0 -1px 0 rgba(255, 255, 255, 0.08), 0 8px 20px -8px rgba(0, 0, 0, 0.4);
+  --c-blur: blur(24px) saturate(190%) brightness(1.04);
+
+  --d-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, 0.14) 100%), linear-gradient(160deg, rgba(32, 32, 36, 0.82), rgba(32, 32, 36, 0.64));
+  --d-brd: rgba(255, 255, 255, 0.35);
+  --d-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.13), inset 0 -1px 0 rgba(0, 0, 0, 0.1), 0 6px 16px -8px rgba(10, 10, 14, 0.45);
+  --d-blur: blur(18px) saturate(180%);
+  --d-fg: #fff;
+}
+.cmp-page[data-theme="dark"] .cmp-col[data-recipe="core"] {
+  --g-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.01), rgba(255, 255, 255, 0.01) 42%, rgba(0, 0, 0, 0.12) 100%), linear-gradient(160deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.08));
+  --g-brd: rgba(255, 255, 255, 0.28);
+  --g-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.13), inset 0 -1px 0 rgba(255, 255, 255, 0.08), 0 16px 38px -16px rgba(0, 0, 0, 0.55);
+  --g-fg: #fff;
+  --rim: linear-gradient(165deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.16) 32%, rgba(255, 255, 255, 0.07) 58%, rgba(255, 255, 255, 0.21));
+  --rim-strong: linear-gradient(165deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.21) 38%, rgba(115, 120, 130, 0.24) 78%, rgba(255, 255, 255, 0.26));
+
+  --p-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0) 44%, rgba(110, 115, 125, 0.1) 100%), linear-gradient(160deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+  --p-brd: rgba(255, 255, 255, 0.55);
+  --p-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(105, 110, 120, 0.22), 0 10px 26px -8px rgba(0, 0, 0, 0.5);
+  --p-fg: #111;
+
+  --d-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.01), rgba(255, 255, 255, 0) 44%, rgba(110, 115, 125, 0.1) 100%), linear-gradient(160deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+  --d-brd: rgba(255, 255, 255, 0.35);
+  --d-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.19), inset 0 -1px 0 rgba(105, 110, 120, 0.16), 0 6px 16px -8px rgba(0, 0, 0, 0.5);
+  --d-fg: #111;
+}
+
+/* ---------------- notes ---------------- */
+.cmp-notes { max-width: 900px; margin: 34px auto 0; font-size: 12.5px; line-height: 1.6; opacity: 0.72; }
+.cmp-notes p { margin: 0 0 4px; }
+.cmp-notes b { font-weight: 700; opacity: 1; }
+.cmp-notes code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11.5px; padding: 1px 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); }
+.cmp-page[data-theme="light"] .cmp-notes code { background: rgba(0, 0, 0, 0.07); }
+.cmp-dim { opacity: 0.6; }
+
+@media (max-width: 880px) {
+  .cmp-page { padding: 26px 16px 48px; }
+  .cmp-title { font-size: 28px; }
+  .cmp-col { width: 100%; max-width: 393px; }
+  .cmp-stage { min-height: 0; padding: 0; }
+}
