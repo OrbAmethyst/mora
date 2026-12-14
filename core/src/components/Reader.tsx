@@ -188,6 +188,7 @@ export function Reader({ story, initialVersion, state, setState, onBack, onVersi
       <div className="rd-sr-live" aria-live="polite">
         {finished ? "Finished." : version === "full" ? "Full story" : !gateDismissed ? "Halfway gate reached" : "Continuing the short read"}
       </div>
+      <div className="rd-head-amb" style={{ backgroundImage: `url(${story.ambImg})` }} aria-hidden="true" />
       <header className="app-head">
         <button type="button" className="app-icon-btn glass" aria-label="Back" onClick={onBack}>{IconBack}</button>
         <div className="rd-version glass" role="radiogroup" aria-label="Story version">
@@ -259,7 +260,7 @@ export function Reader({ story, initialVersion, state, setState, onBack, onVersi
                   </div>
                   <div className="rd-gate-actions">
                     <p className="rd-teaser">
-                      Are you enjoying the story? <span className="rd-teaser-nowrap">Would you like to…</span>
+                      Are we enjoying the story?<br /><span className="rd-teaser-nowrap">Would you like to…</span>
                     </p>
                     <div className="rd-gate-btns">
                       <button type="button" className="primary-btn rd-gate-btn" onClick={continueMini}>

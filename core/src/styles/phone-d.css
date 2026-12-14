@@ -43,8 +43,11 @@ button { font: inherit; }
 
 /* ---------- glass primitives — Mobile D recipe (TEST/src/index.css) ----------
    Frosted fill + one top light + soft drop; no rim ring. Backdrop blur is
-   20px on every control (user-set, 13 Dec 2026). */
-.glass {
+   20px on every control (user-set, 13 Dec 2026). Scoped to .phone: the
+   --glass-border/-shadow tokens exist only there — unscoped, this rule won
+   the cascade app-wide and its undefined vars computed border/shadow to
+   none on Detail/Reader glass (buttons melted into bright light-mode art). */
+.phone .glass {
   position: relative;
   backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
   background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);
