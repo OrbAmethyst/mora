@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { getStory } from "../data/stories";
 import thumbTimberline from "../assets/thumb-timberline.webp";
 import thumbClay from "../assets/thumb-clay.webp";
@@ -11,8 +11,10 @@ import "../styles/welcome.css";
 
 /* Welcome — entry screen at `/` (finalised variant E, promoted locally
    15 Dec 2026 from TEST home-final). B halo-disc layout + 5-card peek
-   fan (non-interactive showcase; hover straightens and rises to -2% so
-   badge/title clear the bottom edge). Open -> /home. There is no
+   fan (showcase only — no navigation; hover on fine pointers, or a tap
+   toggle on touch, straightens the card and rises it to -2% so
+   badge/title clear the bottom edge; tapping the same card again, or
+   anywhere else, lowers it back). Open -> /home. There is no
    /welcome route; `/` IS this screen. Theme is App-controlled. */
 
 const ic = {
@@ -49,13 +51,14 @@ interface Props {
 }
 
 export function Welcome({ theme, onToggleTheme, onOpen }: Props) {
+  const [openCard, setOpenCard] = useState<string | null>(null);
   const haloStory = getStory("first-light-on-the-timberline");
   /* light mode: halo background is the story cover itself;
      dark mode keeps the soft 320px amb derivative */
   const haloSrc = theme === "light" ? haloStory.coverImg : haloStory.ambImg;
 
   return (
-    <div className="hv-root" data-theme={theme} data-variant="e">
+    <div className="hv-root" data-theme={theme} data-variant="e" onClick={() => setOpenCard(null)}>
       <div className="ambient-stack" aria-hidden="true">
         <div className="ambient-layer on" style={{ "--glow": haloStory.glow } as CSSProperties} />
       </div>
@@ -80,16 +83,26 @@ export function Welcome({ theme, onToggleTheme, onOpen }: Props) {
             {IconBook}Open
           </button>
         </div>
-        <div className="hv-e-fan" aria-hidden="true">
+        <div className="hv-e-fan">
           {FIVE.map((s, i) => (
-            <div key={s.slug} className={`hv-e-card p${i + 1}`}>
-              <img src={s.cover} alt="" />
+            <button
+              key={s.slug}
+              type="button"
+              className={`hv-e-card p${i + 1}${openCard === s.slug ? " is-open" : ""}`}
+              aria-pressed={openCard === s.slug}
+              aria-label={`${s.title}, ${s.minutes} min, ${s.genre}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                setOpenCard((cur) => (cur === s.slug ? null : s.slug));
+              }}
+            >
+              <img src={s.cover} alt="" decoding="async" draggable={false} />
               <span className="hv-d-grad" />
               <span className="hv-d-cardfoot">
                 <span className="hv-d-badge">{s.minutes} min · {s.genre}</span>
                 <span className="hv-d-cardtitle">{s.title}</span>
               </span>
-            </div>
+            </button>
           ))}
         </div>
       </div>

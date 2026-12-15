@@ -1,5 +1,7 @@
 import { IconHome, IconLeaf, IconLibrary } from "./icons";
-import avatarImg from "../assets/avatar.webp";
+/* Avatar lives at a stable public path so index.html can preload it
+   (fetched with the HTML, not after the JS bundle renders the dock). */
+const avatarImg = "/avatar.webp";
 
 /* Persistent Mobile D dock — promoted from TEST/navbar.html (approved
    13 Dec 2026). Pinned at the phone bottom on Home / Shelf / Ritual;
@@ -58,7 +60,7 @@ export function DockNav({ active, onNavigate }: Props) {
             className={`dock-item-d dock-avatar${active === "profile" ? " dock-active" : ""}`}
             onClick={() => onNavigate("profile")}
           >
-            <img src={avatarImg} alt="" draggable={false} />
+            <img src={avatarImg} alt="" draggable={false} decoding="async" fetchPriority="high" />
           </button>
         </div>
       </div>

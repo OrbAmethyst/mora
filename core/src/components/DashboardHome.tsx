@@ -4,7 +4,7 @@ import type { MoraState } from "../lib/stamina";
 import type { DockView } from "./Dock";
 import moraLogo from "../assets/mora-glass.webp";
 import moraLogoDark from "../assets/mora-glass-dark.webp";
-import avatarImg from "../assets/avatar.webp";
+const avatarImg = "/avatar.webp"; /* public path, preloaded in index.html */
 import "../styles/dashboard-home.css";
 
 /* Desktop dashboard shell — promoted locally 15 Dec 2026 from TEST
@@ -81,7 +81,7 @@ export function DashboardHome({ state, view, active, setActive, onOpenDetail, on
           <button type="button" className={`dash-nav-btn${view === "shelf" ? " on" : ""}`} aria-label="Shelf" aria-current={view === "shelf" ? "page" : undefined} onClick={() => onNavigate("library")}>{IconLibrary}</button>
           <button type="button" className={`dash-nav-btn${view === "ritual" ? " on" : ""}`} aria-label="Ritual" aria-current={view === "ritual" ? "page" : undefined} onClick={() => onNavigate("progress")}>{IconLeaf}</button>
         </nav>
-        <button type="button" className={`dash-profile-btn${view === "profile" ? " on" : ""}`} aria-label="Profile" aria-current={view === "profile" ? "page" : undefined} onClick={() => onNavigate("profile")}><img src={avatarImg} alt="" /></button>
+        <button type="button" className={`dash-profile-btn${view === "profile" ? " on" : ""}`} aria-label="Profile" aria-current={view === "profile" ? "page" : undefined} onClick={() => onNavigate("profile")}><img src={avatarImg} alt="" decoding="async" fetchPriority="high" /></button>
       </aside>
 
       <main className="dash-main">
@@ -113,7 +113,7 @@ export function DashboardHome({ state, view, active, setActive, onOpenDetail, on
         {!isHome && placeholder ? (
           <section className="dash-placeholder" aria-label={view === "profile" ? "Profile placeholder" : `${view === "shelf" ? "Shelf" : "Ritual"} placeholder`}>
             <div className="ph-icon glass-btn">
-              {view === "shelf" ? IconLibrary : view === "ritual" ? IconLeaf : <img src={avatarImg} alt="" />}
+              {view === "shelf" ? IconLibrary : view === "ritual" ? IconLeaf : <img src={avatarImg} alt="" decoding="async" fetchPriority="high" />}
             </div>
             <h2>{placeholder.title}</h2>
             <p>{placeholder.body}</p>

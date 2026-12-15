@@ -128,7 +128,7 @@
 .hv-root[data-theme="light"] .hv-e .hv-wm-logo { --logo-scale: 1.2844; }
 .hv-e-fan { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: flex-end; z-index: 2; }
 .hv-e-card {
-  position: relative; flex: none; width: 282px; height: 312px; margin: 0 -30px; cursor: default;
+  position: relative; flex: none; width: 282px; height: 312px; margin: 0 -30px; cursor: pointer;
   border-radius: 24px; overflow: hidden;
   background: #1c1c1e;
   border: 1px solid rgba(255,255,255,.65);
@@ -144,5 +144,11 @@
 .hv-e-card.p4 { --rot: 6deg; --peek: 40%; transform-origin: bottom left; z-index: 2; }
 .hv-e-card.p5 { --rot: 12deg; --peek: 47%; transform-origin: bottom left; z-index: 1; }
 /* Variant B's hover: straighten to rotate(0) and rise on the .65s spring;
-   reveal ends at -2% so the footer badge + title clear the bottom edge. */
-.hv-e-card:hover { transform: rotate(0deg) translateY(-2%); }
+   reveal ends at -2% so the footer badge + title clear the bottom edge.
+   Hover is gated to fine pointers: on touch, :hover sticks after a tap
+   and the card would never lower again — touch uses the .is-open tap
+   toggle instead (tap same card again, or anywhere else, to lower). */
+@media (hover: hover) {
+  .hv-e-card:hover { transform: rotate(0deg) translateY(-2%); }
+}
+.hv-e-card.is-open { transform: rotate(0deg) translateY(-2%); }

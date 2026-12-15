@@ -3,7 +3,7 @@ import { STAMINA_LEVELS, type MoraState } from "../lib/stamina";
 import { shiftDays, todayISO } from "../lib/store";
 import { IconBack, IconCheck, IconLeaf, IconLibrary, IconMoon, IconSun, HeartIcon } from "./icons";
 import { DockNav, type DockTab, type DockView } from "./Dock";
-import avatarImg from "../assets/avatar.webp";
+const avatarImg = "/avatar.webp"; /* public path, preloaded in index.html */
 
 /* Onboarding (first-run stamina pick), Archive (Library) and Ritual
    (Progress) — core loop screens, restyled to the canonical Mora system.
@@ -30,7 +30,7 @@ export function PlaceholderScreen({ tab, theme, img, onNavigate, onToggleTheme }
     ? { icon: IconLibrary, title: "Shelf is coming in the next build", body: "Your saved books will live here. This step is in progress right now." }
     : tab === "ritual"
       ? { icon: IconLeaf, title: "Ritual is coming in the next build", body: "Your reading progress will live here. This step is in progress right now." }
-      : { icon: <img src={avatarImg} alt="" draggable={false} />, title: "Profile is in progress", body: "Your reading profile will live here. This step is in progress right now." };
+      : { icon: <img src={avatarImg} alt="" draggable={false} decoding="async" fetchPriority="high" />, title: "Profile is in progress", body: "Your reading profile will live here. This step is in progress right now." };
   return (
     <div className="mobile-root">
       <div className="mobile-frame">
