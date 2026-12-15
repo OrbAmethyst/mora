@@ -7,6 +7,7 @@ import coverLetters from "../assets/cover-letters.webp";
 import coverNightFerry from "../assets/cover-night-ferry.webp";
 import moraLogo from "../assets/mora-glass.webp";
 import moraLogoDark from "../assets/mora-glass-dark.webp";
+import welcomeHaloDark from "../assets/welcome-halo-dark.webp";
 import "../styles/welcome.css";
 
 /* Welcome — entry screen at `/` (finalised variant E, promoted locally
@@ -53,9 +54,9 @@ interface Props {
 export function Welcome({ theme, onToggleTheme, onOpen }: Props) {
   const [openCard, setOpenCard] = useState<string | null>(null);
   const haloStory = getStory("first-light-on-the-timberline");
-  /* light mode: halo background is the story cover itself;
-     dark mode keeps the soft 320px amb derivative */
-  const haloSrc = theme === "light" ? haloStory.coverImg : haloStory.ambImg;
+  /* light mode: halo background is the Timberline story cover itself;
+     dark mode: dedicated halo artwork (Asset cover.jpeg, 15 Dec) */
+  const haloSrc = theme === "light" ? haloStory.coverImg : welcomeHaloDark;
 
   return (
     <div className="hv-root" data-theme={theme} data-variant="e" onClick={() => setOpenCard(null)}>

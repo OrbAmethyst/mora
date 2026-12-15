@@ -1,6 +1,27 @@
 # Mora — Design Reference (canonical, do not improvise from memory)
 
-Last verified against code: 13 Dec 2026. If this doc and code disagree, code wins — then update this doc.
+Last verified against code: 15 Dec 2026. If this doc and code disagree, code wins — then update this doc.
+
+## 0.1 New-session brief (added 15 Dec 2026, commit `5ca0d85`) — read this first
+
+Current shipped state (production = `main` on GitHub → Vercel `morareading.vercel.app`, rootDirectory `core`):
+- Routes: `/` Welcome (variant E, Open → `/home`; no `/welcome` route) · `/home` desktop = dashboard (96px rail variant A immersive liquid glass + centred carousel), mobile = Mobile D unchanged · `/shelf`, `/ritual`, `/profile` = desktop: inside the dashboard shell (rail stays, selected icon changes, in-progress placeholder in main column); mobile: phone-frame placeholders · `/story/:slug`, `/read/:slug(?version=full)`. Unknown path/bad slug silently replaces to `/home`.
+- Mobile dock: Home circle + glass group Shelf/Ritual/**avatar** (placement E, approved from TEST `mobile-avatar.html`) → `/profile`; selected avatar = 2px inset ring overlay. Mobile `/profile` centre icon is the avatar photo (56px), not a glyph.
+- Halo at full strength on every shell screen (mobile + desktop placeholders included); Detail full blurred wash; Reader ambient faint by design + header wash. Welcome dark-mode halo = cover5 (Night Ferry boats) 320px derivative melted at blur 56px disc / 48px wash (accent colour only); light mode halo = Timberline cover.
+- Dashboard Begin CTA: dark smoked primary in light theme (white text), light lens in dark — same polarity as Detail/Reader primaries.
+- Welcome fan cards: hover-lift on fine pointers only (`@media (hover:hover)`); tap toggle on touch (tap again/outside lowers). Cards are showcase only — no navigation.
+- Avatar is preloaded from `index.html` head (`fetchpriority=high`) at stable path `/avatar.webp` (`core/public/`; immutable cache — rename file if the avatar image ever changes). All avatar instances use `fetchPriority="high"` + async decoding.
+- Theme default is light (`core/src/lib/stamina.ts:55`); choice persists per-origin in `localStorage mora-v1` (`store.ts`) — a phone starting dark means dark was toggled/saved there before, not an OS-theme default.
+- Home icon path redrawn symmetric in `DashboardHome.tsx` + `components/icons.tsx` (old bottom geometry rendered a leaning house).
+- Artwork: Asset covers mapped in place (Timberline=cover3, Wet Clay=cover6, Still=cover4; welcome-only Letters=cover2, Night Ferry=cover5); logos 256px WebP. Old Desktop C + `desktop-c.css` deleted.
+
+Standing rules:
+- Experiments/tests go in `TEST/` only; never wire into `core/` until explicitly approved. Changes stay local/uncommitted until the user says commit/push. Any URL shown to the user goes on its own plain line.
+- **Minifier trap:** declare standard `backdrop-filter` only in source — a `-webkit-` twin makes the minifier drop the standard declaration (Chrome then computes blur `none`).
+- `phone-d.css` has unscoped `.fan-stage{width:280px}` — dashboard sheet pins it to 100% under `.dash-root`; do not "fix" it in phone-d.css (mobile depends on it).
+- Headless Chrome verification must run with GPU enabled or computed `backdropFilter` falsely reads `none`.
+
+Open items: DB/S3 decision pending user answers (recommendation given: S3+CDN for media first, Postgres only on accounts/sync/CMS trigger); Shelf/Ritual/Profile contents unspecced (placeholders); Safari sweep awaiting JavaScript-from-Apple-Events grant; native KMP (`:shared` from `stamina.ts`) after web validation + toolchain. `TEST/` lab + `Asset/` sources stay local-only, uncommitted.
 **Variant naming warning:** "Mobile A/B/C/D" and "Desktop A/B/C/D" are two separate series.
 Desktop C ≠ Mobile C. Desktop build is locked to **Desktop C**. Mobile build is locked to **Mobile D**.
 
