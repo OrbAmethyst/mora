@@ -95,8 +95,6 @@ button { font: inherit; }
 .halo img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.25); filter: blur(24px) saturate(1.5); display: block; animation: haloIn .8s ease both; }
 @keyframes haloIn { from { opacity: 0; } }
 .halo::after { content: ""; position: absolute; inset: 0; background: var(--halo-tint); transition: background .45s ease; }
-/* Shelf/Ritual placeholders: halo at whisper strength */
-.halo.dim { opacity: .18; }
 
 /* Shelf/Ritual placeholder message (disconnected until next build) */
 .ph { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 28px; animation: phIn .35s ease both; }
@@ -106,6 +104,13 @@ button { font: inherit; }
   display: flex; align-items: center; justify-content: center;
 }
 .ph-icon svg { width: 22px; height: 22px; }
+/* Profile placeholder centre icon is the avatar photo (matches the desktop
+   dashboard placeholder): 56px circle, photo fills it, face kept in frame. */
+.ph-icon.ph-avatar { width: 56px; height: 56px; overflow: hidden; }
+.ph-icon.ph-avatar img {
+  width: 100%; height: 100%; object-fit: cover; object-position: 50% 6%;
+  display: block; pointer-events: none;
+}
 .ph-title { font-family: "Instrument Serif", Georgia, serif; font-size: 24px; line-height: 29px; font-weight: 400; color: var(--ink); margin: 0 0 8px; }
 .ph-body { font-size: 13.5px; line-height: 20px; color: var(--ink2); margin: 0; max-width: 280px; text-wrap: pretty; }
 
@@ -281,6 +286,28 @@ header.top.no-title { justify-content: flex-end; }
   backdrop-filter: blur(20px) saturate(190%) brightness(1.05);
   border-color: rgba(255,255,255,.55); color: #111;
   box-shadow: inset 0 1.5px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.4), 0 12px 26px -10px rgba(0,0,0,.5);
+}
+/* Profile avatar as the third item inside the glass dock group
+   (placement E approved from TEST/mobile-avatar.html, 15 Dec 2026):
+   48px round photo, same tap size as the Shelf/Ritual tabs; a ring
+   overlay (::after paints above the photo) marks /profile selected —
+   dark ring in light theme, light ring in dark theme, matching the
+   dock-active lens polarity. */
+.dock-d .dock-avatar {
+  width: 48px; min-width: 48px; height: 48px; padding: 0;
+  border-radius: 50%; overflow: hidden; flex-shrink: 0;
+}
+.dock-d .dock-avatar img {
+  width: 100%; height: 100%; object-fit: cover; object-position: 50% 6%;
+  display: block; pointer-events: none;
+}
+.dock-d .dock-avatar.dock-active::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 2px rgba(17,17,20,.55);
+}
+.phone[data-theme="dark"] .dock-d .dock-avatar.dock-active::after {
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.85);
 }
 
 /* Dock is in flow at the bottom of the 100dvh phone (see mobile block above):

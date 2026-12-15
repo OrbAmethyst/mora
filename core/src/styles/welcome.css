@@ -1,0 +1,148 @@
+/* Welcome (`/`) — finalised variant E promoted from TEST home-final
+   (15 Dec 2026), trimmed to E/shared rules and scoped under .hv-root so
+   nothing leaks into Home/Detail/Reader styles. Tokens mirror core
+   Mobile D recipes; standard backdrop-filter only in source. */
+.hv-root *, .hv-root *::before, .hv-root *::after { box-sizing: border-box; }
+
+/* ---------- theme tokens (core Mobile D recipes) ---------- */
+.hv-root {
+  --bg: #0a0a0c;
+  --ink: #fff;
+  --ink2: rgba(255,255,255,.62);
+  --ink3: rgba(255,255,255,.45);
+  --line: rgba(255,255,255,.14);
+  --glass-bg: linear-gradient(155deg, rgba(255,255,255,.16), rgba(255,255,255,.06) 50%, rgba(255,255,255,.11));
+  --glass-border: rgba(255,255,255,.18);
+  --glass-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(255,255,255,.08), 0 10px 28px -8px rgba(0,0,0,.45);
+  --lens-bg: linear-gradient(165deg, rgba(252,251,249,.94), rgba(236,233,226,.9));
+  --lens-border: rgba(255,255,255,.65);
+  --lens-ink: #111114;
+  --lens-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 10px 26px -8px rgba(0,0,0,.45);
+  --halo-tint: rgba(10,10,12,.45);
+  --begin-bg: linear-gradient(165deg, rgba(252,251,249,.92), rgba(236,233,226,.88));
+  --begin-border: rgba(255,255,255,.65);
+  --begin-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 16px 36px -12px rgba(0,0,0,.55);
+  --focus: #8ab8ff;
+  position: relative; min-height: 100dvh; overflow-x: clip;
+  background: var(--bg); color: var(--ink);
+}
+.hv-root[data-theme="light"] {
+  --bg: #f2f2f7;
+  --ink: #111114;
+  --ink2: rgba(17,17,20,.6);
+  --ink3: rgba(17,17,20,.45);
+  --line: rgba(17,17,20,.12);
+  --glass-bg: linear-gradient(155deg, rgba(255,255,255,.62), rgba(255,255,255,.30) 50%, rgba(255,255,255,.48));
+  --glass-border: rgba(255,255,255,.72);
+  --glass-shadow: inset 0 1.5px 0 rgba(255,255,255,.92), inset 0 -1px 0 rgba(255,255,255,.42), 0 8px 24px -8px rgba(20,20,20,.10);
+  --lens-bg: linear-gradient(165deg, rgba(32,32,34,.88), rgba(16,16,18,.92));
+  --lens-border: rgba(255,255,255,.22);
+  --lens-ink: #fff;
+  --lens-shadow: inset 0 1px 0 rgba(255,255,255,.34), inset 0 -1px 0 rgba(255,255,255,.08), 0 10px 24px -8px rgba(20,20,20,.28);
+  --halo-tint: rgba(242,242,247,.32);
+  --begin-bg: linear-gradient(155deg, rgba(255,255,255,.62), rgba(255,255,255,.30) 50%, rgba(255,255,255,.48));
+  --begin-border: rgba(255,255,255,.72);
+  --begin-shadow: inset 0 1.5px 0 rgba(255,255,255,.92), inset 0 -1px 0 rgba(255,255,255,.42), 0 14px 32px -10px rgba(20,20,20,.22);
+  --focus: #2f6fed;
+}
+
+/* ---------- ambient (halo wash + glow layer) ---------- */
+.hv-root .ambient-stack { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.hv-root .ambient-layer {
+  position: absolute; inset: 0;
+  background: radial-gradient(760px 560px at 50% 40%, rgba(var(--glow), .30), rgba(var(--glow), .12) 46%, transparent 74%);
+}
+.hv-root .hv-halo {
+  position: absolute; inset: 0 0 auto 0; height: min(640px, 74dvh); pointer-events: none; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.98) 0%, rgba(0,0,0,.78) 52%, transparent 100%);
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,.98) 0%, rgba(0,0,0,.78) 52%, transparent 100%);
+  opacity: .8;
+}
+.hv-root .hv-halo img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.25); filter: blur(24px) saturate(1.5); display: block; animation: hvHaloIn .8s ease both; }
+@keyframes hvHaloIn { from { opacity: 0; } }
+.hv-root .hv-halo::after { content: ""; position: absolute; inset: 0; background: var(--halo-tint); }
+
+/* ---------- theme toggle ---------- */
+.hv-root .hv-theme-btn {
+  position: fixed; top: 22px; right: 24px; z-index: 60;
+  width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+  box-shadow: var(--glass-shadow);
+}
+.hv-root .hv-theme-btn svg { width: 21px; height: 21px; }
+
+/* ---------- copy block (centred) ---------- */
+.hv-welcome { position: relative; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; overflow: hidden; z-index: 1; }
+.hv-wm-copy { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 9vh 24px 0; }
+.hv-wm-logo { width: 56px; height: 56px; display: block; transform: scale(var(--logo-scale, 1)); }
+/* Light mode uses the dark-glyph logo, whose glyph is shorter (0.5244 of
+   canvas vs 0.6123): scale 1254/1074 = 1.1676 so rendered glyph HEIGHT
+   matches dark mode (widths differ ~16% — the glyphs' aspects differ). */
+.hv-root[data-theme="light"] .hv-wm-logo { --logo-scale: 1.1676; }
+.hv-wm-h1 { margin: 24px 0 0; font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: clamp(42px, 5.4vw, 68px); line-height: 1.06; color: var(--ink); }
+.hv-wm-sub { margin: 16px 0 0; font-size: 16px; line-height: 1.5; color: var(--ink2); max-width: 440px; text-wrap: pretty; }
+.hv-begin-pill {
+  display: inline-flex; align-items: center; gap: 10px; margin-top: 28px;
+  background: var(--begin-bg); border: 1px solid var(--begin-border); color: #111114;
+  backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+  font-size: 15.5px; font-weight: 600;
+  padding: 15px 34px; border-radius: 999px;
+  box-shadow: var(--begin-shadow);
+  transition: transform .2s cubic-bezier(.34, 1.45, .64, 1);
+}
+.hv-wm-copy .hv-begin-pill:active { transform: scale(.97); }
+.hv-begin-pill svg { width: 19px; height: 19px; }
+
+/* ---------- halo disc (behind copy) ---------- */
+.hv-halo-disc {
+  position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%);
+  width: min(740px, 92vw); aspect-ratio: 1; border-radius: 50%;
+  overflow: hidden; opacity: .55; pointer-events: none; z-index: 0;
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 68%);
+  mask-image: radial-gradient(circle, #000 0%, transparent 68%);
+}
+.hv-halo-disc img { width: 100%; height: 100%; object-fit: cover; filter: blur(28px) saturate(1.5); transform: scale(1.3); display: block; }
+
+/* ---------- fan card footer (badge + title) ---------- */
+.hv-d-grad { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.62), rgba(0,0,0,.12) 55%, transparent); }
+.hv-d-cardfoot { position: absolute; left: 20px; right: 20px; bottom: 18px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; color: #fff; }
+.hv-d-badge {
+  flex-shrink: 0; padding: 6px 14px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 500; color: #fff; white-space: nowrap;
+  background: rgba(24,24,26,.45);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255,255,255,.36);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 6px 18px rgba(0,0,0,.22);
+}
+.hv-d-cardtitle { font-family: "Instrument Serif", Georgia, serif; font-size: 19px; line-height: 1.15; text-align: right; text-wrap: balance; }
+
+/* ---------- E fan: 5-card peek stack + B hover ---------- */
+.hv-e .hv-wm-copy { padding-top: 12vh; }
+/* logo: 64x64 box; scale 1.1 inside it makes the glyph ~(64*1.1)/56 = +26% vs the old 56px render */
+.hv-e .hv-wm-logo { width: 64px; height: 64px; --logo-scale: 1.1; }
+/* E in light mode: 1.1 (E zoom) x 1.1676 (dark-glyph height match) */
+.hv-root[data-theme="light"] .hv-e .hv-wm-logo { --logo-scale: 1.2844; }
+.hv-e-fan { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: flex-end; z-index: 2; }
+.hv-e-card {
+  position: relative; flex: none; width: 282px; height: 312px; margin: 0 -30px; cursor: default;
+  border-radius: 24px; overflow: hidden;
+  background: #1c1c1e;
+  border: 1px solid rgba(255,255,255,.65);
+  box-shadow: 0 20px 44px -12px rgba(68,46,24,.24), 0 6px 16px -4px rgba(26,24,23,.1), inset 0 1px 0 rgba(255,255,255,.55);
+  transition: transform .65s cubic-bezier(.16, 1, .3, 1);
+  transform: rotate(var(--rot)) translateY(var(--peek));
+}
+.hv-e-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* peek reveal +20% relative (visible fraction x1.2: centre 58%->70%) */
+.hv-e-card.p1 { --rot: -12deg; --peek: 47%; transform-origin: bottom right; z-index: 1; }
+.hv-e-card.p2 { --rot: -6deg; --peek: 40%; transform-origin: bottom right; z-index: 2; }
+.hv-e-card.p3 { --rot: 0deg; --peek: 30%; z-index: 3; }
+.hv-e-card.p4 { --rot: 6deg; --peek: 40%; transform-origin: bottom left; z-index: 2; }
+.hv-e-card.p5 { --rot: 12deg; --peek: 47%; transform-origin: bottom left; z-index: 1; }
+/* Variant B's hover: straighten to rotate(0) and rise on the .65s spring;
+   reveal ends at -2% so the footer badge + title clear the bottom edge. */
+.hv-e-card:hover { transform: rotate(0deg) translateY(-2%); }

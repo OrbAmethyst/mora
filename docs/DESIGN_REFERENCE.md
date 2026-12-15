@@ -263,3 +263,27 @@ no nav pill — adding one needs a new decision).
   reads false on macOS Safari and must not be used as the gate. Chrome
   computed style unchanged (`static`/`auto`); verified visually in Safari
   light + dark.
+- **Local promotion to core (15 Dec 2026, shipped same day):** `/` is now
+  the Welcome screen (finalised variant E from TEST `home-final`: halo disc
+  + 5-card peek fan; Open → `/home`; no `/welcome` route). `/home` desktop
+  is the dashboard (96px rail, variant A immersive liquid glass, centred
+  carousel) promoted from TEST `home-dash`; `/home` mobile remains the
+  locked Mobile D layout (unchanged structure). Unknown paths/bad slugs
+  replace to `/home`. `/shelf`, `/ritual` and new `/profile` are inside the
+  desktop dashboard shell (rail stays, selected icon changes, main column
+  shows the in-progress placeholder); on mobile they keep the phone-frame
+  placeholders. Old Desktop C home and `desktop-c.css` removed.
+- **Artwork refresh (15 Dec 2026):** user Asset covers mapped in place
+  (same core filenames; Detail/Reader/mobile structure untouched):
+  Timberline=cover3, Wet Clay=cover6, Still Water=cover4; welcome-only
+  Letters=cover2, Night Ferry=cover5. Logos rebuilt as 256px WebP.
+- **Mobile dock avatar (15 Dec 2026):** placement E approved from TEST
+  `mobile-avatar.html` — avatar photo is the third item inside the glass
+  dock group, opens `/profile`; selected state is a 2px inset ring overlay
+  (dark ring light theme / light ring dark theme). Mobile `/profile`
+  centre placeholder icon is the avatar photo, not a glyph.
+- **Halo everywhere (15 Dec 2026):** the 18% dim on Shelf/Ritual/Profile
+  placeholders removed on mobile and desktop — full-strength halo on every
+  shell screen; Detail keeps its full wash; Reader ambient stays faint by
+  design. Home icon path redrawn symmetric (old bottom-edge geometry
+  rendered a leaning house) in `DashboardHome.tsx` + `icons.tsx`.

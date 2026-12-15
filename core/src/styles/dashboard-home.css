@@ -1,0 +1,280 @@
+/* Desktop /home dashboard — promoted locally 15 Dec 2026 from TEST
+   home-dash + dashboard.html rail variant A. All selectors scoped under
+   .dash-root so nothing leaks into Mobile D / Detail / Reader styles.
+   Tokens mirror core Mobile D recipes; standard backdrop-filter only. */
+.dash-root *, .dash-root *::before, .dash-root *::after { box-sizing: border-box; }
+
+/* ---------- theme tokens (core Mobile D recipes) ---------- */
+.dash-root {
+  --bg: #0a0a0c;
+  --ink: #fff;
+  --ink2: rgba(255,255,255,.62);
+  --ink3: rgba(255,255,255,.45);
+  --body-text: rgba(255,255,255,.78);
+  --line: rgba(255,255,255,.14);
+  --rail-bg: linear-gradient(to bottom, rgba(255,255,255,.03), rgba(255,255,255,.008) 40%, rgba(255,255,255,.02));
+  --glass-bg: linear-gradient(155deg, rgba(255,255,255,.16), rgba(255,255,255,.06) 50%, rgba(255,255,255,.11));
+  --glass-border: rgba(255,255,255,.18);
+  --glass-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(255,255,255,.08), 0 10px 28px -8px rgba(0,0,0,.45);
+  --lens-bg: linear-gradient(165deg, rgba(252,251,249,.94), rgba(236,233,226,.9));
+  --lens-border: rgba(255,255,255,.65);
+  --lens-ink: #111114;
+  --lens-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 10px 26px -8px rgba(0,0,0,.45);
+  --dot-off: rgba(255,255,255,.35);
+  --excerpt: rgba(242,242,247,.6);
+  --halo-tint: rgba(10,10,12,.45);
+  --begin-bg: linear-gradient(165deg, rgba(252,251,249,.92), rgba(236,233,226,.88));
+  --begin-border: rgba(255,255,255,.65);
+  --begin-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 16px 36px -12px rgba(0,0,0,.55);
+  --fill-soft: rgba(255,255,255,.1);
+  --focus: #8ab8ff;
+  display: flex; min-height: 100dvh; overflow-x: clip;
+  background: var(--bg); color: var(--ink);
+}
+.dash-root[data-theme="light"] {
+  --bg: #f2f2f7;
+  --ink: #111114;
+  --ink2: rgba(17,17,20,.6);
+  --ink3: rgba(17,17,20,.45);
+  --body-text: rgba(17,17,20,.78);
+  --line: rgba(17,17,20,.12);
+  --rail-bg: linear-gradient(to bottom, rgba(255,255,255,.55), rgba(255,255,255,.25) 45%, rgba(255,255,255,.4));
+  --glass-bg: linear-gradient(155deg, rgba(255,255,255,.62), rgba(255,255,255,.30) 50%, rgba(255,255,255,.48));
+  --glass-border: rgba(255,255,255,.72);
+  --glass-shadow: inset 0 1.5px 0 rgba(255,255,255,.92), inset 0 -1px 0 rgba(255,255,255,.42), 0 8px 24px -8px rgba(20,20,20,.10);
+  --lens-bg: linear-gradient(165deg, rgba(32,32,34,.88), rgba(16,16,18,.92));
+  --lens-border: rgba(255,255,255,.22);
+  --lens-ink: #fff;
+  --lens-shadow: inset 0 1px 0 rgba(255,255,255,.34), inset 0 -1px 0 rgba(255,255,255,.08), 0 10px 24px -8px rgba(20,20,20,.28);
+  --dot-off: rgba(0,0,0,.22);
+  --excerpt: #58585c;
+  --halo-tint: rgba(242,242,247,.32);
+  --begin-bg: linear-gradient(155deg, rgba(255,255,255,.62), rgba(255,255,255,.30) 50%, rgba(255,255,255,.48));
+  --begin-border: rgba(255,255,255,.72);
+  --begin-shadow: inset 0 1.5px 0 rgba(255,255,255,.92), inset 0 -1px 0 rgba(255,255,255,.42), 0 14px 32px -10px rgba(20,20,20,.22);
+  --fill-soft: rgba(17,17,20,.06);
+  --focus: #2f6fed;
+}
+
+/* ---------- left icon rail (96px) ---------- */
+.dash-root .dash-side {
+  width: 96px; flex-shrink: 0; position: relative; z-index: 5;
+  border-right: 1px solid var(--line);
+  background: var(--rail-bg);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 26px 0;
+}
+.dash-root .dash-logo-block { margin-top: 6px; display: flex; }
+/* logo at 48px, complete image visible (canvas padding is transparent) */
+.dash-root .dash-logo-img { width: 48px; height: 48px; display: block; transform: scale(var(--logo-scale, 1)); }
+/* light-mode dark glyph is shorter (0.5244 vs 0.6123 of canvas): 1254/1074 height match */
+.dash-root[data-theme="light"] .dash-logo-img { --logo-scale: 1.1676; }
+.dash-root .dash-nav { margin-top: 28px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.dash-root .dash-profile-btn {
+  width: 52px; height: 52px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+  box-shadow: var(--glass-shadow);
+  transition: background .25s ease, color .25s ease, border-color .25s ease;
+  margin-top: auto; overflow: hidden; padding: 0;
+}
+.dash-root .dash-profile-btn svg { width: 22px; height: 22px; }
+.dash-root .dash-profile-btn:hover { color: var(--body-text); }
+.dash-root .dash-profile-btn.on {
+  background: var(--lens-bg); border-color: var(--lens-border);
+  color: var(--lens-ink); box-shadow: var(--lens-shadow);
+}
+/* avatar photo fills the circle; top-aligned crop keeps the face in frame */
+.dash-root .dash-profile-btn img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 6%; display: block; }
+/* Home/Shelf/Ritual: 44px rounded-square buttons, 24px glyph. Frame is
+   invisible at rest; hover fades in a subtle fill + border and lifts. */
+.dash-root .dash-nav-btn {
+  width: 44px; height: 44px; position: relative; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink2);
+  background-color: transparent;
+  border: 1px solid transparent;
+  transition: background-color .25s ease, border-color .25s ease, color .25s ease, transform .25s cubic-bezier(.34, 1.3, .64, 1);
+}
+.dash-root .dash-nav-btn svg { width: 24px; height: 24px; }
+.dash-root .dash-nav-btn:hover {
+  color: var(--ink);
+  background-color: var(--fill-soft);
+  border-color: var(--line);
+  transform: scale(1.06);
+}
+.dash-root .dash-nav-btn:active { transform: scale(.96); }
+.dash-root .dash-nav-btn.on { color: var(--ink); background-color: var(--fill-soft); }
+
+/* rail variant A: immersive liquid glass panel — canonical recipe at
+   reduced fill alpha, ambient/halo extended under the rail so light
+   melts through; buttons gain glass on hover, lens when selected */
+.dash-root[data-rail="a"] .dash-side {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-right-width: 1px;
+  backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+  box-shadow: var(--glass-shadow);
+}
+.dash-root[data-rail="a"] .dash-side {
+  background: linear-gradient(155deg, rgba(255,255,255,.10), rgba(255,255,255,.04) 50%, rgba(255,255,255,.07));
+}
+.dash-root[data-theme="light"][data-rail="a"] .dash-side {
+  background: linear-gradient(155deg, rgba(255,255,255,.38), rgba(255,255,255,.18) 50%, rgba(255,255,255,.28));
+}
+.dash-root[data-rail="a"] .ambient-stack { left: -96px; }
+.dash-root[data-rail="a"] .dash-halo { left: -96px; }
+.dash-root[data-rail="a"] .dash-nav-btn:hover {
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  transform: scale(1.08);
+}
+.dash-root[data-rail="a"] .dash-nav-btn.on {
+  background: var(--lens-bg);
+  border-color: var(--lens-border);
+  color: var(--lens-ink);
+  box-shadow: var(--lens-shadow);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash-root .dash-nav-btn { transition: none; }
+  .dash-root .dash-nav-btn:hover { transform: none; }
+}
+
+/* ---------- main column ---------- */
+.dash-root .dash-main {
+  flex: 1; min-width: 0; height: 100dvh; overflow-y: auto; scrollbar-width: none;
+  position: relative; display: flex; flex-direction: column;
+}
+.dash-root .dash-main::-webkit-scrollbar { display: none; }
+.dash-root .dash-main > *:not(.ambient-stack):not(.dash-halo):not(.dash-theme-btn) { position: relative; z-index: 1; }
+.dash-root .dash-main > .dash-theme-btn { position: fixed; }
+
+/* ambient wash: per-story glow layers + keyed halo (Mobile D recipe) */
+.dash-root .ambient-stack { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.dash-root .ambient-layer {
+  position: absolute; inset: 0; opacity: 0; transition: opacity .65s ease;
+  background: radial-gradient(760px 560px at 50% 34%, rgba(var(--glow), .30), rgba(var(--glow), .12) 46%, transparent 74%);
+}
+.dash-root .ambient-layer.on { opacity: 1; }
+.dash-root .dash-halo {
+  position: absolute; inset: 0 0 auto 0; height: min(640px, 74dvh); pointer-events: none; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.98) 0%, rgba(0,0,0,.78) 52%, transparent 100%);
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,.98) 0%, rgba(0,0,0,.78) 52%, transparent 100%);
+  opacity: .8; transition: opacity .6s ease;
+}
+.dash-root .dash-halo img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.25); filter: blur(24px) saturate(1.5); display: block; animation: dashHaloIn .8s ease both; }
+@keyframes dashHaloIn { from { opacity: 0; } }
+.dash-root .dash-halo::after { content: ""; position: absolute; inset: 0; background: var(--halo-tint); transition: background .45s ease; }
+
+/* theme toggle — top-right everywhere */
+.dash-root .dash-theme-btn {
+  top: 22px; right: 24px; z-index: 60;
+  width: 48px; height: 48px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+  box-shadow: var(--glass-shadow);
+}
+.dash-root .dash-theme-btn svg { width: 21px; height: 21px; }
+
+/* home group (carousel + subtext + Begin) centred as one unit in the
+   viewport; auto margins centre it and degrade to top-aligned scroll
+   on short viewports instead of clipping */
+.dash-root .dash-home-col { display: flex; flex-direction: column; margin: auto 0; }
+/* fan — Mobile D card layout; stage is exactly card-height so the
+   bottom-anchored cards sit flush above the subtext cluster */
+/* width:100% is load-bearing: phone-d.css sets .fan-stage{width:280px}
+   unscoped for Mobile D — without this the dashboard stage collapses left */
+.dash-root .fan-stage { position: relative; flex: none; height: 446px; width: 100%; }
+.dash-root .fan-card {
+  position: absolute; left: 50%; bottom: 0; top: auto; right: auto; width: min(310px, 29vw); height: 446px;
+  transform-origin: center;
+  border-radius: 30px; overflow: hidden; text-align: left;
+  border: none; background: #1c1c1e; padding: 0;
+  transition: transform .55s cubic-bezier(.34, 1.25, .64, 1), box-shadow .52s ease;
+  will-change: transform;
+}
+.dash-root .fan-card::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  background: linear-gradient(165deg, rgba(255,255,255,.9), rgba(255,255,255,.38) 28%, rgba(255,255,255,.16) 55%, rgba(255,255,255,.55));
+}
+.dash-root[data-theme="light"] .fan-card::after {
+  background: linear-gradient(165deg, rgba(255,255,255,.95), rgba(255,255,255,.5) 28%, rgba(255,255,255,.26) 55%, rgba(255,255,255,.68));
+}
+.dash-root .fan-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; display: block; }
+.dash-root .fan-card .card-dim { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity .4s ease; pointer-events: none; }
+.dash-root .card-top { position: absolute; inset: 0 0 auto 0; padding: 16px; display: flex; justify-content: space-between; gap: 8px; }
+.dash-root .card-top .tag { padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.dash-root .card-pill {
+  position: relative;
+  backdrop-filter: blur(20px) saturate(190%);
+  background: linear-gradient(155deg, rgba(24,24,26,.72), rgba(16,16,18,.64));
+  border: 1px solid rgba(255,255,255,.26); color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.34), inset 0 -1px 0 rgba(255,255,255,.10);
+}
+.dash-root .card-bottom {
+  position: absolute; inset: auto 0 0 0; padding: 110px 22px 22px; color: #fff; text-align: left;
+  background: linear-gradient(to top, rgba(10,10,12,.94), rgba(10,10,12,.6) 55%, transparent);
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;
+}
+.dash-root .card-author { font-size: 12.5px; opacity: .85; margin-bottom: 4px; }
+.dash-root .card-title { font-family: "Instrument Serif", Georgia, serif; font-size: 30px; line-height: 34px; font-weight: 400; margin: 0; text-wrap: balance; }
+
+/* subtext cluster follows the carousel inside the centred group.
+   Card-bottom -> excerpt-top gap locks at 64px:
+   24 (dots margin) + 6 (dots) + 34 (excerpt margin). */
+.dash-root .dash-bottom { padding: 0 24px; display: flex; flex-direction: column; align-items: center; }
+.dash-root .fan-dots { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 24px; }
+.dash-root .fan-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--dot-off); transition: width .35s ease, background .35s ease; }
+.dash-root .fan-dot.on { width: 20px; background: var(--ink); }
+.dash-root .dash-excerpt { text-align: center; font-size: 15px; line-height: 23px; max-width: 460px; margin: 34px auto 0; padding: 0 20px; text-wrap: pretty; color: var(--excerpt); }
+/* Begin pill — liquid glass recipe (frost + top light + blur 20) */
+.dash-root .begin-pill {
+  display: flex; align-items: center; gap: 10px; margin: 24px auto 0;
+  background: var(--begin-bg); border: 1px solid var(--begin-border); color: #111114;
+  backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+  font-size: 15.5px; font-weight: 600;
+  padding: 16px 32px; border-radius: 999px;
+  box-shadow: var(--begin-shadow);
+  transition: transform .2s cubic-bezier(.34, 1.45, .64, 1);
+}
+.dash-root .begin-pill:active { transform: scale(.97); }
+.dash-root .begin-pill svg { width: 19px; height: 19px; }
+.dash-root .begin-arrow { display: inline-flex; }
+
+/* ---------- glass primitive (placeholder icon) ---------- */
+.dash-root .glass-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border); color: var(--ink);
+  backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+  box-shadow: var(--glass-shadow);
+}
+.dash-root .glass-btn svg { width: 20px; height: 20px; }
+
+/* ---------- Profile placeholder (paused) ---------- */
+.dash-root .dash-placeholder { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 28px; }
+.dash-root .dash-placeholder .ph-icon { width: 56px; height: 56px; border-radius: 50%; margin-bottom: 20px; overflow: hidden; }
+.dash-root .dash-placeholder .ph-icon svg { width: 24px; height: 24px; }
+.dash-root .dash-placeholder .ph-icon img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 6%; display: block; }
+.dash-root .dash-placeholder h2 { margin: 0 0 9px; font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: 27px; color: var(--ink); }
+.dash-root .dash-placeholder p { margin: 0; max-width: 300px; font-size: 14px; line-height: 1.55; color: var(--ink2); }
+
+@media (max-width: 900px) {
+  .dash-root .dash-side { width: 80px; padding: 22px 0; }
+  .dash-root .dash-logo-img { width: 48px; height: 48px; }
+  .dash-root .dash-profile-btn { width: 52px; height: 52px; }
+  .dash-root .dash-theme-btn { top: 18px; right: 18px; }
+  .dash-root .fan-card { width: min(300px, 62vw); }
+}

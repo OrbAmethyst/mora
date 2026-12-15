@@ -3,6 +3,7 @@ import { STAMINA_LEVELS, type MoraState } from "../lib/stamina";
 import { shiftDays, todayISO } from "../lib/store";
 import { IconBack, IconCheck, IconLeaf, IconLibrary, IconMoon, IconSun, HeartIcon } from "./icons";
 import { DockNav, type DockTab, type DockView } from "./Dock";
+import avatarImg from "../assets/avatar.webp";
 
 /* Onboarding (first-run stamina pick), Archive (Library) and Ritual
    (Progress) — core loop screens, restyled to the canonical Mora system.
@@ -12,9 +13,12 @@ import { DockNav, type DockTab, type DockView } from "./Dock";
    their contents are specced — Library/Progress below are kept for the
    next build and are not rendered. */
 
-/* Shelf / Ritual placeholder (13 Dec 2026): disconnected until their
-   contents are specced. Same phone frame + persistent dock as Home;
-   header keeps only the theme toggle. */
+/* Shelf / Ritual / Profile placeholder (13 Dec 2026; Profile added
+   15 Dec with the /profile route): disconnected until their contents
+   are specced. Mobile surfaces only — desktop renders the same copy
+   inside the dashboard shell (DashboardHome). Same phone frame +
+   persistent dock as Home; header keeps only the theme toggle. The dock
+   avatar item (placement E) carries the active ring on /profile. */
 export function PlaceholderScreen({ tab, theme, img, onNavigate, onToggleTheme }: {
   tab: Exclude<DockTab, "today">;
   theme: "light" | "dark";
@@ -24,13 +28,15 @@ export function PlaceholderScreen({ tab, theme, img, onNavigate, onToggleTheme }
 }) {
   const copy = tab === "shelf"
     ? { icon: IconLibrary, title: "Shelf is coming in the next build", body: "Your saved books will live here. This step is in progress right now." }
-    : { icon: IconLeaf, title: "Ritual is coming in the next build", body: "Your reading progress will live here. This step is in progress right now." };
+    : tab === "ritual"
+      ? { icon: IconLeaf, title: "Ritual is coming in the next build", body: "Your reading progress will live here. This step is in progress right now." }
+      : { icon: <img src={avatarImg} alt="" draggable={false} />, title: "Profile is in progress", body: "Your reading profile will live here. This step is in progress right now." };
   return (
     <div className="mobile-root">
       <div className="mobile-frame">
         <div className="phone-col">
           <div className="phone" data-theme={theme} data-variant="d">
-            <div className="halo dim" aria-hidden="true"><img src={img} alt="" /></div>
+            <div className="halo" aria-hidden="true"><img src={img} alt="" /></div>
             <header className="top no-title">
               <div className="head-pills">
                 <button
@@ -45,7 +51,7 @@ export function PlaceholderScreen({ tab, theme, img, onNavigate, onToggleTheme }
             </header>
             <main className="stage">
               <div className="ph">
-                <div className="ph-icon glass" aria-hidden="true">{copy.icon}</div>
+                <div className={`ph-icon glass${tab === "profile" ? " ph-avatar" : ""}`} aria-hidden="true">{copy.icon}</div>
                 <h1 className="ph-title">{copy.title}</h1>
                 <p className="ph-body">{copy.body}</p>
               </div>

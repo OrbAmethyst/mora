@@ -12,10 +12,11 @@ import stillTxt from "../content/still-water-cabin.md.txt?raw";
 /* Main catalogue — the three current stories, unified.
    Full texts live verbatim in src/content/*.md.txt (metadata + mini story +
    expanded full story, same format the user supplied for Still Water Cabin).
-   Cover artwork: Still Water uses its generated baked-text cover; Timberline
-   and Clay use user-supplied generated thumbnails (13 Dec 2026) for card,
-   cover and ambient — local files, so Home renders without a Google session.
-   Genre is detail-page only — never shown on thumbnails. No read counters. */
+   Cover artwork (15 Dec 2026 promotion): user Asset covers mapped per story
+   (Timberline=cover3 first-light windows, Clay=cover6 golden figure,
+   Still=cover4 whale) regenerated into the existing thumb/cover/amb files
+   — same fields and consumers, artwork only. Genre is shown on home-card
+   pills. No read counters. */
 
 export interface Story {
   slug: string;
@@ -137,7 +138,7 @@ const RAW: RawStory[] = [
     ambImg: ambClay,
     remoteImg: thumbClay, // user-supplied potter thumb (13 Dec 2026), local
     excerpt: 'What throwing stoneware by hand teaches an impatient mind about unhurried repetition.',
-    glow: "196,120,84",
+    glow: "214,156,92",
     txt: clayTxt,
   },
   {
@@ -160,7 +161,7 @@ const RAW: RawStory[] = [
     ambImg: ambStill,
     remoteImg: thumbStill, // local cabin artwork — the old lh3 URL now 302s to a Google login page
     excerpt: 'Three quiet evenings by a still mountain lake with only a lantern and a notebook.',
-    glow: "88,138,118",
+    glow: "70,110,160",
     txt: stillTxt,
   },
 ];

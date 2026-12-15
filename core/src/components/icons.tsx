@@ -7,7 +7,7 @@ const ic = {
 };
 
 export const IconHome = (
-  <svg viewBox="0 0 24 24" aria-hidden="true" {...ic}><path d="M4 10.5L12 3.8l8 6.7" /><path d="M6.2 9.2V19a1.8 1.8 0 0 0 1.8 1.8h8A1.8 1.8 0 0 0 17.8 19V9.2" /><path d="M9.8 20.8v-5.6a2.2 2.2 0 0 1 4.4 0v5.6" /></svg>
+  <svg viewBox="0 0 24 24" aria-hidden="true" {...ic}><path d="M4.5 10.8L12 3.8l7.5 7" /><path d="M6 9.5v9.3a1.7 1.7 0 0 0 1.7 1.7h8.6a1.7 1.7 0 0 0 1.7-1.7V9.5" /><path d="M9.8 20.5v-4.9a2.2 2.2 0 0 1 4.4 0v4.9" /></svg>
 );
 export const IconBack = (
   <svg viewBox="0 0 24 24" aria-hidden="true" {...ic}><path d="M15 5l-7 7 7 7" /></svg>
@@ -32,6 +32,9 @@ export const IconCheck = (
 );
 export const IconTrash = (
   <svg viewBox="0 0 24 24" aria-hidden="true" {...ic}><path d="M3 6h18" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+);
+export const IconUser = (
+  <svg viewBox="0 0 24 24" aria-hidden="true" {...ic}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
 );
 export const IconBookmark = (
   <svg viewBox="0 0 24 24" aria-hidden="true" {...ic}><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
