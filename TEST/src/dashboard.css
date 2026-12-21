@@ -1,0 +1,120 @@
+/* TEST ONLY — side-navbar variants for dashboard.html (toggle A–D).
+   Base styles live in home-dash.css; everything here is scoped under
+   [data-rail] on .dash-root and only overrides the rail. All glass uses
+   the canonical design-system recipe via tokens (--glass-bg/border/
+   shadow + lens for selected, blur 20px), so light/dark theming is
+   automatic and uniform across variants. Standard backdrop-filter only
+   in source (minifier emits both forms). */
+
+/* ---------- A+B: liquid glass panel (full-height, edge-to-edge) ---------- */
+.dash-root[data-rail="a"] .dash-side,
+.dash-root[data-rail="b"] .dash-side {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-right-width: 1px;
+  backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+  box-shadow: var(--glass-shadow);
+}
+/* A only: immersive transparency — lower fill alpha so background light
+   visibly melts through the frosted panel, and extend the ambient/halo
+   layers under the rail (previously nothing was behind the panel, which
+   is why it read as solid) */
+.dash-root[data-rail="a"] .dash-side {
+  background: linear-gradient(155deg, rgba(255,255,255,.10), rgba(255,255,255,.04) 50%, rgba(255,255,255,.07));
+}
+.dash-root[data-theme="light"][data-rail="a"] .dash-side {
+  background: linear-gradient(155deg, rgba(255,255,255,.38), rgba(255,255,255,.18) 50%, rgba(255,255,255,.28));
+}
+.dash-root[data-rail="a"] .ambient-stack { left: -96px; }
+.dash-root[data-rail="a"] .dash-halo { left: -96px; }
+.dash-root[data-rail="a"] .dash-nav-btn:hover,
+.dash-root[data-rail="b"] .dash-nav-btn:hover {
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  transform: scale(1.08);
+}
+.dash-root[data-rail="a"] .dash-nav-btn.on,
+.dash-root[data-rail="b"] .dash-nav-btn.on {
+  background: var(--lens-bg);
+  border-color: var(--lens-border);
+  color: var(--lens-ink);
+  box-shadow: var(--lens-shadow);
+}
+
+/* ---------- C: floating liquid capsule (inset pill rail) ---------- */
+.dash-root[data-rail="c"] .dash-side {
+  position: fixed;
+  left: 16px; top: 16px; bottom: 16px;
+  width: 72px;
+  z-index: 30;
+  border-radius: 36px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+  box-shadow: var(--glass-shadow), 0 24px 48px -16px rgba(0,0,0,.35);
+}
+/* fixed rail leaves the flex flow; reserve its original 96px column so the
+   main stage stays centred exactly as in A/B/D */
+.dash-root[data-rail="c"] .dash-main { margin-left: 96px; }
+
+/* ---------- B + C + D: nav buttons are always liquid glass ---------- */
+.dash-root[data-rail="b"] .dash-nav-btn,
+.dash-root[data-rail="c"] .dash-nav-btn,
+.dash-root[data-rail="d"] .dash-nav-btn {
+  color: var(--ink);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+  box-shadow: var(--glass-shadow);
+}
+.dash-root[data-rail="b"] .dash-nav-btn:hover,
+.dash-root[data-rail="c"] .dash-nav-btn:hover,
+.dash-root[data-rail="d"] .dash-nav-btn:hover {
+  transform: scale(1.08) translateY(-1px);
+}
+.dash-root[data-rail="b"] .dash-nav-btn.on,
+.dash-root[data-rail="c"] .dash-nav-btn.on,
+.dash-root[data-rail="d"] .dash-nav-btn.on {
+  background: var(--lens-bg);
+  border-color: var(--lens-border);
+  color: var(--lens-ink);
+  box-shadow: var(--lens-shadow);
+}
+
+/* ---------- D: ghost rail (no panel — glass buttons float) ---------- */
+.dash-root[data-rail="d"] .dash-side {
+  background: transparent;
+  border-right: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/* ---------- HIG fallback (all variants) ----------
+   Reduced motion: no button scale/lift transitions. */
+@media (prefers-reduced-motion: reduce) {
+  .dash-root .dash-nav-btn { transition: none; }
+  .dash-root .dash-nav-btn:hover { transform: none; }
+}
+
+/* ---------- A–D toggle (fixed, bottom-right; test tooling only) ---------- */
+.db-toggle {
+  position: fixed; right: 20px; bottom: 20px; z-index: 90;
+  display: flex; gap: 4px; padding: 6px; border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+  box-shadow: var(--glass-shadow);
+}
+.db-toggle-btn {
+  width: 44px; height: 44px; border-radius: 12px;
+  font-size: 15px; font-weight: 700; color: var(--ink2);
+  border: 1px solid transparent;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .25s ease, color .25s ease;
+}
+.db-toggle-btn:hover { color: var(--ink); }
+.db-toggle-btn.on {
+  background: var(--lens-bg); color: var(--lens-ink);
+  border-color: var(--lens-border); box-shadow: var(--lens-shadow);
+}

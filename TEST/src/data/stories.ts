@@ -1,3 +1,7 @@
+import cover3 from "../assets/cover3.webp";
+import cover4 from "../assets/cover4.webp";
+import cover6 from "../assets/cover6.webp";
+
 export interface Story {
   img: string;
   tag: string;
@@ -9,8 +13,9 @@ export interface Story {
   glow: string;
 }
 
-// Artwork URLs are injected verbatim from the Stitch exports
-// (today_obsidian_dark.html / fanned_carousel_horizon_gradient_blur/code.html).
+// SET_A: historical Stitch remote URLs (obsolete obsidian variant).
+// SET_B: local Asset covers, same thematic mapping as home-dash
+// (Timberline=cover3 windows, Clay=cover6 golden figure, Still=cover4 whale).
 export const SET_A: Story[] = [
   {
     img: "https://lh3.googleusercontent.com/aida/ALJJyrAaDQVLFJYO3jdors3p-AmbYE7EY8ARBOnsWjgZr1o074rLBq9oKj8GkUscrqG_aZP-vG0wrFuxaKhxYBpWCTW61g5MOogeQrlx5t60WmmOSFcoyyo3q4L0Zkm4njp3RLMCF3VV3QMlI_8RAuyhYjFcDuByzEFDMATDNcnS1lrVJfH_G3_fKtgcLPOejPlZwBty2Em5cwbZFS8_eTcnlV31S1ZpQlnz9pz9DFkb6ERAGYi6t42GuGtD58MBYqp5",
@@ -43,7 +48,7 @@ export const SET_A: Story[] = [
 
 export const SET_B: Story[] = [
   {
-    img: "https://lh3.googleusercontent.com/aida/ALJJyrAzbN_HxhuvIk5vgKqdOkoxc2sYCWGXZvJQdWtzyqYFmxh8O_U4X3naXDafPXuPz4YDFi84vY73AzY2amJpBefa-a_qezFUli0RLCwk6nf5Ex-lSRdJ8f5xyQC8UKOMq1WzQeeZhKBRIzJvuLBOiW6ytk4VgZfci8A9KHnVQIl-_07r-jy8qttNQlqw1YW8bhmfawAG2fmw9KT97WP4nVtG6OtfCXM8M_81CcCS2EB8oXbprG9Cf0AAGdQ",
+    img: cover3,
     tag: "Featured",
     minutes: 4,
     author: "Elena Rostova",
@@ -52,21 +57,21 @@ export const SET_B: Story[] = [
     glow: "232,168,108",
   },
   {
-    img: "https://lh3.googleusercontent.com/aida/ALJJyrAXUe4s2Yyvbgi7J_FgRh0GzxRh2FSfHsSR9Etv3aDAFoR-eTsLmTnpP8MKc_CgSRt_dTeB3lOjHmZl7LFAGA32tv2j0d9_o0_mv2GxVkEa6oKOWxu5EAiU_QikJ-eCkv52prZ4FHr7f6qMzw4DFjlA4D0kcX3tDroqUrd4TyIk6tuw9XwU8AcbOtuoFn3U97OA69x-2COFvdmIZMBsT3t_Bx4J9QvWyYUaYreQbOxVOSszU7K27Z9IwQ9GcWI",
+    img: cover6,
     tag: "Up Next",
     minutes: 6,
     author: "Kenji Sato",
     title: "Patience of Wet Clay",
     excerpt: "What throwing stoneware by hand teaches an impatient mind about unhurried repetition.",
-    glow: "196,120,84",
+    glow: "214,156,92",
   },
   {
-    img: "https://lh3.googleusercontent.com/aida/ALJJyrDi6zAgstOy0YQon5KxKYRv9qkDLdhngR3ZavAXeRFrWYEgo_0U4vQeRKm4ZTusL1ITiR8pv1tYOB0Z7bi1Z5yQ8SRLUwjM1kWF4wYEYPZseTtpVDLlg7YsZHGU7CYbmb-kDjQPCHSJ99dTK6uJksvMYowoSSEq8U1Q3djwme-KW86CVmxnlq8RjEj3YREFOG9lx9apOLN4jAu0TLaJ76QnUzzyohLtuFEcPeSra4HusUDLM0fiMqjhg3E",
+    img: cover4,
     tag: "Warm-up",
     minutes: 3,
     author: "Maren Solberg",
     title: "Still Water Cabin",
     excerpt: "Three quiet evenings by a still mountain lake with only a lantern and a notebook.",
-    glow: "88,138,118",
+    glow: "70,110,160",
   },
 ];

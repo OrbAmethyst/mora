@@ -4,6 +4,12 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [react()],
+  // Lab sheets @import the single-source tokens.css from core/ (15 Dec 2026).
+  server: {
+    fs: {
+      allow: [resolve(__dirname, "..")],
+    },
+  },
   build: {
     rollupOptions: {
       input: {
@@ -16,6 +22,14 @@ export default defineConfig({
         buttons: resolve(__dirname, "buttons.html"),
         rimring: resolve(__dirname, "rimring.html"),
         navbar: resolve(__dirname, "navbar.html"),
+        "home-dash": resolve(__dirname, "home-dash.html"),
+        "home-variants": resolve(__dirname, "home-variants.html"),
+        "home-final": resolve(__dirname, "home-final.html"),
+        dashboard: resolve(__dirname, "dashboard.html"),
+        "mobile-avatar": resolve(__dirname, "mobile-avatar.html"),
+        shelf: resolve(__dirname, "shelf.html"),
+        "shelf-final": resolve(__dirname, "shelf-final.html"),
+        ritual: resolve(__dirname, "ritual.html"),
       },
     },
   },

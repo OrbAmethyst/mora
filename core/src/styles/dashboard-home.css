@@ -1,3 +1,4 @@
+@import "./tokens.css";
 /* Desktop /home dashboard — promoted locally 15 Dec 2026 from TEST
    home-dash + dashboard.html rail variant A. All selectors scoped under
    .dash-root so nothing leaks into Mobile D / Detail / Reader styles.
@@ -6,58 +7,26 @@
 
 /* ---------- theme tokens (core Mobile D recipes) ---------- */
 .dash-root {
-  --bg: #0a0a0c;
+  /* shared themed values: tokens.css. Local exceptions stay here:
+     --ink/--ink2 (dashboard ink alphas) and --begin-* (CTA polarity). */
   --ink: #fff;
   --ink2: rgba(255,255,255,.62);
-  --ink3: rgba(255,255,255,.45);
-  --body-text: rgba(255,255,255,.78);
-  --line: rgba(255,255,255,.14);
-  --rail-bg: linear-gradient(to bottom, rgba(255,255,255,.03), rgba(255,255,255,.008) 40%, rgba(255,255,255,.02));
-  --glass-bg: linear-gradient(155deg, rgba(255,255,255,.16), rgba(255,255,255,.06) 50%, rgba(255,255,255,.11));
-  --glass-border: rgba(255,255,255,.18);
-  --glass-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(255,255,255,.08), 0 10px 28px -8px rgba(0,0,0,.45);
-  --lens-bg: linear-gradient(165deg, rgba(252,251,249,.94), rgba(236,233,226,.9));
-  --lens-border: rgba(255,255,255,.65);
-  --lens-ink: #111114;
-  --lens-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 10px 26px -8px rgba(0,0,0,.45);
-  --dot-off: rgba(255,255,255,.35);
-  --excerpt: rgba(242,242,247,.6);
-  --halo-tint: rgba(10,10,12,.45);
   --begin-bg: linear-gradient(165deg, rgba(252,251,249,.92), rgba(236,233,226,.88));
   --begin-border: rgba(255,255,255,.65);
   --begin-ink: #111114;
   --begin-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 16px 36px -12px rgba(0,0,0,.55);
-  --fill-soft: rgba(255,255,255,.1);
-  --focus: #8ab8ff;
   display: flex; min-height: 100dvh; overflow-x: clip;
   background: var(--bg); color: var(--ink);
 }
 .dash-root[data-theme="light"] {
-  --bg: #f2f2f7;
   --ink: #111114;
   --ink2: rgba(17,17,20,.6);
-  --ink3: rgba(17,17,20,.45);
-  --body-text: rgba(17,17,20,.78);
-  --line: rgba(17,17,20,.12);
-  --rail-bg: linear-gradient(to bottom, rgba(255,255,255,.55), rgba(255,255,255,.25) 45%, rgba(255,255,255,.4));
-  --glass-bg: linear-gradient(155deg, rgba(255,255,255,.62), rgba(255,255,255,.30) 50%, rgba(255,255,255,.48));
-  --glass-border: rgba(255,255,255,.72);
-  --glass-shadow: inset 0 1.5px 0 rgba(255,255,255,.92), inset 0 -1px 0 rgba(255,255,255,.42), 0 8px 24px -8px rgba(20,20,20,.10);
-  --lens-bg: linear-gradient(165deg, rgba(32,32,34,.88), rgba(16,16,18,.92));
-  --lens-border: rgba(255,255,255,.22);
-  --lens-ink: #fff;
-  --lens-shadow: inset 0 1px 0 rgba(255,255,255,.34), inset 0 -1px 0 rgba(255,255,255,.08), 0 10px 24px -8px rgba(20,20,20,.28);
-  --dot-off: rgba(0,0,0,.22);
-  --excerpt: #58585c;
-  --halo-tint: rgba(242,242,247,.32);
   /* CTA = dark smoked primary in light theme (same --lens/--smoked recipe
      as Detail Begin, reader buttons and the selected rail lens) */
   --begin-bg: linear-gradient(165deg, rgba(32,32,34,.88), rgba(16,16,18,.92));
   --begin-border: rgba(255,255,255,.22);
   --begin-ink: #fff;
   --begin-shadow: inset 0 1px 0 rgba(255,255,255,.34), inset 0 -1px 0 rgba(255,255,255,.08), 0 10px 24px -8px rgba(20,20,20,.28);
-  --fill-soft: rgba(17,17,20,.06);
-  --focus: #2f6fed;
 }
 
 /* ---------- left icon rail (96px) ---------- */

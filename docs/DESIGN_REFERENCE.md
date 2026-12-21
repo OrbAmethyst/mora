@@ -1,19 +1,20 @@
 # Mora — Design Reference (canonical, do not improvise from memory)
 
-Last verified against code: 15 Dec 2026. If this doc and code disagree, code wins — then update this doc.
+Last verified against code: 21 Dec 2026 (Shelf/floating UI/spacing notes updated 21 Dec 2026). If this doc and code disagree, code wins — then update this doc.
 
 ## 0.1 New-session brief (added 15 Dec 2026, commit `5ca0d85`) — read this first
 
 Current shipped state (production = `main` on GitHub → Vercel `morareading.vercel.app`, rootDirectory `core`):
-- Routes: `/` Welcome (variant E, Open → `/home`; no `/welcome` route) · `/home` desktop = dashboard (96px rail variant A immersive liquid glass + centred carousel), mobile = Mobile D unchanged · `/shelf`, `/ritual`, `/profile` = desktop: inside the dashboard shell (rail stays, selected icon changes, in-progress placeholder in main column); mobile: phone-frame placeholders · `/story/:slug`, `/read/:slug(?version=full)`. Unknown path/bad slug silently replaces to `/home`.
+- Routes: `/` Welcome (variant E, Open → `/home`; no `/welcome` route) · `/home` desktop = dashboard (96px rail variant A immersive liquid glass + centred carousel), mobile = Mobile D unchanged · `/shelf` = approved V4 Shelf on both shells (desktop inside the dashboard rail; mobile Mobile D phone frame + floating header/dock; V3 kept reserved via `MoraState.shelfMode` for a future appearance toggle) · `/ritual`, `/profile` = desktop: inside the dashboard shell (rail stays, selected icon changes, in-progress placeholder in main column); mobile: phone-frame placeholders · `/story/:slug`, `/read/:slug(?version=full)`. Unknown path/bad slug silently replaces to `/home`.
 - Mobile dock: Home circle + glass group Shelf/Ritual/**avatar** (placement E, approved from TEST `mobile-avatar.html`) → `/profile`; selected avatar = 2px inset ring overlay. Mobile `/profile` centre icon is the avatar photo (56px), not a glyph.
-- Halo at full strength on every shell screen (mobile + desktop placeholders included); Detail full blurred wash; Reader ambient faint by design + header wash. Welcome dark-mode halo = cover5 (Night Ferry boats) 320px derivative melted at blur 56px disc / 48px wash (accent colour only); light mode halo = Timberline cover.
+- Halo at full strength on dashboard shell screens (home/ritual/profile placeholders included); Shelf paints its own Paper Boats ambient (V4); Detail full blurred wash; Reader ambient faint by design + header wash. Welcome dark-mode halo = cover5 (Night Ferry boats) 320px derivative melted at blur 56px disc / 48px wash (accent colour only); light mode halo = Timberline cover.
 - Dashboard Begin CTA: dark smoked primary in light theme (white text), light lens in dark — same polarity as Detail/Reader primaries.
 - Welcome fan cards: hover-lift on fine pointers only (`@media (hover:hover)`); tap toggle on touch (tap again/outside lowers). Cards are showcase only — no navigation.
 - Avatar is preloaded from `index.html` head (`fetchpriority=high`) at stable path `/avatar.webp` (`core/public/`; immutable cache — rename file if the avatar image ever changes). All avatar instances use `fetchPriority="high"` + async decoding.
 - Theme default is light (`core/src/lib/stamina.ts:55`); choice persists per-origin in `localStorage mora-v1` (`store.ts`) — a phone starting dark means dark was toggled/saved there before, not an OS-theme default.
 - Home icon path redrawn symmetric in `DashboardHome.tsx` + `components/icons.tsx` (old bottom geometry rendered a leaning house).
 - Artwork: Asset covers mapped in place (Timberline=cover3, Wet Clay=cover6, Still=cover4; welcome-only Letters=cover2, Night Ferry=cover5); logos 256px WebP. Old Desktop C + `desktop-c.css` deleted.
+- **Single-source tokens (15 Dec 2026; shipped in the 21 Dec 2026 V4 snapshot):** `core/src/styles/tokens.css` is the only definition site for shared themed values (light on `:root`, dark on `[data-theme="dark"]`); core sheets (`index.css`, `phone-d.css`, `dashboard-home.css`, `welcome.css`, `shelf.css`) and TEST living lab sheets (`index.css`, `mobile-avatar-base.css`, `home-dash.css`, `home-variants.css`, `navbar.css`, `shelf.css`, `ritual.css` via `@import`; TEST vite `fs.allow` covers `../`) consume it. `--glass-brd` renamed `--glass-border` (core + navbar); shelf/ritual `--label2` renamed `--p-label2`. Intentional local exceptions stay in sheets: dash/welcome `--ink`/`--ink2`/`--begin-*` (surface ink + CTA polarity), component-locals (`--fan`, `--glow`, `--rot/--peek`, `--logo-scale`), and frozen TEST experiments (`detail.css`, `gate.css`, `desktop.css`, `versions/*`). TEST `index.css` light glass aligned `.72`→`.62` (core/§3 canonical). Verified: core + TEST builds pass; 12 CDP captures (light/dark, desktop/mobile, core + TEST) show glass blur computing everywhere — `core/screenshots/tokens-check/`, `TEST/screenshots/tokens-*`. Committed and pushed to `main` → Vercel production (21 Dec 2026).
 
 Standing rules:
 - Experiments/tests go in `TEST/` only; never wire into `core/` until explicitly approved. Changes stay local/uncommitted until the user says commit/push. Any URL shown to the user goes on its own plain line.
@@ -21,7 +22,7 @@ Standing rules:
 - `phone-d.css` has unscoped `.fan-stage{width:280px}` — dashboard sheet pins it to 100% under `.dash-root`; do not "fix" it in phone-d.css (mobile depends on it).
 - Headless Chrome verification must run with GPU enabled or computed `backdropFilter` falsely reads `none`.
 
-Open items: DB/S3 decision pending user answers (recommendation given: S3+CDN for media first, Postgres only on accounts/sync/CMS trigger); Shelf/Ritual/Profile contents unspecced (placeholders); Safari sweep awaiting JavaScript-from-Apple-Events grant; native KMP (`:shared` from `stamina.ts`) after web validation + toolchain. `TEST/` lab + `Asset/` sources stay local-only, uncommitted.
+Open items (worked 15 Dec 2026, committed in the 21 Dec 2026 V4 snapshot): DB/S3 → plan in `docs/FEATURE_PLAN.md` (verified feature inventory vs. industry reader baseline, gap priorities, backend triggers; no backend until a trigger fires). Shelf/Ritual contents → designed in TEST lab first: `TEST/shelf.html` (Bookstore⇄Shelf toggle; A List+segmented, B cover grid & plank, C collections) and `TEST/ritual.html` (A Ladder restyle of parked Progress, B guided Flow Settle→Read→Reflect, C Calendar/streaks/history); screenshots in `TEST/screenshots/shelf-*.png` + `ritual-*.png`; **Shelf V4 picked/promoted 21 Dec 2026; Ritual placeholder remains**. Shelf state-model change flagged in FEATURE_PLAN §3.1 (explicit saved set replaces `shelfRemoved` default-on). Profile → discussion only (three concepts + open questions in FEATURE_PLAN §4; no build). Safari sweep partially run 15 Dec 2026 then **deferred by user** (user spot-checked, works; will re-run later): both grants enabled (JS-from-Apple-Events + Allow remote automation); safaridriver session creation still times out at 30s despite grants, so the sweep ran via JavaScript-from-Apple-Events (AppleScript `do JavaScript` on a dedicated sweep window + screencapture; activate-before-capture required, occluded windows stall nav/captures). 18/40 combos verified clean in Safari 27.2 (desktop light 9 routes, desktop dark 8, mobile light welcome): `backdrop-filter` computes `blur(20px) saturate(2.1) brightness(1.04)` on glass, no h-overflow/broken images/invisible headings, unknown route → `/home`; captures in `core/screenshots/safari-sweep/` (valid 18 only). Remaining for a future sweep: desktop-light unknown, desktop-dark welcome/home, mobile-light home→unknown, all mobile-dark. Native KMP **deferred entirely by user decision 15 Dec 2026** (no toolchain install). `TEST/` lab + `Asset/` sources are committed in the 21 Dec 2026 V4 snapshot (cleanup deferred by user).
 **Variant naming warning:** "Mobile A/B/C/D" and "Desktop A/B/C/D" are two separate series.
 Desktop C ≠ Mobile C. Desktop build is locked to **Desktop C**. Mobile build is locked to **Mobile D**.
 
@@ -148,6 +149,16 @@ user decision 13 Dec 2026.** Everything below is applied uniformly in
    No SVG displacement lens.
    Native later: iOS system Liquid Glass (iOS 26+); Android Haze/Kyant with
    these values.
+8. **Floating UI rule (21 Dec 2026 — standing rule for all future UI):**
+   controls float as their own glass pills/circles over an edge-to-edge
+   page — **never** add a full-width flat bar, strip, plate or opaque band
+   behind header controls or the bottom dock. Header controls and the dock
+   are transparent overlays above a full-height scroller; content scrolls
+   behind them and gets matching top/bottom clearance so nothing is hidden
+   at rest or at the end of scroll. The floating dock stays (Today glass
+   circle + grouped glass pill + active lens on shared `DockNav`); only the
+   full-bleed backing bar is banned. This matches the Reader's immersive
+   floating header — apply it to every new or updated screen.
 
 ## 4. Tokens (canonical sources)
 
@@ -159,6 +170,10 @@ user decision 13 Dec 2026.** Everything below is applied uniformly in
   Verified via `hig-mcp` (`hig_get_tokens`) and iOS 27 Builder Figma variables.
 - **Layout:** 8pt spacing grid (4/8/12/16/20/24/32/40/48), margins 16/20, 44pt min targets,
   continuous corners (concentric radii), card radius 32 (mobile) as in specs above.
+- **Token source file:** `core/src/styles/tokens.css` (single source, 15 Dec 2026) —
+  light values on `:root`, dark on `[data-theme="dark"]`; all sheets `@import` it and
+  define no shared globals. Per-surface exceptions (`--ink`/`--ink2`/`--begin-*` on
+  dashboard/welcome) stay local in their sheets.
 
 ## 5. Content (stories.ts, both sets)
 
@@ -308,3 +323,43 @@ no nav pill — adding one needs a new decision).
   shell screen; Detail keeps its full wash; Reader ambient stays faint by
   design. Home icon path redrawn symmetric (old bottom-edge geometry
   rendered a leaning house) in `DashboardHome.tsx` + `icons.tsx`.
+- **Shelf V4 promoted to core + floating UI (21 Dec 2026):** `/shelf`
+  renders the approved V4 Shelf (`core/src/components/Shelf.tsx`,
+  `data/shelf.ts`, `styles/shelf.css`) on mobile + desktop; V3 stays
+  exported in the same component/styles as an inactive
+  `MoraState.shelfMode: "v3"` mode for the future Profile → Settings
+  appearance toggle (default `"v4"`, old saves migrate). Desktop My Shelf
+  fan → collections gap 128px; mobile My Shelf fan → collections gap 86px
+  with pane top padding 154px (doubled 21 Dec 2026 from 104/56, then bottom
+  gap trimmed 30% from 132px → 86px) so the fan sits in ample negative
+  space below the floating header and above the collection tiles (~100px /
+  ~106px visual at 393×852; header and toggle stay fixed, grid top moves
+  360→440px and the pane scrolls 81px at 393×852 so all four tiles clear
+  the dock); Bookstore spacing unchanged (82px top, 12px gap). Mobile header
+  and dock are
+  transparent overlays over the edge-to-edge scroller
+  (content passes behind the glass; no reserved flat strips). My Shelf
+  and Bookstore sit side by side in a paged horizontal track: drags follow
+  the finger 1:1 with edge rubber-banding and settle smoothly on distance
+  or flick velocity (left = Bookstore, right = My Shelf; vertical scroll
+  unaffected). The segmented toggle's lens is tethered to the pager for
+  both swipes/snapbacks and taps: its **leading edge eases ahead** while
+  its **trailing edge lags**, so the capsule stretches in the travel
+  direction (~114px peak at 393px vs 77/90px rest; reference "stretches as
+  it moves" look) and then contracts into the destination exactly as the
+  page lands — the tap/swipe stretch is a pure function of pager travel,
+  reversible, and fires no separate pop on mobile (desktop keeps the
+  `--spring` + pop since it has no pager). Edge overshoot pulls both edges
+  with a damped shift plus slightly longer leading edge, capped inside the
+  pill. A duplicate label row in `--lens-ink` is clipped
+  to the lens rect so text inverts as the glass passes under it (always
+  readable at any mid-swipe position). Light-mode
+  mobile dock active state now uses the shared `--lens-*` accent so Home
+  and Shelf tabs match the segmented toggle (dark mode unchanged). TEST
+  lab `shelf-final.html` keeps V1–V4 (V4 mirrors the new spacing and
+  interactive lens; V1–V3 spacing untouched). Reduced motion snaps the
+  pager/lens without stretch or pop. HIG touch targets (21 Dec 2026):
+  the Shelf segmented toggle, the 38px Bookstore add circle and the
+  Reader version switch extend transparent hit areas to 44px without
+  changing visual geometry. Standing rule: §3 item 8 — no flat
+  frames behind floating controls or the dock anywhere.

@@ -1,17 +1,19 @@
 import { useEffect, useState } from "react";
 import { STORIES } from "../data/stories";
-import type { MoraState } from "../lib/stamina";
+import type { MoraState, ShelfMode } from "../lib/stamina";
 import type { DockView } from "./Dock";
 import { PhoneD } from "./PhoneD";
 import { DashboardHome, type DashView } from "./DashboardHome";
 import { PlaceholderScreen } from "./Screens";
+import { ShelfMobile } from "./Shelf";
 import "../styles/phone-d.css";
 
 /* Responsive shell for /home, /shelf, /ritual and /profile:
    desktop (>900px) stays in the dashboard UI (96px rail + centred
    carousel) for all four routes — only the selected rail icon and the
    main column change; mobile (<=900px) keeps the locked Mobile D:
-   /home = PhoneD carousel, the other three = phone-frame placeholders.
+   /home = PhoneD carousel, /shelf = ShelfMobile (same dock + phone shell),
+   /ritual and /profile = placeholders.
    Wiring: theme/active are App-controlled; tapping side cards shuffles;
    front card / Begin opens Detail; on mobile (locked D has no Begin
    button) tapping the CENTRE card opens Detail. */
@@ -24,6 +26,8 @@ export interface HomeProps {
   onOpenDetail: (slug: string) => void;
   onNavigate: (view: DockView) => void;
   onToggleTheme: () => void;
+  /** Shelf presentation: "v4" active, "v3" reserved (Profile → Settings later) */
+  shelfMode: ShelfMode;
 }
 
 export function useIsMobile(): boolean {
@@ -42,6 +46,16 @@ export function useIsMobile(): boolean {
 export function Home(props: HomeProps) {
   const isMobile = useIsMobile();
   if (isMobile) {
+    if (props.view === "shelf") {
+      return (
+        <ShelfMobile
+          theme={props.state.theme}
+          onToggleTheme={props.onToggleTheme}
+          onNavigate={props.onNavigate}
+          shelfMode={props.shelfMode}
+        />
+      );
+    }
     if (props.view !== "home") {
       return (
         <PlaceholderScreen

@@ -1,3 +1,4 @@
+@import "./tokens.css";
 /* TEST trial — Liquid Glass recipe with per-card ambient glow.
    Theme is driven by [data-theme] on each .phone (switchable per phone). */
 * { box-sizing: border-box; }
@@ -15,14 +16,7 @@ button { font: inherit; }
 
 /* ---------- phone + themes ---------- */
 .phone {
-  --p-label2: rgba(0,0,0,.55);
-  --glass-bg: linear-gradient(155deg, rgba(255,255,255,.62), rgba(255,255,255,.30) 50%, rgba(255,255,255,.48));
-  --glass-border: rgba(255,255,255,.72);
-  --glass-shadow: inset 0 1.5px 0 rgba(255,255,255,.92), inset 0 -1px 0 rgba(255,255,255,.42), 0 8px 24px -8px rgba(20,20,20,.10);
-  --card-ring: rgba(255,255,255,.45);
-  --dot-off: rgba(0,0,0,.22);
-  --halo-tint: rgba(242,242,247,.32);
-  --excerpt: #58585c;
+  /* themed values: tokens.css (single source) */
   position: relative; width: 393px; max-width: 94vw; height: 852px; max-height: 94dvh;
   border-radius: 46px; overflow: hidden; display: flex; flex-direction: column;
   background: #f2f2f7; color: #111;
@@ -30,14 +24,6 @@ button { font: inherit; }
   transition: background .45s ease, color .45s ease;
 }
 .phone[data-theme="dark"] {
-  --p-label2: rgba(255,255,255,.6);
-  --glass-bg: linear-gradient(155deg, rgba(255,255,255,.16), rgba(255,255,255,.06) 50%, rgba(255,255,255,.11));
-  --glass-border: rgba(255,255,255,.18);
-  --glass-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(255,255,255,.08), 0 10px 28px -8px rgba(0,0,0,.45);
-  --card-ring: rgba(255,255,255,.30);
-  --dot-off: rgba(255,255,255,.35);
-  --halo-tint: rgba(10,10,12,.45);
-  --excerpt: rgba(242,242,247,.6);
   background: #0a0a0c; color: #fff;
 }
 
@@ -275,11 +261,14 @@ header.top.no-title { justify-content: flex-end; }
 }
 .dock-d .dock-item-d svg { width: 18px; height: 18px; flex-shrink: 0; }
 .dock-d .dock-group { display: inline-flex; align-items: center; gap: 4px; padding: 5px; border-radius: 999px; }
+/* Light selected accent matches the shared selected lens (segmented toggle,
+   chips, desktop rail) so the dock/Home active state reads with the same
+   dark smoked accent across the app (21 Dec 2026). Dark mode stays as-is. */
 .phone[data-theme="light"] .dock-d .dock-item-d.dock-active {
-  background: linear-gradient(160deg, rgba(32,32,36,.74), rgba(22,22,26,.62));
+  background: var(--lens-bg);
   backdrop-filter: blur(20px) saturate(190%) brightness(1.05);
-  border-color: rgba(255,255,255,.42); color: #fff;
-  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(255,255,255,.14), 0 12px 26px -10px rgba(20,20,24,.45);
+  border-color: var(--lens-border); color: var(--lens-ink);
+  box-shadow: var(--lens-shadow);
 }
 .phone[data-theme="dark"] .dock-d .dock-item-d.dock-active {
   background: linear-gradient(160deg, rgba(255,255,255,.88), rgba(255,255,255,.68));

@@ -1,0 +1,141 @@
+@import "../../core/src/styles/tokens.css";
+/* TEST ONLY — Shelf lab (Bookstore⇄Shelf). Liquid Glass per §3 of
+   docs/DESIGN_REFERENCE.md: standard backdrop-filter only (minifier trap). */
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100dvh; color: #f2f2f7;
+  font-family: "Plus Jakarta Sans", -apple-system, "Segoe UI", sans-serif;
+  background: radial-gradient(60vmax 40vmax at 12% -10%, rgba(0,136,255,.18), transparent 60%),
+              radial-gradient(55vmax 42vmax at 95% 110%, rgba(0,200,179,.12), transparent 60%), #0b0b0d;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; cursor: pointer; }
+.sf-root { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; padding: 56px 16px 32px; }
+.sf-root.sf-clean { padding-top: 24px; }
+
+/* harness bar (TEST only, never product UI) */
+.sf-test { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 50; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.sf-test-pill { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(30,30,34,.82); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(20px) saturate(190%); }
+.sf-test-pill button { width: 34px; height: 28px; border: 0; border-radius: 999px; background: transparent; color: rgba(255,255,255,.75); font-size: 13px; font-weight: 600; }
+.sf-test-pill button[aria-pressed="true"] { background: rgba(255,255,255,.92); color: #141416; }
+.sf-test-cap { font-size: 12px; color: rgba(242,242,247,.65); letter-spacing: .04em; }
+.sf-test-cap b { color: #fff; }
+
+/* ---------- phone + themes ---------- */
+.phone {
+  /* themed values: core tokens.css (single source) */
+  position: relative; width: 393px; max-width: 94vw; height: 852px; max-height: 94dvh;
+  border-radius: 46px; overflow: hidden; display: flex; flex-direction: column;
+  background: #f2f2f7; color: #111; box-shadow: 0 30px 80px -20px rgba(0,0,0,.7);
+}
+.phone[data-theme="dark"] {
+  background: #0a0a0c; color: #fff;
+}
+.phone .glass {
+  backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+  background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);
+}
+.phone .smoked, .phone .sf-seg-btn.on, .phone .sf-chip.on, .phone .dock-active {
+  backdrop-filter: blur(20px) saturate(190%) brightness(1.05);
+  background: var(--seg-on-bg); color: inherit;
+}
+.phone[data-theme="dark"] .sf-seg-btn.on, .phone[data-theme="dark"] .sf-chip.on, .phone[data-theme="dark"] .dock-active { color: #141416; }
+.phone[data-theme="light"] .sf-seg-btn.on, .phone[data-theme="light"] .sf-chip.on, .phone[data-theme="light"] .dock-active { color: #fff; }
+
+.halo { position: absolute; inset: -60px -20px auto; height: 380px; pointer-events: none; }
+.halo img { width: 100%; height: 100%; object-fit: cover; filter: blur(48px) saturate(1.5); opacity: .55; }
+.phone[data-theme="dark"] .halo img { opacity: .4; }
+.halo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(242,242,247,.25), rgba(242,242,247,.92) 78%); }
+.phone[data-theme="dark"] .halo::after { background: linear-gradient(rgba(10,10,12,.3), rgba(10,10,12,.94) 78%); }
+
+.sf-head { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 20px 20px 6px; }
+.sf-title { margin: 0; font-family: "Instrument Serif", Georgia, serif; font-size: 34px; font-weight: 400; }
+.icon-circle { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; }
+.icon-circle svg { width: 20px; height: 20px; }
+
+/* segmented Bookstore ⇄ Shelf */
+.sf-seg { position: relative; margin: 12px 20px 4px; padding: 4px; border-radius: 999px; display: flex; gap: 4px; }
+.sf-seg-btn { flex: 1; height: 44px; border: 0; border-radius: 999px; background: transparent; color: inherit; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.sf-seg-btn.on { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.5), 0 12px 26px -10px rgba(0,0,0,.35); }
+.sf-seg-count { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(128,128,140,.28); }
+.sf-seg-btn.on .sf-seg-count { background: rgba(255,255,255,.22); }
+
+/* scroll region */
+.sf-main { position: relative; flex: 1; overflow-y: auto; padding: 12px 20px 16px; scrollbar-width: none; }
+.sf-main::-webkit-scrollbar { display: none; }
+.sf-h { margin: 18px 2px 10px; font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--p-label2); }
+.sf-h:first-child { margin-top: 2px; }
+.sf-empty { text-align: center; color: var(--p-label2); font-size: 15px; line-height: 22px; padding: 40px 24px; }
+
+/* genre chips */
+.sf-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 14px; }
+.sf-chip { height: 36px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: inherit; }
+
+/* list rows (A + C expanded) */
+.sf-list { display: flex; flex-direction: column; gap: 10px; }
+.sf-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 22px; }
+.sf-thumb { width: 46px; height: 64px; border-radius: 10px; object-fit: cover; flex: none; box-shadow: 0 6px 14px -6px rgba(0,0,0,.45); }
+.sf-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.sf-row-title { font-family: "Instrument Serif", Georgia, serif; font-size: 17px; line-height: 1.15; }
+.sf-meta { font-size: 12.5px; color: var(--p-label2); }
+.sf-row-sub { font-size: 12.5px; color: var(--p-label2); display: inline-flex; align-items: center; gap: 4px; }
+.sf-row-sub svg { width: 12px; height: 12px; }
+.sf-badge { align-self: flex-start; margin-top: 3px; font-size: 11px; font-weight: 700; letter-spacing: .02em; padding: 3px 9px; border-radius: 999px; background: rgba(128,128,140,.25); display: inline-flex; align-items: center; gap: 4px; }
+.sf-badge svg { width: 11px; height: 11px; }
+.sf-badge.done { background: rgba(52,199,123,.25); }
+.sf-save { flex: none; min-width: 44px; height: 44px; padding: 0 12px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 600; color: inherit; }
+.sf-save svg { width: 18px; height: 18px; }
+
+/* grid (B bookstore) */
+.sf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 14px; }
+.sf-coverwrap { position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 2/3; box-shadow: 0 14px 28px -12px rgba(0,0,0,.5); }
+.sf-cover { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sf-min { position: absolute; top: 8px; right: 8px; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; color: #fff; background: linear-gradient(155deg, rgba(24,24,26,.72), rgba(16,16,18,.64)); backdrop-filter: blur(20px) saturate(190%); border: 1px solid rgba(255,255,255,.26); }
+.sf-heart { position: absolute; top: 8px; left: 8px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: linear-gradient(155deg, rgba(24,24,26,.72), rgba(16,16,18,.64)); backdrop-filter: blur(20px) saturate(190%); border: 1px solid rgba(255,255,255,.26); }
+.sf-heart svg { width: 14px; height: 14px; }
+.sf-cell { display: flex; flex-direction: column; gap: 3px; }
+.sf-cell-title { font-family: "Instrument Serif", Georgia, serif; font-size: 16.5px; line-height: 1.15; margin-top: 8px; }
+.sf-cell-sub { font-size: 12.5px; color: var(--p-label2); }
+.sf-cell .sf-badge { margin-bottom: 6px; }
+.sf-cell .sf-save { align-self: flex-start; }
+
+/* plank (B shelf) */
+.sf-plank { display: flex; align-items: flex-end; gap: 14px; padding: 18px 6px 0; }
+.sf-spine { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.sf-spine img { width: 100%; aspect-ratio: 2/3; object-fit: cover; border-radius: 10px 10px 4px 4px; box-shadow: 0 10px 20px -10px rgba(0,0,0,.55); }
+.sf-spine-title { font-size: 11px; text-align: center; color: var(--p-label2); line-height: 1.25; }
+.sf-plank::after { content: none; }
+.sf-plankrow { position: relative; }
+.sf-plankrow .sf-plank { border-bottom: 10px solid rgba(150,110,70,.55); border-radius: 0 0 6px 6px; box-shadow: 0 14px 18px -12px rgba(0,0,0,.5); padding-bottom: 10px; }
+.phone[data-theme="dark"] .sf-plankrow .sf-plank { border-bottom-color: rgba(120,90,58,.7); }
+.sf-plank-actions { display: flex; align-items: center; justify-content: space-between; padding: 10px 4px 2px; }
+.sf-plank-name { font-family: "Instrument Serif", Georgia, serif; font-size: 16px; }
+
+/* snap cards (C bookstore) */
+.sf-snap { display: flex; flex-direction: column; gap: 12px; }
+.sf-snapcard { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 26px; }
+.sf-snapcover { width: 72px; height: 104px; object-fit: cover; border-radius: 14px; flex: none; box-shadow: 0 10px 22px -10px rgba(0,0,0,.5); }
+
+/* collections (C shelf) */
+.sf-cols { display: flex; flex-direction: column; gap: 12px; }
+.sf-col { border-radius: 26px; padding: 6px; }
+.sf-col-head { width: 100%; border: 0; background: transparent; color: inherit; display: flex; align-items: center; gap: 14px; padding: 12px; text-align: left; }
+.sf-stack { position: relative; width: 64px; height: 56px; flex: none; }
+.sf-stack img { position: absolute; left: 14px; top: 2px; width: 38px; height: 52px; object-fit: cover; border-radius: 7px; box-shadow: 0 6px 12px rgba(0,0,0,.4); }
+.sf-col-main { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.sf-col-name { font-family: "Instrument Serif", Georgia, serif; font-size: 20px; }
+.sf-col-count { font-size: 13px; color: var(--p-label2); }
+.sf-chev { font-size: 24px; color: var(--p-label2); transition: transform .25s ease; }
+.sf-chev.open { transform: rotate(90deg); }
+.sf-col .sf-list { padding: 2px 6px 10px; }
+
+/* dock (visual chrome, mirrors shipped dock) */
+.dock-wrap { position: relative; padding: 6px 20px 22px; }
+.dock-d { display: flex; align-items: center; gap: 10px; }
+.dock-item-d { height: 52px; border: 0; background: transparent; color: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 16px; border-radius: 999px; font-size: 15px; font-weight: 600; }
+.dock-item-d svg { width: 22px; height: 22px; }
+.circle-item { width: 52px; padding: 0; border-radius: 50%; }
+.dock-group { flex: 1; height: 60px; border-radius: 999px; display: flex; align-items: center; justify-content: space-around; padding: 0 8px; }
+.dock-group .dock-item-d { height: 48px; flex-direction: column; gap: 2px; font-size: 11px; padding: 0 10px; }
+.dock-active { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.5), 0 12px 26px -10px rgba(0,0,0,.35); }
+.sf-dock-avatar img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }

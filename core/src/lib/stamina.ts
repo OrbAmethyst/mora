@@ -17,6 +17,15 @@ export interface ReadMeta {
   paragraphs: string[];
 }
 
+/** Shelf presentation mode (promoted from TEST shelf-final variants):
+ *  "v4" = current build — frameless fan hero + rich tinted glass collection
+ *         tiles (light + dark enhanced).
+ *  "v3" = reserved inactive mode — frameless fan hero + frameless
+ *         collection tiles (covers float on the ambient). Kept in code for
+ *         the upcoming Profile → Settings appearance toggle; default "v4".
+ *  loadState() spreads over createState() so old saves pick up "v4". */
+export type ShelfMode = "v4" | "v3";
+
 export interface MoraState {
   onboarded: boolean;
   stamina: StaminaMinutes;
@@ -37,6 +46,8 @@ export interface MoraState {
   shelfRemoved: Record<string, boolean>;
   theme: "light" | "dark";
   textSize: "s" | "m" | "l";
+  /** Shelf look: "v4" (active) or "v3" (reserved, not activated yet) */
+  shelfMode: ShelfMode;
 }
 
 export function createState(stamina: StaminaMinutes = 2): MoraState {
@@ -54,6 +65,7 @@ export function createState(stamina: StaminaMinutes = 2): MoraState {
     shelfRemoved: {},
     theme: "light",
     textSize: "m",
+    shelfMode: "v4",
   };
 }
 

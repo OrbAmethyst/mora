@@ -1,3 +1,4 @@
+@import "../../core/src/styles/tokens.css";
 /* TEST trial — Liquid Glass recipe with per-card ambient glow.
    Theme is driven by [data-theme] on each .phone (switchable per phone). */
 * { box-sizing: border-box; }
@@ -23,14 +24,8 @@ button { font: inherit; }
 
 /* ---------- phone + themes ---------- */
 .phone {
-  --p-label2: rgba(0,0,0,.55);
-  --glass-bg: linear-gradient(155deg, rgba(255,255,255,.72), rgba(255,255,255,.38) 50%, rgba(255,255,255,.56));
-  --glass-border: rgba(255,255,255,.72);
-  --glass-shadow: inset 0 1.5px 0 rgba(255,255,255,.92), inset 0 -1px 0 rgba(255,255,255,.42), 0 8px 24px -8px rgba(20,20,20,.10);
-  --card-ring: rgba(255,255,255,.45);
-  --dot-off: rgba(0,0,0,.22);
-  --halo-tint: rgba(242,242,247,.32);
-  --excerpt: #58585c;
+  /* themed values: core tokens.css (single source; light glass aligned
+     .72 -> .62 canonical §3 on 15 Dec 2026 token consolidation) */
   position: relative; width: 393px; max-width: 94vw; height: 852px; max-height: 94dvh;
   border-radius: 46px; overflow: hidden; display: flex; flex-direction: column;
   background: #f2f2f7; color: #111;
@@ -38,14 +33,6 @@ button { font: inherit; }
   transition: background .45s ease, color .45s ease;
 }
 .phone[data-theme="dark"] {
-  --p-label2: rgba(255,255,255,.6);
-  --glass-bg: linear-gradient(155deg, rgba(255,255,255,.16), rgba(255,255,255,.06) 50%, rgba(255,255,255,.11));
-  --glass-border: rgba(255,255,255,.18);
-  --glass-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(255,255,255,.08), 0 10px 28px -8px rgba(0,0,0,.45);
-  --card-ring: rgba(255,255,255,.30);
-  --dot-off: rgba(255,255,255,.35);
-  --halo-tint: rgba(10,10,12,.45);
-  --excerpt: rgba(242,242,247,.6);
   background: #0a0a0c; color: #fff;
 }
 

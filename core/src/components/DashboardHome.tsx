@@ -1,7 +1,8 @@
 import type { CSSProperties } from "react";
 import { STORIES } from "../data/stories";
-import type { MoraState } from "../lib/stamina";
+import type { MoraState, ShelfMode } from "../lib/stamina";
 import type { DockView } from "./Dock";
+import { ShelfDesktop } from "./Shelf";
 import moraLogo from "../assets/mora-glass.webp";
 import moraLogoDark from "../assets/mora-glass-dark.webp";
 const avatarImg = "/avatar.webp"; /* public path, preloaded in index.html */
@@ -14,10 +15,12 @@ import "../styles/dashboard-home.css";
    ambient/halo extended under the rail). Shell for /home, /shelf,
    /ritual and /profile: the rail + theme toggle stay put, only the
    selected icon and the main column change (`view` is route-driven).
-   Shelf/Ritual/Profile show their in-progress placeholders in the main
-   column. Wiring: theme/active are App-controlled (shared with mobile);
-   front card / Begin open the real Detail route. Styles:
-   styles/dashboard-home.css (all selectors scoped under .dash-root). */
+   /shelf renders the promoted Shelf screen (ShelfDesktop — V4 active,
+   V3 reserved via shelfMode) with its own Paper Boats ambient; Ritual
+   and Profile keep their in-progress placeholders. Wiring: theme/active
+   are App-controlled (shared with mobile); front card / Begin open the
+   real Detail route. Styles: styles/dashboard-home.css (.dash-root) +
+   styles/shelf.css (.shx-*). */
 
 export type DashView = "home" | "shelf" | "ritual" | "profile";
 
@@ -43,12 +46,12 @@ interface Props {
   onOpenDetail: (slug: string) => void;
   onNavigate: (view: DockView) => void;
   onToggleTheme: () => void;
+  shelfMode: ShelfMode;
 }
 
 /* In-progress placeholders shown in the main column for the paused
    sections (copy mirrors the mobile PlaceholderScreen). */
-const PLACEHOLDERS: Record<Exclude<DashView, "home">, { title: string; body: string }> = {
-  shelf: { title: "Shelf is coming in the next build", body: "Your saved books will live here. This step is in progress right now." },
+const PLACEHOLDERS: Record<"ritual" | "profile", { title: string; body: string }> = {
   ritual: { title: "Ritual is coming in the next build", body: "Your reading progress will live here. This step is in progress right now." },
   profile: { title: "Profile is in progress", body: "Your reading profile will live here. This step is in progress right now." },
 };
@@ -64,11 +67,12 @@ function fanTransform(offset: number): CSSProperties {
   };
 }
 
-export function DashboardHome({ state, view, active, setActive, onOpenDetail, onNavigate, onToggleTheme }: Props) {
+export function DashboardHome({ state, view, active, setActive, onOpenDetail, onNavigate, onToggleTheme, shelfMode }: Props) {
   const theme = state.theme;
   const story = STORIES[active];
   const isHome = view === "home";
-  const placeholder = isHome ? null : PLACEHOLDERS[view];
+  const isShelf = view === "shelf";
+  const placeholder = view === "ritual" || view === "profile" ? PLACEHOLDERS[view] : null;
 
   return (
     <div className="dash-root" data-theme={theme} data-rail="a">
@@ -87,19 +91,24 @@ export function DashboardHome({ state, view, active, setActive, onOpenDetail, on
       <main className="dash-main">
         {/* Mora ambient: per-story glow layers + keyed halo wash following the
             active card (mobile recipe); full strength on every shell
-            screen (home + paused sections) — halo is the core look */}
-        <div className="ambient-stack" aria-hidden="true">
-          {STORIES.map((s, i) => (
-            <div
-              key={s.slug}
-              className={`ambient-layer${i === active ? " on" : ""}`}
-              style={{ "--glow": s.glow } as CSSProperties}
-            />
-          ))}
-        </div>
-        <div className="dash-halo" aria-hidden="true">
-          <img key={theme === "light" ? story.coverImg : story.ambImg} src={theme === "light" ? story.coverImg : story.ambImg} alt="" />
-        </div>
+            screen (home + paused sections) — halo is the core look.
+            /shelf paints its own Paper Boats ambient (ShelfDesktop). */}
+        {!isShelf && (
+          <>
+            <div className="ambient-stack" aria-hidden="true">
+              {STORIES.map((s, i) => (
+                <div
+                  key={s.slug}
+                  className={`ambient-layer${i === active ? " on" : ""}`}
+                  style={{ "--glow": s.glow } as CSSProperties}
+                />
+              ))}
+            </div>
+            <div className="dash-halo" aria-hidden="true">
+              <img key={theme === "light" ? story.coverImg : story.ambImg} src={theme === "light" ? story.coverImg : story.ambImg} alt="" />
+            </div>
+          </>
+        )}
 
         <button
           type="button"
@@ -110,10 +119,12 @@ export function DashboardHome({ state, view, active, setActive, onOpenDetail, on
           {theme === "dark" ? IconSun : IconMoon}
         </button>
 
-        {!isHome && placeholder ? (
-          <section className="dash-placeholder" aria-label={view === "profile" ? "Profile placeholder" : `${view === "shelf" ? "Shelf" : "Ritual"} placeholder`}>
+        {isShelf ? (
+          <ShelfDesktop shelfMode={shelfMode} />
+        ) : placeholder ? (
+          <section className="dash-placeholder" aria-label={view === "profile" ? "Profile placeholder" : "Ritual placeholder"}>
             <div className="ph-icon glass-btn">
-              {view === "shelf" ? IconLibrary : view === "ritual" ? IconLeaf : <img src={avatarImg} alt="" decoding="async" fetchPriority="high" />}
+              {view === "ritual" ? IconLeaf : <img src={avatarImg} alt="" decoding="async" fetchPriority="high" />}
             </div>
             <h2>{placeholder.title}</h2>
             <p>{placeholder.body}</p>

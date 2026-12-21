@@ -1,0 +1,486 @@
+@import "./tokens.css";
+/* Shelf screen — promoted from TEST/shelf-final (21 Dec 2026).
+   All selectors are .shx-* (unique to this screen) so nothing leaks into
+   the rest of the app. Standard backdrop-filter only — never add a
+   -webkit- twin (the minifier then drops the standard property, §3).
+   Glass fill/border/shadow/ink come from tokens.css; the shelf adds only
+   intentional local surface tuning (collection glass, featured card scrim).
+
+   Active look = V4: frameless fan hero + rich tinted collection tiles in
+   both light and dark.
+   Reserved inactive look = V3 (data-shelf-mode="v3"): same frameless fan
+   hero + frameless collection tiles (covers float on the ambient). Kept
+   inactive for the upcoming Profile → Settings appearance toggle
+   (MoraState.shelfMode, default "v4"; no UI wired yet). */
+
+/* ============================================================
+   Shared glass primitive (Mora §3 — blur 20px)
+   ============================================================ */
+.shx-glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+  transition: background .45s ease, border-color .45s ease, box-shadow .45s ease;
+}
+
+/* ---------- ambient backdrop (blurred Paper Boats artwork + veil) ---------- */
+.shx-amb { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.shx-amb-img {
+  position: absolute; left: 50%; top: 50%;
+  width: 150%; height: 150%; object-fit: cover; object-position: 50% 46%;
+  transform: translate(-50%, -50%) scale(1.1);
+  filter: blur(64px) saturate(1.35);
+  opacity: .15;
+  transition: opacity .6s ease;
+}
+.shx-amb-veil {
+  position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, .16), rgba(255, 255, 255, .34) 50%, rgba(242, 242, 247, .6));
+  transition: background .45s ease;
+}
+.shx-amb[data-tab="bookstore"] .shx-amb-img { opacity: .26; }
+[data-theme="dark"] .shx-amb-img { opacity: .5; }
+[data-theme="dark"] .shx-amb-veil {
+  background: linear-gradient(to bottom, rgba(10, 10, 12, .30), rgba(10, 10, 12, .42) 55%, rgba(10, 10, 12, .56));
+}
+[data-theme="dark"] .shx-amb[data-tab="bookstore"] .shx-amb-img { opacity: .56; }
+
+/* desktop ambient: calmer, same artwork (lives under the rail via
+   .dash-root[data-rail="a"] .ambient-stack { left: -96px }) */
+.shx-amb-desktop .shx-amb-img { filter: blur(84px) saturate(1.3); opacity: .1; }
+.shx-amb-desktop[data-tab="bookstore"] .shx-amb-img { opacity: .18; }
+[data-theme="dark"] .shx-amb-desktop .shx-amb-img { filter: blur(84px) saturate(1.25); opacity: .3; }
+[data-theme="dark"] .shx-amb-desktop[data-tab="bookstore"] .shx-amb-img { opacity: .34; }
+[data-theme="dark"] .shx-amb-desktop .shx-amb-veil {
+  background: linear-gradient(to bottom, rgba(10, 10, 12, .46), rgba(10, 10, 12, .6) 55%, rgba(10, 10, 12, .74));
+}
+
+/* ---------- segmented toggle (My Shelf | Bookstore) ----------
+   Outer pill is regular glass; the active state is one shared lens. On
+   mobile a swipe, snapback or tap drives the pager and the lens together:
+   its leading edge eases ahead while the trailing edge lags, stretching
+   the capsule mid-move and contracting it as the page lands (Shelf.tsx).
+   Desktop has no pager and keeps the --spring slide + small pop. A
+   duplicate label row in --lens-ink is clipped to the lens rect by
+   Shelf.tsx so text inverts exactly where the glass passes under it. */
+.shx-seg { position: relative; display: inline-flex; align-items: center; padding: 4px; border-radius: 999px; flex: none; }
+.shx-seg-lens {
+  position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none;
+  border-radius: 999px; will-change: transform, width;
+  transition: transform 420ms var(--spring), width 300ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.shx-seg-lens-inner {
+  position: absolute; inset: 0; border-radius: inherit;
+  background: var(--lens-bg); border: 1px solid var(--lens-border);
+  box-shadow: var(--lens-shadow);
+  transform-origin: center; will-change: transform;
+}
+.shx-seg-ink {
+  position: absolute; inset: 4px; z-index: 2; pointer-events: none;
+  display: flex; align-items: center; color: var(--lens-ink);
+  clip-path: inset(0 100% 0 0);
+}
+.shx-seg-btn, .shx-seg-ink-btn {
+  height: 29px; padding: 0 11px; border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 13px; font-weight: 500; line-height: 1; letter-spacing: 0;
+  white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.shx-seg-btn {
+  position: relative; z-index: 1;
+  background: transparent; color: var(--ink);
+  transition: opacity .18s ease;
+}
+/* HIG 44px touch target: expand the tap area vertically around the 29px
+   visual pill button without changing the pill's geometry (widths are
+   already >44px; the two targets sit side by side without overlapping). */
+.shx-seg-btn::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%;
+  height: 44px; transform: translateY(-50%);
+}
+.shx-seg-btn:active { opacity: .72; }
+
+/* ---------- view container + toast ---------- */
+/* My Shelf gap = fan hero → collection tiles. Mobile gives the frameless
+   fan ample air above (pane-shelf top padding, 154px) and below (86px gap,
+   21 Dec 2026: doubled from 104/56, then bottom trimmed 30% from 132px →
+   ~100px / ~106px visible at 393×852); desktop uses 128px (see
+   .shx-d-content .shx-view). Bookstore keeps its own tighter
+   .shx-view-store gap. */
+.shx-view {
+  display: flex; flex-direction: column; gap: 86px;
+  animation: shxViewIn .4s cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes shxViewIn { from { opacity: 0; transform: translateY(6px); } }
+
+.shx-toast {
+  position: absolute; left: 50%; bottom: 92px; z-index: 40;
+  transform: translate(-50%, 8px); opacity: 0; pointer-events: none;
+  padding: 9px 14px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 500; line-height: 1.2; color: var(--ink);
+  max-width: calc(100% - 40px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: opacity .22s ease, transform .28s var(--spring);
+}
+.shx-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ============================================================
+   My Shelf — fan hero (frameless in both V4 and V3)
+   ============================================================ */
+.shx-hero {
+  position: relative; z-index: 1; width: 100%; height: 200px; flex: none;
+  overflow: visible;
+}
+.shx-fan { position: absolute; inset: 0; z-index: 2; }
+.shx-fan-card {
+  position: absolute; top: 48%; width: 29.5%; aspect-ratio: .705;
+  border-radius: 17px; border: 3px solid rgba(255, 255, 255, .9);
+  overflow: hidden; background: #1c1c1e;
+  box-shadow: 0 22px 34px -14px rgba(16, 24, 38, .48), 0 8px 16px -6px rgba(16, 24, 38, .26);
+  transform-origin: center;
+}
+.shx-fan-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.shx-fan-a { left: 8%; z-index: 1; transform: translateY(-50%) rotate(-13deg); }
+.shx-fan-b { left: 22.5%; z-index: 2; transform: translateY(-50%) rotate(-5deg); }
+.shx-fan-c { left: 41.5%; z-index: 4; transform: translateY(-50%) rotate(.5deg); }
+.shx-fan-d { left: 63.5%; z-index: 3; transform: translateY(-50%) rotate(10deg); }
+[data-theme="dark"] .shx-fan-card {
+  border-color: rgba(255, 255, 255, .74);
+  box-shadow: 0 24px 38px -14px rgba(0, 0, 0, .64), 0 8px 16px -6px rgba(0, 0, 0, .44);
+}
+
+/* ============================================================
+   My Shelf — collections grid (default = V4 rich tinted glass)
+   ============================================================ */
+.shx-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.shx-col {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 0; border-radius: 26px; min-width: 0;
+}
+.shx-col-art {
+  position: relative; display: block; width: 100%; aspect-ratio: 1.22;
+  border-radius: 24px; overflow: hidden; isolation: isolate;
+  transition: transform .32s var(--spring), box-shadow .32s ease;
+}
+.shx-col-amb { position: absolute; inset: 0; z-index: 0; display: block; }
+.shx-col-amb img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transform: scale(1.5);
+  filter: blur(28px) saturate(1.6) brightness(1.1);
+  opacity: .78;
+}
+[data-theme="dark"] .shx-col-amb img { opacity: .8; filter: blur(28px) saturate(1.95) brightness(.88); }
+.shx-col-glass {
+  position: absolute; inset: 0; z-index: 1; display: block; border-radius: inherit;
+  overflow: hidden;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .56), rgba(255, 255, 255, .2) 52%, rgba(255, 255, 255, .36));
+  border: 1px solid rgba(255, 255, 255, .82);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, .96),
+    inset 0 -1px 0 rgba(255, 255, 255, .48),
+    0 18px 32px -18px rgba(22, 28, 40, .32),
+    0 6px 14px -8px rgba(22, 28, 40, .16);
+  backdrop-filter: blur(20px) saturate(215%) brightness(1.04);
+}
+[data-theme="dark"] .shx-col-glass {
+  background: linear-gradient(160deg, rgba(32, 35, 46, .5), rgba(11, 12, 17, .72) 58%, rgba(20, 21, 29, .62));
+  border-color: rgba(255, 255, 255, .2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .26),
+    inset 0 -1px 0 rgba(255, 255, 255, .06),
+    0 18px 34px -16px rgba(0, 0, 0, .68);
+  backdrop-filter: blur(20px) saturate(215%) brightness(1.02);
+}
+.shx-col-glass::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background:
+    radial-gradient(130% 90% at 16% 0%, rgba(255, 255, 255, .44), transparent 58%),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .2) 60%, rgba(255, 255, 255, .56) 100%);
+}
+[data-theme="dark"] .shx-col-glass::after {
+  background:
+    radial-gradient(130% 90% at 16% 0%, rgba(255, 255, 255, .2), transparent 58%),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0) 42%, rgba(4, 6, 10, .34) 100%);
+}
+.shx-col-stack { position: absolute; inset: 0; z-index: 2; display: block; }
+.shx-col-stack img {
+  position: absolute; top: 50%; left: 50%; object-fit: cover; display: block;
+  border-radius: 12px; border: 2.5px solid rgba(255, 255, 255, .9);
+  background: #1c1c1e;
+  box-shadow: 0 12px 22px -8px rgba(14, 22, 34, .46), 0 4px 9px -3px rgba(14, 22, 34, .26);
+}
+[data-theme="dark"] .shx-col-stack img {
+  box-shadow: 0 14px 24px -8px rgba(0, 0, 0, .62), 0 4px 9px -3px rgba(0, 0, 0, .42);
+}
+.shx-col-stack .l { width: 31%; aspect-ratio: .74; z-index: 1; transform: translate(calc(-50% - 86%), -50%) rotate(-9deg) scale(.95); }
+.shx-col-stack .m { width: 35%; aspect-ratio: .74; z-index: 3; transform: translate(-50%, -50%) rotate(0deg); }
+.shx-col-stack .r { width: 31%; aspect-ratio: .74; z-index: 2; transform: translate(calc(-50% + 86%), -50%) rotate(9deg) scale(.95); }
+.shx-col-title {
+  margin-top: 8px; font-family: "Instrument Serif", Georgia, serif;
+  font-size: 23px; line-height: 1.1; font-weight: 400; letter-spacing: -.01em;
+  color: var(--ink);
+}
+.shx-col-meta { margin-top: 3px; font-size: 12.5px; line-height: 1.35; color: var(--p-label2); }
+
+/* ============================================================
+   Bookstore — Paper Boats feature card
+   ============================================================ */
+.shx-view-store { gap: 12px; }
+.shx-feature {
+  position: relative; width: 100%; height: 222px; flex: none;
+  border-radius: 30px; overflow: hidden; isolation: isolate;
+  background: #14110e;
+  box-shadow: 0 22px 46px -22px rgba(8, 12, 20, .65), 0 6px 16px -8px rgba(8, 12, 20, .35);
+}
+.shx-feature::after {
+  content: ""; position: absolute; inset: 0; z-index: 5; border-radius: inherit; padding: 1.5px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  background: linear-gradient(165deg, rgba(255, 255, 255, .6), rgba(255, 255, 255, .14) 38%, rgba(255, 255, 255, .28));
+}
+.shx-feature-img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 44%; display: block;
+}
+.shx-feature-shade {
+  position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(to bottom, rgba(10, 14, 18, 0) 42%, rgba(24, 18, 13, .55) 58%, #1b1510 73%, #141110 100%);
+}
+.shx-feature-copy { position: absolute; left: 18px; right: 18px; bottom: 15px; z-index: 3; color: #fff; }
+.shx-feature-title {
+  margin: 0; font-family: "Instrument Serif", Georgia, serif; font-weight: 400;
+  font-size: 28px; line-height: 1.05; letter-spacing: -.01em; color: #fff;
+}
+.shx-feature-sub { margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: rgba(255, 255, 255, .84); }
+.shx-add {
+  position: absolute; top: 14px; right: 14px; z-index: 4;
+  width: 38px; height: 38px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; background: rgba(18, 21, 25, .5); border: 1.5px solid rgba(255, 255, 255, .62);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), 0 8px 18px -8px rgba(0, 0, 0, .55);
+  backdrop-filter: blur(20px) saturate(190%);
+  transition: transform .22s var(--spring), background .3s ease, color .3s ease, border-color .3s ease;
+}
+.shx-add svg { width: 18px; height: 18px; }
+.shx-add:active { transform: scale(.93); }
+/* HIG 44px touch target (visual 38px circle): transparent 3px inset ring. */
+.shx-add::after {
+  content: ""; position: absolute; inset: -3px; border-radius: 50%;
+}
+.shx-add.on {
+  background: linear-gradient(165deg, rgba(252, 251, 249, .94), rgba(236, 233, 226, .9));
+  border-color: rgba(255, 255, 255, .85); color: #111114;
+}
+
+/* ============================================================
+   Bookstore — genre grid
+   ============================================================ */
+.shx-genres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.shx-genre {
+  display: flex; flex-direction: column; align-items: stretch; gap: 12px;
+  min-height: 116px; padding: 12px 12px 12px 14px; text-align: left;
+  border-radius: 24px; color: var(--ink);
+  transition: transform .28s var(--spring), background .3s ease, box-shadow .3s ease;
+}
+/* reference card fill: lighter warm-white glass in light, graphite glass in
+   dark (same white-alpha family as --glass-bg; local surface tuning only) */
+[data-theme="light"] .shx-genre {
+  background: linear-gradient(155deg, rgba(255, 255, 255, .74), rgba(255, 255, 255, .46) 50%, rgba(255, 255, 255, .6));
+}
+[data-theme="dark"] .shx-genre {
+  background: linear-gradient(155deg, rgba(36, 38, 43, .78), rgba(17, 18, 21, .86) 55%, rgba(22, 23, 26, .82));
+  border-color: rgba(255, 255, 255, .15);
+}
+.shx-genre:active { transform: scale(.975); }
+.shx-genre-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.shx-emoji {
+  font-size: 30px; line-height: 1.15; display: inline-block;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
+.shx-go {
+  width: 30px; height: 30px; border-radius: 50%; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--ink);
+  background: rgba(255, 255, 255, .55); border: 1px solid rgba(255, 255, 255, .85);
+  box-shadow: 0 2px 8px -2px rgba(20, 20, 20, .14), inset 0 1px 0 rgba(255, 255, 255, .8);
+}
+.shx-go svg { width: 14px; height: 14px; }
+[data-theme="dark"] .shx-go {
+  background: rgba(255, 255, 255, .09); border-color: rgba(255, 255, 255, .15);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+.shx-genre-copy { display: flex; flex-direction: column; gap: 2px; }
+.shx-genre-title {
+  font-family: "Instrument Serif", Georgia, serif; font-size: 21px; line-height: 1.1;
+  font-weight: 400; color: var(--ink);
+}
+.shx-genre-sub { font-size: 12.5px; line-height: 1.35; color: var(--p-label2); }
+
+/* ============================================================
+   Mobile shell — inside the canonical Mobile D .phone frame.
+   Immersive floating controls (21 Dec 2026): header and dock are
+   transparent overlays on top of a full-height scroller, so the shelf
+   content runs edge-to-edge behind the glass buttons / dock (no reserved
+   flat strips — same pattern as the Reader header). Main gets matching
+   top/bottom padding so content clears the controls at rest and at the
+   end of scroll.
+   ============================================================ */
+.shx-mobile-shell .mobile-frame .shx-mobile-phone {
+  height: 100dvh; min-height: 0; max-height: 100dvh;
+  overflow: hidden; flex-direction: column;
+  background: var(--bg); color: var(--ink);
+}
+.shx-m-head {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 6;
+  padding: 22px 20px 14px; pointer-events: none;
+}
+.shx-m-head-inner {
+  width: 100%; max-width: 520px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.shx-m-head .shx-seg, .shx-m-head .shx-m-theme { pointer-events: auto; }
+.shx-m-theme {
+  width: 44px; height: 44px; border-radius: 50%; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--ink);
+  transition: transform .18s var(--spring), background .45s ease, border-color .45s ease;
+}
+.shx-m-theme:active { transform: scale(.94); }
+.shx-m-theme svg { width: 20px; height: 20px; }
+.shx-m-main {
+  position: relative; z-index: 4; flex: 1 1 auto; min-height: 0;
+  overflow: hidden; touch-action: pan-y; /* horizontal swipe = paged drag between My Shelf ⇄ Bookstore */
+}
+.shx-pager {
+  position: absolute; inset: 0;
+  display: flex; width: 100%; height: 100%;
+  will-change: transform;
+}
+.shx-pane {
+  flex: 0 0 100%; width: 100%; height: 100%;
+  overflow-y: auto; overflow-x: hidden; scrollbar-width: none;
+  padding: 82px 20px calc(94px + env(safe-area-inset-bottom, 0px));
+  touch-action: pan-y; overscroll-behavior: contain;
+}
+/* My Shelf only — extra air between the floating header controls and the
+   fan hero, doubled 21 Dec 2026 (controls end at ~66px; hero box starts at
+   154px → ~100px visible headroom to the fan artwork). Bookstore keeps 82. */
+.shx-pane-shelf { padding-top: 154px; }
+.shx-pane::-webkit-scrollbar { display: none; }
+.shx-pane-inner { width: 100%; max-width: 520px; margin: 0 auto; }
+.shx-mobile-phone nav.dock-wrap {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 20;
+}
+
+/* ============================================================
+   Desktop shell — content inside DashboardHome .dash-main
+   (rail + theme button stay in the dashboard shell; ambient is rendered
+   as a direct child there with .ambient-stack so it bleeds under the rail)
+   ============================================================ */
+.shx-d-shell { position: relative; z-index: 2; width: 100%; }
+.shx-d-content {
+  position: relative; z-index: 2; width: 100%; max-width: 1040px; margin: 0 auto;
+  padding: 34px 48px 56px; display: flex; flex-direction: column; gap: 24px;
+}
+.shx-d-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.shx-d-content .shx-seg-btn, .shx-d-content .shx-seg-ink-btn { height: 34px; padding: 0 20px; font-size: 14.5px; }
+.shx-d-content .shx-view { gap: 128px; } /* desktop-only fan → collections gap (mobile stays 86px) */
+.shx-d-content .shx-view-store { gap: 16px; }
+
+/* desktop My Shelf */
+.shx-d-content .shx-hero { height: 330px; }
+.shx-d-content .shx-fan-card { width: 20.5%; top: 50%; border-radius: 24px; border-width: 3.5px; }
+.shx-d-content .shx-fan-a { left: 23.05%; }
+.shx-d-content .shx-fan-b { left: 33.9%; }
+.shx-d-content .shx-fan-c { left: 45.5%; }
+.shx-d-content .shx-fan-d { left: 57.1%; }
+.shx-d-content .shx-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 22px; }
+.shx-d-content .shx-col-art { border-radius: 26px; }
+.shx-d-content .shx-col-title { margin-top: 12px; font-size: 25px; }
+.shx-d-content .shx-col-meta { margin-top: 4px; font-size: 13px; }
+
+/* desktop Bookstore */
+.shx-d-content .shx-feature { height: 376px; border-radius: 34px; }
+.shx-d-content .shx-feature-img { object-position: 50% 40.5%; }
+.shx-d-content .shx-feature-shade {
+  background: linear-gradient(to bottom, rgba(10, 14, 18, 0) 44%, rgba(24, 18, 13, .52) 62%, #1b1510 81%, #141110 100%);
+}
+.shx-d-content .shx-feature-copy { left: 26px; right: 26px; bottom: 22px; }
+.shx-d-content .shx-feature-title { font-size: 38px; }
+.shx-d-content .shx-feature-sub { margin-top: 5px; font-size: 15px; }
+.shx-d-content .shx-add { top: 20px; right: 20px; width: 46px; height: 46px; }
+.shx-d-content .shx-add svg { width: 21px; height: 21px; }
+.shx-d-content .shx-genres { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.shx-d-content .shx-genre { min-height: 146px; padding: 16px 16px 16px 20px; gap: 18px; border-radius: 26px; }
+.shx-d-content .shx-emoji { font-size: 38px; }
+.shx-d-content .shx-go { width: 36px; height: 36px; }
+.shx-d-content .shx-go svg { width: 16px; height: 16px; }
+.shx-d-content .shx-genre-title { font-size: 25px; }
+.shx-d-content .shx-genre-sub { margin-top: 2px; font-size: 13.5px; }
+
+.shx-d-toast { position: fixed; bottom: 28px; z-index: 80; }
+
+@media (max-width: 1080px) {
+  .shx-d-content { padding: 32px 30px 52px; }
+  .shx-d-content .shx-hero { height: 300px; }
+  .shx-d-content .shx-feature { height: 330px; }
+  .shx-d-content .shx-fan-card { width: 19.5%; }
+  .shx-d-content .shx-fan-a { left: 23.5%; }
+  .shx-d-content .shx-fan-b { left: 34.35%; }
+  .shx-d-content .shx-fan-c { left: 45.95%; }
+  .shx-d-content .shx-fan-d { left: 57.55%; }
+}
+
+/* ============================================================
+   V3 — reserved inactive look (data-shelf-mode="v3")
+   Same frameless fan hero; the four collection tiles also drop their
+   glass frames: no frosted fill, border, shadow, blur, per-tile ambience
+   or gradient — just the cover stacks floating on the ambient. Covers
+   grow slightly and the art box tightens to keep the grid rhythm.
+   Activated later from Profile → Settings (state.shelfMode).
+   ============================================================ */
+[data-shelf-mode="v3"] .shx-col-art {
+  aspect-ratio: 1.36;
+  border-radius: 0;
+  overflow: visible;
+}
+[data-shelf-mode="v3"] .shx-col-amb,
+[data-shelf-mode="v3"] .shx-col-glass { display: none; }
+[data-shelf-mode="v3"] .shx-col-stack img {
+  border-radius: 14px;
+  box-shadow: 0 16px 26px -14px rgba(16, 24, 38, .48), 0 6px 12px -5px rgba(16, 24, 38, .26);
+}
+[data-theme="dark"] [data-shelf-mode="v3"] .shx-col-stack img {
+  border-color: rgba(255, 255, 255, .74);
+  box-shadow: 0 18px 28px -14px rgba(0, 0, 0, .64), 0 6px 12px -5px rgba(0, 0, 0, .44);
+}
+[data-shelf-mode="v3"] .shx-col-stack .l { width: 35%; transform: translate(calc(-50% - 80%), -50%) rotate(-9deg); }
+[data-shelf-mode="v3"] .shx-col-stack .m { width: 40%; }
+[data-shelf-mode="v3"] .shx-col-stack .r { width: 35%; transform: translate(calc(-50% + 80%), -50%) rotate(9deg); }
+[data-shelf-mode="v3"] .shx-d-content .shx-col-title { margin-top: 4px; }
+
+/* ---------- hover polish (fine pointers only) ---------- */
+@media (hover: hover) {
+  .shx-col:hover .shx-col-art { transform: translateY(-3px); }
+  .shx-genre:hover { transform: translateY(-2px); }
+  .shx-add:hover { transform: scale(1.05); }
+  .shx-seg-btn:hover:not(.on) { color: var(--ink); }
+}
+
+/* ---------- accessibility fallbacks ---------- */
+@media (prefers-reduced-transparency: reduce) {
+  .shx-glass, .shx-col-glass, .shx-add, .shx-amb-img, .shx-col-amb { backdrop-filter: none !important; }
+  .shx-amb-img, .shx-col-amb { display: none; }
+  .shx-glass { background: #fff; }
+  [data-theme="dark"] .shx-glass { background: #1c1c1e; }
+  .shx-col-glass { background: #f7f7fa; }
+  [data-theme="dark"] .shx-col-glass { background: #1c1c1e; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shx-view, .shx-toast, .shx-fan-card, .shx-col-art, .shx-seg-lens, .shx-seg-btn, .shx-seg-ink, .shx-m-theme, .shx-add {
+    transition-duration: .01ms !important; animation-duration: .01ms !important;
+  }
+}

@@ -20,8 +20,10 @@ import type { MoraState } from "./lib/stamina";
    instead of exiting (map updated 15 Dec 2026, local promotion):
      /            Welcome (entry screen; Open -> /home)
      /home        Home — desktop: dashboard; mobile: Mobile D layout
-     /shelf       Shelf placeholder — desktop: inside the dashboard shell;
-                  mobile: phone-frame placeholder
+     /shelf       Shelf — the approved V4 Shelf screen on both shells
+                  (desktop: inside the dashboard shell; mobile: Mobile D
+                  .phone frame + shared dock). V3 look is reserved in state
+                  (shelfMode) for the future Profile → Settings toggle.
      /ritual      Ritual placeholder — same shell behaviour as /shelf
      /profile     Profile placeholder — same shell behaviour as /shelf
      /story/:slug Detail
@@ -219,6 +221,7 @@ export default function App() {
           onOpenDetail={openDetail}
           onNavigate={onNavigateDock}
           onToggleTheme={toggleTheme}
+          shelfMode={state.shelfMode}
         />
       )}
     </div>
