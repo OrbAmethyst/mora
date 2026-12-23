@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Detail } from "./components/Detail";
 import { Home, useIsMobile } from "./components/Home";
 import { Welcome } from "./components/Welcome";
 import { Reader } from "./components/Reader";
+import { InProgress } from "./components/InProgress";
 import type { DockView } from "./components/Dock";
 import { STORIES, getStory } from "./data/stories";
 import { loadState, saveState } from "./lib/store";
@@ -26,6 +27,8 @@ import type { MoraState } from "./lib/stamina";
                   (shelfMode) for the future Profile → Settings toggle.
      /ritual      Ritual placeholder — same shell behaviour as /shelf
      /profile     Profile placeholder — same shell behaviour as /shelf
+     /in-progress In Progress canvas — opened from the Shelf fan hero
+                   (the In Progress frame); Back returns to /shelf
      /story/:slug Detail
      /read/:slug  Reader mini        /read/:slug?version=full  Reader full
    In-app navigation pushes entries; the Reader version toggle only
@@ -39,6 +42,7 @@ type Route =
   | { name: "shelf" }
   | { name: "ritual" }
   | { name: "profile" }
+  | { name: "in-progress" }
   | { name: "detail"; slug: string }
   | { name: "reader"; slug: string; version: "mini" | "full" };
 
@@ -51,6 +55,7 @@ function parseRoute(pathname: string, search: string): Route | null {
   if (p === "/shelf") return { name: "shelf" };
   if (p === "/ritual") return { name: "ritual" };
   if (p === "/profile") return { name: "profile" };
+  if (p === "/in-progress") return { name: "in-progress" };
   const story = p.match(/^\/story\/([^/]+)$/);
   if (story && STORIES.some((s) => s.slug === story[1])) return { name: "detail", slug: story[1] };
   const read = p.match(/^\/read\/([^/]+)$/);
@@ -68,6 +73,10 @@ function currentRoute(): Route {
 export default function App() {
   const [state, setState] = useState<MoraState>(() => loadState());
   const [route, setRoute] = useState<Route>(() => currentRoute());
+  /* Where Detail's Back button returns to: "/home" normally, but
+     "/in-progress" when the story was opened from the In Progress
+     canvas (so the round trip remembers its origin). */
+  const detailReturnRef = useRef("/home");
   const [active, setActive] = useState(() => {
     const r = currentRoute();
     if (r.name === "detail" || r.name === "reader") {
@@ -120,6 +129,7 @@ export default function App() {
       : route.name === "shelf" ? "Shelf — Mora"
       : route.name === "ritual" ? "Ritual — Mora"
       : route.name === "profile" ? "Profile — Mora"
+      : route.name === "in-progress" ? "In Progress — Mora"
       : route.name === "reader" && route.version === "full" ? `${getStory(route.slug).title} (full story) — Mora`
       : `${getStory(route.slug).title} — Mora`;
   }, [route]);
@@ -149,7 +159,10 @@ export default function App() {
   const toggleTheme = () =>
     setState((s) => ({ ...s, theme: s.theme === "light" ? "dark" : "light" }));
 
-  const openDetail = (slug: string) => navigate(`/story/${slug}`);
+  const openDetail = (slug: string) => {
+    detailReturnRef.current = "/home";
+    navigate(`/story/${slug}`);
+  };
   const beginReader = (slug: string) => navigate(`/read/${slug}`);
   const onNavigateDock = (view: DockView) =>
     navigate(
@@ -174,7 +187,7 @@ export default function App() {
   // library/progress/profile wash.
   const screen =
     route.name === "reader" ? "reader"
-    : route.name === "detail" ? "detail"
+    : route.name === "detail" || route.name === "in-progress" ? "detail"
     : isShellRoute && !isMobile ? "home"
     : route.name === "shelf" ? "library"
     : route.name === "ritual" ? "progress"
@@ -206,9 +219,19 @@ export default function App() {
           story={getStory(route.slug)}
           state={state}
           setState={setState}
-          onBack={() => navigate("/home")}
+          onBack={() => navigate(detailReturnRef.current)}
           onBegin={(slug) => beginReader(slug)}
           onToggleTheme={toggleTheme}
+        />
+      ) : route.name === "in-progress" ? (
+        <InProgress
+          state={state}
+          onBack={() => navigate("/shelf")}
+          onToggleTheme={toggleTheme}
+          onOpenStory={(slug) => {
+            detailReturnRef.current = "/in-progress";
+            navigate(`/story/${slug}`);
+          }}
         />
       ) : route.name === "welcome" ? (
         <Welcome theme={state.theme} onToggleTheme={toggleTheme} onOpen={() => navigate("/home")} />
@@ -219,6 +242,7 @@ export default function App() {
           active={active}
           setActive={setActive}
           onOpenDetail={openDetail}
+          onOpenInProgress={() => navigate("/in-progress")}
           onNavigate={onNavigateDock}
           onToggleTheme={toggleTheme}
           shelfMode={state.shelfMode}

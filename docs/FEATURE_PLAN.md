@@ -158,3 +158,31 @@ migration is per-field (state maps are already plain JSON in `lib/store.ts`).
 4. Profile: answer §4 questions → spec → build (TEST first, per standing rule).
 5. Offline/PWA, share/export, optional reminder. (§3.9–3.11)
 6. Backend only on trigger (§5). Native KMP deferred by user decision (15 Dec).
+
+## 7. Edge cases & notes (running)
+
+Dated edge cases and deferred decisions to revisit. When asked what is
+pending or next, check this section plus "Known gaps" in `AGENTS.md`.
+Append new dated entries here; update status as they resolve.
+
+### 2026-12-24 — In Progress: many in-progress books (density edge case)
+
+- **Page:** `/in-progress` (`core/src/components/InProgress.tsx`), opened
+  from the My Shelf fan hero.
+- **Current behaviour:** the canvas has 4 fixed slots and assignment
+  wraps modulo (`SLOTS[i % SLOTS.length]`), so a 5th in-progress book
+  would land exactly on the 1st slot and overlap its card. Not
+  triggered today — the catalogue has 3 stories, and the screen lists
+  all of them (started → up-next → finished).
+- **Planned direction (user, 24 Dec 2026):** let the canvas grow as
+  the space densifies (more slots / rings around the centre); canvas
+  dimensions, centre and min-zoom coverage math get recomputed then.
+  Revisit the layout properly at that point rather than patching slots.
+- **Product guardrail:** the screen should encourage *finishing* a
+  book, not hoarding half-opened ones. To design alongside the layout:
+  surface only books with real progress, demote or expire stale
+  started-but-unread books, and consider a gentle "finish this one
+  next" nudge instead of an ever-growing pile.
+- **Revisit trigger:** before the catalogue grows beyond 4
+  in-progress titles, or before designing the density layout.
+- **Status:** open, deferred by design.

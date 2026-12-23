@@ -24,6 +24,7 @@ export interface HomeProps {
   active: number;
   setActive: (i: number) => void;
   onOpenDetail: (slug: string) => void;
+  onOpenInProgress: () => void;
   onNavigate: (view: DockView) => void;
   onToggleTheme: () => void;
   /** Shelf presentation: "v4" active, "v3" reserved (Profile → Settings later) */
@@ -52,6 +53,7 @@ export function Home(props: HomeProps) {
           theme={props.state.theme}
           onToggleTheme={props.onToggleTheme}
           onNavigate={props.onNavigate}
+          onOpenInProgress={props.onOpenInProgress}
           shelfMode={props.shelfMode}
         />
       );

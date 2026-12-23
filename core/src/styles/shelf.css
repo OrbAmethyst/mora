@@ -131,6 +131,9 @@
 .shx-hero {
   position: relative; z-index: 1; width: 100%; height: 200px; flex: none;
   overflow: visible;
+  /* The hero is a <button> (In Progress entry) — keep the exact V4
+     block geometry of the former <section>. */
+  display: block; text-align: left;
 }
 .shx-fan { position: absolute; inset: 0; z-index: 2; }
 .shx-fan-card {

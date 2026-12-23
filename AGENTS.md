@@ -8,6 +8,7 @@ Mora is a calm reading web app built with **Vite + React + TypeScript**. Product
 2. **`core/src/styles/tokens.css`** — single source of truth for shared runtime token values. Light values are on `:root`; dark values are on `[data-theme="dark"]`. It contains values, not layout rules.
 3. **The nearest existing screen/component/CSS** — reuse the existing classes, recipes and tokens rather than inventing new styles.
 4. `git log -1 --stat` and `git status` — know what is already shipped and what is uncommitted.
+5. **`docs/FEATURE_PLAN.md`** — feature backlog + running edge-case notes (§7). Read it (and "Known gaps" below) whenever the user asks what is pending or next; append dated entries there instead of storing notes in code comments or new files.
 
 If code and docs disagree, code wins — then update the docs. Do not rely on memory or old chat summaries.
 

@@ -1,0 +1,443 @@
+@import "../../core/src/styles/tokens.css";
+/* TEST ONLY — In Progress variants V1–V4, from Stitch node
+   node_535ad8d0-6513-42fe-8a3e-785635d72803. Canvas/cards/halo follow the
+   Stitch frame (V3 collage + V4 orbit are TEST reinterpretations); themed
+   values come from core tokens.css (light on :root, dark on
+   [data-theme="dark"] on .ip-phone). Standard backdrop-filter only —
+   never a -webkit- twin (minifier trap, DESIGN_REFERENCE §3.5).
+   Header rules below are the exact production .glass / .app-head /
+   .app-icon-btn from core/src/index.css (Detail/Reader pattern). */
+
+* { box-sizing: border-box; }
+html { -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Plus Jakarta Sans", -apple-system, system-ui, sans-serif;
+  background: #08080a;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior: none;
+}
+button {
+  font: inherit; color: inherit; background: none; border: none; padding: 0;
+  cursor: pointer; touch-action: manipulation;
+}
+button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 999px; }
+img { -webkit-user-drag: none; }
+/* No text selection / long-press callout anywhere on the canvas (Android
+   Chrome paints a blue selection wash over a long-pressed card otherwise).
+   The note editor is the one intentional exception. */
+.ip-phone, .ip-phone * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.ip-note-input {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* ---------- exact production glass + header (core/src/index.css) ---------- */
+.glass {
+  position: relative;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.92), inset 0 -1px 0 rgba(255,255,255,.42), 0 8px 24px -8px rgba(20,20,20,.10);
+  backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+  color: var(--ink);
+}
+[data-theme="dark"] .glass {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(255,255,255,.08), 0 10px 28px -8px rgba(0,0,0,.45);
+}
+.app-head {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; max-width: 1440px; margin: 0 auto;
+  padding: 26px clamp(16px, 2.5vw, 32px) 10px;
+}
+.app-icon-btn {
+  width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--ink);
+  transition: transform 0.2s var(--spring);
+}
+.app-icon-btn svg { width: 20px; height: 20px; }
+.app-icon-btn:active { transform: scale(0.92); }
+@media (prefers-reduced-motion: reduce) {
+  .app-icon-btn { transition: none; }
+  .app-icon-btn:active { transform: none; }
+  .ip-card-frame { transition: none; }
+  .ip-card:active .ip-card-frame { transform: none; }
+}
+
+/* ---------- phone frame ---------- */
+.ip-page {
+  min-height: 100dvh;
+  display: flex; align-items: center; justify-content: center;
+  background: #08080a;
+}
+.ip-phone {
+  position: relative;
+  width: min(393px, 100vw);
+  height: min(852px, 100dvh);
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Plus Jakarta Sans", -apple-system, system-ui, sans-serif;
+}
+@media (min-width: 500px) and (min-height: 900px) {
+  .ip-phone {
+    border-radius: 24px;
+    border: 1px solid var(--hair);
+    box-shadow: 0 30px 80px -24px rgba(0,0,0,.6);
+  }
+}
+/* V3 no longer has its own board: it renders the V1 pool design. */
+
+/* Floating header over the canvas (transparent overlay, §3.8 — content
+   pans behind it; no backing bar/strip behind the buttons). */
+.ip-head {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 30;
+  padding-top: calc(14px + env(safe-area-inset-top));
+}
+
+/* ---------- TEST lab switcher (never product UI) ---------- */
+.ip-lab {
+  position: absolute; z-index: 40;
+  top: calc(19px + env(safe-area-inset-top));
+  left: 50%; transform: translateX(-50%);
+  display: flex; gap: 6px; align-items: center;
+}
+.ip-lab-pill {
+  display: inline-flex; gap: 1px; padding: 3px; border-radius: 999px;
+  background: rgba(20, 20, 22, .62); border: 1px solid rgba(255, 255, 255, .2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), 0 8px 24px -8px rgba(0, 0, 0, .5);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+.ip-lab-pill button {
+  position: relative;
+  min-width: 27px; height: 30px; padding: 0 6px; border-radius: 999px;
+  border: 1px solid transparent; color: rgba(255, 255, 255, .78);
+  font-size: 11.5px; font-weight: 600;
+  transition: transform .2s var(--spring), background .25s ease, color .25s ease;
+}
+/* HIG: visuals stay compact (TEST chrome) but the hit area expands
+   invisibly to 44px tall, the Shelf-toggle pattern (AGENTS.md). */
+.ip-lab-pill button::after {
+  content: "";
+  position: absolute; left: 0; right: 0; top: -7px; bottom: -7px;
+}
+.ip-lab-pill button:active { transform: scale(.94); }
+.ip-lab-pill button[aria-pressed="true"] {
+  background: rgba(255, 255, 255, .94); color: #111; border-color: rgba(255, 255, 255, .6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 4px 14px -4px rgba(0, 0, 0, .35);
+}
+
+/* ---------- halo (Stitch blurred orbs, fixed behind the pool) ---------- */
+.ip-halo { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.ip-halo-orb { position: absolute; border-radius: 50%; object-fit: cover; }
+/* Home-strength halo treatment (app-amb: blur 56px saturate 1.55) so the
+   colour blooms read through the translucent pool, per §0.1/§3.5. */
+.ip-halo-a { top: -48px; left: -64px; width: 340px; height: 340px; filter: blur(56px) saturate(1.55); opacity: .95; }
+.ip-halo-b { top: 22%; right: -64px; width: 320px; height: 320px; filter: blur(56px) saturate(1.55); opacity: .9; }
+.ip-halo-c { bottom: -64px; left: 24px; width: 360px; height: 360px; filter: blur(64px) saturate(1.55); opacity: .9; }
+[data-theme="dark"] .ip-halo-orb { opacity: .7; }
+
+/* ---------- pannable / zoomable pool canvas ---------- */
+.ip-viewport {
+  position: absolute; inset: 0; z-index: 1;
+  overflow: hidden; cursor: grab; touch-action: none;
+  user-select: none; -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.ip-viewport:active { cursor: grabbing; }
+.ip-stage {
+  position: absolute; left: 0; top: 0;
+  width: 1080px; height: 1200px;
+  transform-origin: 0 0;
+  will-change: transform;
+  /* Translucent pool tint over the halo; the dot grid itself is a child
+     layer (.ip-dots) so it can be masked independently (V2). */
+  background-color: color-mix(in srgb, var(--bg) 38%, transparent);
+}
+.ip-dots {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 28%, transparent) 1.25px, transparent 1.25px);
+  background-size: 20px 20px;
+  pointer-events: none;
+}
+/* V2 only: punch the dots out around the centre heading/subtitle (soft
+   elliptical fade at the borders) — no background wash behind the text. */
+.ip-phone[data-variant="2"] .ip-dots {
+  -webkit-mask-image: radial-gradient(ellipse 350px 180px at 540px 600px, transparent 0 60%, black 84%);
+  mask-image: radial-gradient(ellipse 350px 180px at 540px 600px, transparent 0 60%, black 84%);
+}
+/* V1: same dot punch-out, tighter ellipse (300×130 per user). */
+.ip-phone[data-variant="1"] .ip-dots {
+  -webkit-mask-image: radial-gradient(ellipse 300px 130px at 540px 600px, transparent 0 62%, black 86%);
+  mask-image: radial-gradient(ellipse 300px 130px at 540px 600px, transparent 0 62%, black 86%);
+}
+/* Centre legibility patch: a soft radial wash (page-bg colour, fading
+   out) behind the heading that locally dissolves the dot grid so the
+   title/subtitle sit on a calm, readable patch. Travels with the canvas. */
+.ip-center-scrim {
+  position: absolute; left: 540px; top: 600px;
+  width: 500px; height: 300px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse closest-side,
+    color-mix(in srgb, var(--bg) 86%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 58%, transparent) 55%,
+    transparent 78%);
+  pointer-events: none;
+}
+
+/* ---------- centre title block ---------- */
+.ip-compass {
+  position: absolute; left: 400px; top: 556px; width: 280px;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  pointer-events: none;
+}
+.ip-compass-star { font-size: 15px; line-height: 1; color: var(--ink2); margin-bottom: 8px; }
+.ip-compass-title {
+  margin: 0;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400; font-size: 38px; line-height: 1.12;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.ip-compass-sub {
+  margin: 6px 0 0; font-size: 13px; line-height: 1.4;
+  color: var(--ink2);
+}
+
+
+/* V4 compass rings around the centre */
+.ip-rings { position: absolute; left: 540px; top: 600px; width: 0; height: 0; pointer-events: none; }
+.ip-ring { position: absolute; left: 50%; top: 50%; border-radius: 50%; transform: translate(-50%, -50%); }
+.ip-ring-outer { width: 540px; height: 540px; border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); }
+.ip-ring-inner { width: 360px; height: 360px; border: 1px dashed color-mix(in srgb, var(--ink) 22%, transparent); }
+.ip-ring-tick { position: absolute; font-size: 13px; line-height: 1; color: color-mix(in srgb, var(--ink) 45%, transparent); transform: translate(-50%, -50%); }
+.ip-tick-top { top: -270px; left: 0; }
+.ip-tick-bottom { top: 270px; left: 0; }
+.ip-tick-left { top: 0; left: -270px; }
+.ip-tick-right { top: 0; left: 270px; }
+
+/* ---------- book cards (Stitch liquid-glass frame, Mora tokens) ---------- */
+.ip-card {
+  --ip-rot: 0deg;
+  position: absolute;
+  text-align: left;
+  -webkit-touch-callout: none;
+}
+.ip-card-frame {
+  display: block;
+  padding: 6px;
+  border-radius: 20px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  /* Perf: no backdrop-filter here — the frame is a 6px ring around the
+     artwork, and blur on a large element moving with the pan/zoom
+     transform is the main jank source on phones. Small glass (pills,
+     notes, emoji discs, header) keeps blur(20px) per §3. */
+  transform: rotate(var(--ip-rot));
+  transition: transform .2s var(--spring);
+}
+.ip-card:active .ip-card-frame { transform: rotate(var(--ip-rot)) scale(.97); }
+.ip-card-art {
+  position: relative; display: block;
+  border-radius: 14px; overflow: hidden;
+  background: var(--card);
+}
+.ip-card-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ip-card-scrim {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 32%, rgba(0,0,0,.48) 65%, rgba(0,0,0,.82) 100%);
+}
+.ip-card-pill {
+  position: absolute; top: 10px; z-index: 2;
+  padding: 5px 10px; border-radius: 999px;
+  background: var(--smoked); color: var(--smoked-ink);
+  border: 1px solid var(--lens-border);
+  box-shadow: var(--lens-shadow);
+  backdrop-filter: blur(20px) saturate(190%);
+  font-size: 11.5px; font-weight: 600; letter-spacing: .01em;
+  white-space: nowrap;
+}
+.ip-pill-right { right: 10px; }
+.ip-pill-left { left: 10px; }
+.ip-card-copy {
+  position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 2;
+  display: flex; flex-direction: column;
+}
+.ip-card-genre { font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,.85); letter-spacing: .02em; }
+.ip-card-title {
+  margin-top: 2px;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 20px; line-height: 1.2; color: #fff;
+}
+
+/* ---------- long-press annotations (stickers around the card) ---------- */
+/* Emoji stickers sit in a small circular frame (plain frosted disc — no
+   cloud/tail), compact like a little counter badge around the glyph. */
+.ip-anno-emoji {
+  position: absolute; z-index: 5;
+  width: 36px; height: 36px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+  font-size: 19px; line-height: 1;
+  pointer-events: none;
+}
+
+.ip-emoji-slot-0 { top: -16px; left: -12px; transform: rotate(-10deg); }
+.ip-emoji-slot-1 { top: 34%; right: -18px; transform: rotate(8deg); }
+.ip-emoji-slot-2 { bottom: 15%; left: -19px; transform: rotate(6deg); }
+.ip-emoji-slot-3 { bottom: -13px; right: 12px; transform: rotate(-6deg); width: 32px; height: 32px; font-size: 17px; }
+/* V1 only: emojis take the four corners so they can never overlap the
+   note sticker, which peeks from the middle of the card's side
+   (top: 40%). Corner discs sit above/below that vertical zone. */
+.ip-phone[data-variant="1"] .ip-emoji-slot-0,
+.ip-phone[data-variant="3"] .ip-emoji-slot-0 { top: -20px; left: -14px; }
+.ip-phone[data-variant="1"] .ip-emoji-slot-1,
+.ip-phone[data-variant="3"] .ip-emoji-slot-1 { top: -20px; right: -16px; }
+.ip-phone[data-variant="1"] .ip-emoji-slot-2,
+.ip-phone[data-variant="3"] .ip-emoji-slot-2 { bottom: -16px; left: -16px; }
+.ip-anno-note {
+  position: absolute; z-index: 6; top: 40%;
+  max-width: 104px;
+  padding: 6px 10px; border-radius: 12px;
+  background: var(--smoked); color: var(--smoked-ink);
+  border: 1px solid var(--lens-border);
+  box-shadow: var(--lens-shadow);
+  backdrop-filter: blur(20px) saturate(190%);
+  font-size: 11.5px; font-weight: 600; line-height: 1.35;
+  pointer-events: none;
+}
+.ip-note-right { right: -38px; transform: rotate(3deg); }
+.ip-note-left { left: -38px; transform: rotate(-3deg); }
+
+
+/* (Former V3 collage overrides/tape/micro-captions removed — V3 now
+   renders the V1 design.) */
+
+/* (Bottom/side quote & instructions cards removed — instructions now
+   live in the centre subtitle, over the legibility scrim.) */
+
+/* ---------- recenter pill (shown only when off-centre) ---------- */
+.ip-recenter {
+  position: absolute; z-index: 35;
+  left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  height: 44px; padding: 0 18px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 13.5px; font-weight: 600;
+  transition: transform .2s var(--spring);
+}
+.ip-recenter svg { width: 20px; height: 20px; flex-shrink: 0; }
+.ip-recenter:active { transform: translateX(-50%) scale(.96); }
+@media (prefers-reduced-motion: reduce) {
+  .ip-recenter { transition: none; }
+  .ip-recenter:active { transform: translateX(-50%); }
+}
+
+/* V3 legibility plate: rounded-rectangle (24px radius) behind the centre
+   heading — a higher-opacity translucent fill + hairline border that
+   reads in both light and dark (the radial scrim washes out in dark). */
+.ip-center-plate {
+  position: absolute; left: 540px; top: 600px;
+  width: 330px; height: 148px;
+  transform: translate(-50%, -50%);
+  border-radius: 24px;
+  /* Subtle frosted glass: light tint + real backdrop blur (standard
+     property only, §3 recipe) instead of the earlier heavy solid fill. */
+  background: color-mix(in srgb, var(--bg) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+  pointer-events: none;
+}
+
+/* ---------- long-press menu ---------- */
+.ip-menu-backdrop {
+  position: absolute; inset: 0; z-index: 55;
+  background: transparent; cursor: default;
+}
+.ip-menu {
+  position: absolute; z-index: 56;
+  width: 248px; padding: 14px 12px 12px;
+  border-radius: 18px;
+}
+/* HIG menu hierarchy: serif title (primary) → small secondary meta →
+   hairline divider → icon+label action rows (44px) → destructive last. */
+.ip-menu-title {
+  margin: 0 4px; padding: 0;
+  font-family: "Instrument Serif", Georgia, serif;
+  /* HIG ramp: 20pt title tier leading 15pt rows + 12pt meta (§4). */
+  font-size: 20px; line-height: 1.25; color: var(--ink);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.ip-menu-meta {
+  margin: 3px 4px 0; padding: 0;
+  font-size: 12px; font-weight: 500; line-height: 1.35; color: var(--ink2);
+}
+.ip-menu-divider {
+  height: 1px; background: var(--hair);
+  margin: 11px 4px 7px;
+}
+.ip-menu-item {
+  display: flex; width: 100%; min-height: 44px; align-items: center; gap: 10px;
+  padding: 0 10px; border-radius: 10px;
+  font-size: 15px; font-weight: 500; color: var(--ink);
+  text-align: left;
+}
+.ip-menu-icon { display: inline-flex; flex: none; color: var(--ink2); }
+.ip-menu-icon svg { width: 20px; height: 20px; }
+.ip-menu-danger { color: #d92d20; }
+.ip-menu-danger .ip-menu-icon { color: inherit; }
+[data-theme="dark"] .ip-menu-danger { color: #ff7a6e; }
+.ip-menu-item:active { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.ip-emoji-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+}
+.ip-emoji-choice {
+  height: 44px; border-radius: 12px;
+  font-size: 21px; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+}
+.ip-emoji-choice:active { background: color-mix(in srgb, var(--ink) 12%, transparent); transform: scale(.92); }
+.ip-note-editor { display: flex; flex-direction: column; gap: 8px; }
+.ip-note-label { font-size: 11px; font-weight: 600; letter-spacing: .03em; color: var(--ink2); padding: 0 2px; }
+.ip-note-input {
+  width: 100%; min-height: 54px; resize: none;
+  padding: 9px 10px; border-radius: 12px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  border: 1px solid var(--hair);
+  color: var(--ink);
+  font: inherit; font-size: 13.5px; line-height: 1.4;
+}
+.ip-note-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ip-note-actions { display: flex; gap: 8px; }
+.ip-note-save {
+  flex: 1; min-height: 44px; border-radius: 999px;
+  background: var(--smoked); color: var(--smoked-ink);
+  border: 1px solid var(--lens-border);
+  box-shadow: var(--lens-shadow);
+  font-size: 13px; font-weight: 600;
+}
+.ip-note-cancel {
+  min-height: 44px; padding: 0 14px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; color: var(--ink);
+}
+
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .ip-card-frame, .ip-center-plate, .ip-card-pill, .ip-anno-note, .ip-anno-emoji, .ip-lab-pill { backdrop-filter: none; }
+  .glass, .ip-card-frame, .ip-center-plate, .ip-anno-emoji { background: var(--bg); }
+  .ip-card-pill, .ip-anno-note { background: var(--ink); color: var(--bg); }
+}

@@ -424,17 +424,19 @@ function ShelfSeg({ tab, onChange, controlRef }: {
   );
 }
 
-function ShelfMyShelf({ onOpen }: { onOpen: (c: ShelfCollection) => void }) {
+function ShelfMyShelf({ onOpen, onOpenInProgress }: { onOpen: (c: ShelfCollection) => void; onOpenInProgress: () => void }) {
   return (
     <div className="shx-view" role="tabpanel" aria-label="My Shelf">
-      <section className="shx-hero" aria-label="Your shelf">
-        <div className="shx-fan" aria-hidden="true">
-          <div className="shx-fan-card shx-fan-a"><img src={SHELF_HERO_COVERS.ghosts} alt="" draggable={false} /></div>
-          <div className="shx-fan-card shx-fan-b"><img src={SHELF_HERO_COVERS.fog} alt="" draggable={false} /></div>
-          <div className="shx-fan-card shx-fan-c"><img src={SHELF_HERO_COVERS.boats} alt="" draggable={false} /></div>
-          <div className="shx-fan-card shx-fan-d"><img src={SHELF_HERO_COVERS.whale} alt="" draggable={false} /></div>
-        </div>
-      </section>
+      {/* In Progress frame: the fan hero is the entry to the In Progress
+          canvas (/in-progress). Visuals/geometry unchanged from V4. */}
+      <button type="button" className="shx-hero" aria-label="In Progress — resume where you left off" onClick={onOpenInProgress}>
+        <span className="shx-fan" aria-hidden="true">
+          <span className="shx-fan-card shx-fan-a"><img src={SHELF_HERO_COVERS.ghosts} alt="" draggable={false} /></span>
+          <span className="shx-fan-card shx-fan-b"><img src={SHELF_HERO_COVERS.fog} alt="" draggable={false} /></span>
+          <span className="shx-fan-card shx-fan-c"><img src={SHELF_HERO_COVERS.boats} alt="" draggable={false} /></span>
+          <span className="shx-fan-card shx-fan-d"><img src={SHELF_HERO_COVERS.whale} alt="" draggable={false} /></span>
+        </span>
+      </button>
 
       <div className="shx-cols">
         {SHELF_COLLECTIONS.map((c) => (
@@ -520,10 +522,11 @@ function ShelfStore({ added, onToggleAdded, onToast }: {
    rubber-banding) and the release settles smoothly to the nearest page
    using distance + flick velocity. Each page keeps its own vertical
    scroller; vertical drags never move the pager. */
-export function ShelfMobile({ theme, onToggleTheme, onNavigate, shelfMode }: {
+export function ShelfMobile({ theme, onToggleTheme, onNavigate, onOpenInProgress, shelfMode }: {
   theme: "light" | "dark";
   onToggleTheme: () => void;
   onNavigate: (view: DockView) => void;
+  onOpenInProgress: () => void;
   shelfMode: ShelfMode;
 }) {
   const c = useShelfController();
@@ -803,7 +806,7 @@ export function ShelfMobile({ theme, onToggleTheme, onNavigate, shelfMode }: {
                   aria-hidden={c.tab !== "shelf" ? true : undefined}
                 >
                   <div className="shx-pane-inner">
-                    <ShelfMyShelf onOpen={(col) => c.showToast(`${col.title} — ${col.meta}`)} />
+                    <ShelfMyShelf onOpen={(col) => c.showToast(`${col.title} — ${col.meta}`)} onOpenInProgress={onOpenInProgress} />
                   </div>
                 </section>
                 <section
@@ -832,7 +835,7 @@ export function ShelfMobile({ theme, onToggleTheme, onNavigate, shelfMode }: {
    Returns the Shelf ambient (direct child; reuses .ambient-stack so the
    dashboard's rail-bleed rules apply) + the content shell. The 96px rail
    and top-right theme button stay in DashboardHome. */
-export function ShelfDesktop({ shelfMode }: { shelfMode: ShelfMode }) {
+export function ShelfDesktop({ shelfMode, onOpenInProgress }: { shelfMode: ShelfMode; onOpenInProgress: () => void }) {
   const c = useShelfController();
   return (
     <>
@@ -843,7 +846,7 @@ export function ShelfDesktop({ shelfMode }: { shelfMode: ShelfMode }) {
             <ShelfSeg tab={c.tab} onChange={c.setTab} />
           </div>
           {c.tab === "shelf" ? (
-            <ShelfMyShelf onOpen={(col) => c.showToast(`${col.title} — ${col.meta}`)} />
+            <ShelfMyShelf onOpen={(col) => c.showToast(`${col.title} — ${col.meta}`)} onOpenInProgress={onOpenInProgress} />
           ) : (
             <ShelfStore added={c.added} onToggleAdded={c.toggleAdded} onToast={c.showToast} />
           )}

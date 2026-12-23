@@ -44,6 +44,7 @@ interface Props {
   active: number;
   setActive: (i: number) => void;
   onOpenDetail: (slug: string) => void;
+  onOpenInProgress: () => void;
   onNavigate: (view: DockView) => void;
   onToggleTheme: () => void;
   shelfMode: ShelfMode;
@@ -67,7 +68,7 @@ function fanTransform(offset: number): CSSProperties {
   };
 }
 
-export function DashboardHome({ state, view, active, setActive, onOpenDetail, onNavigate, onToggleTheme, shelfMode }: Props) {
+export function DashboardHome({ state, view, active, setActive, onOpenDetail, onOpenInProgress, onNavigate, onToggleTheme, shelfMode }: Props) {
   const theme = state.theme;
   const story = STORIES[active];
   const isHome = view === "home";
@@ -120,7 +121,7 @@ export function DashboardHome({ state, view, active, setActive, onOpenDetail, on
         </button>
 
         {isShelf ? (
-          <ShelfDesktop shelfMode={shelfMode} />
+          <ShelfDesktop shelfMode={shelfMode} onOpenInProgress={onOpenInProgress} />
         ) : placeholder ? (
           <section className="dash-placeholder" aria-label={view === "profile" ? "Profile placeholder" : "Ritual placeholder"}>
             <div className="ph-icon glass-btn">
