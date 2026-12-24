@@ -44,7 +44,10 @@
 [data-theme="dark"] .ip-card-frame {
   background: linear-gradient(160deg, rgba(32, 35, 46, .5), rgba(11, 12, 17, .72) 58%, rgba(20, 21, 29, .62));
   border-color: rgba(255, 255, 255, .2);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), inset 0 -1px 0 rgba(255, 255, 255, .06), 0 18px 34px -16px rgba(0, 0, 0, .68);
+  /* Soft WHITE bottom drop in dark (approved in TEST shadow toggle,
+     24 Dec 2026): black is invisible on the dark pool, so the same
+     contact+drop shape is drawn in white at low alpha. */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), inset 0 -1px 0 rgba(255, 255, 255, .06), 0 4px 10px -3px rgba(255, 255, 255, .085), 0 20px 38px -12px rgba(255, 255, 255, .187);
 }
 
 /* Floating header over the canvas (transparent overlay, §3.8). */
@@ -126,7 +129,10 @@
   border-radius: 20px;
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
+  /* Approved subtle bottom drop shadow (TEST shadow toggle, 24 Dec 2026):
+     contact + soft drop appended to --glass-shadow, Shelf fan-card
+     shadow family, strongest under the bottom edge. */
+  box-shadow: var(--glass-shadow), 0 4px 10px -3px rgba(20, 22, 26, .12), 0 20px 36px -12px rgba(20, 22, 26, .30);
   /* Perf: no backdrop-filter — the frame is a 6px ring and blur on a large
      element moving with the pan/zoom transform is the main jank source.
      Small glass (pills, notes, emoji discs, header) keeps blur(20px). */
