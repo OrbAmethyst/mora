@@ -1,0 +1,181 @@
+@import "../../core/src/styles/tokens.css";
+/* TEST ONLY — desktop In Progress shadow toggle (24 Dec 2026).
+   One screen, toggle at top: "No shadow" = current production
+   .ip-card-frame shadow tokens (--glass-shadow light / graphite frame
+   shadow dark). "Visible shadow" = proposed stronger bottom drop:
+   black layers in light mode (unchanged), soft WHITE layers in dark
+   mode (black is invisible on the near-black pool), reduced ~15%
+   from the first white pass at user request (alphas .22→.187,
+   .10→.085). No backdrop-filter on frames (production perf rule);
+   themed values via tokens.css only. Segmented toggle follows the
+   production Shelf pattern: 29px visuals, invisible ::after extends
+   hit areas to 44px (HIG). */
+
+* { box-sizing: border-box; }
+html { -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Plus Jakarta Sans", -apple-system, system-ui, sans-serif;
+  background: var(--bg); color: var(--ink);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+button {
+  font: inherit; color: inherit; background: none; border: none; padding: 0;
+  cursor: pointer; touch-action: manipulation;
+}
+button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 999px; }
+img { -webkit-user-drag: none; }
+
+.sc-glass {
+  position: relative;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+  color: var(--ink);
+}
+
+.sc-root {
+  min-height: 100dvh;
+  display: flex; flex-direction: column;
+  background: var(--bg); color: var(--ink);
+  padding: calc(26px + env(safe-area-inset-top)) clamp(16px, 3vw, 40px) calc(28px + env(safe-area-inset-bottom));
+}
+.sc-head {
+  max-width: 1440px; width: 100%; margin: 0 auto;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+.sc-head-copy { min-width: 240px; flex: 1; }
+.sc-h1 {
+  margin: 0; font-family: "Instrument Serif", Georgia, serif;
+  font-size: clamp(26px, 3vw, 36px); line-height: 1.12; font-weight: 400; color: var(--ink);
+}
+.sc-sub { margin: 8px 0 0; max-width: 560px; font-size: 14.5px; line-height: 1.5; color: var(--ink2); }
+.sc-controls { display: flex; align-items: flex-start; gap: 12px; flex: none; }
+.sc-theme {
+  width: 44px; height: 44px; border-radius: 50%; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: transform .18s var(--spring);
+}
+.sc-theme svg { width: 20px; height: 20px; }
+.sc-theme:active { transform: scale(.94); }
+
+/* Segmented shadow toggle (§3.4 lens selected state, production pattern). */
+.sc-seg { display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; }
+.sc-seg-btn {
+  position: relative; height: 29px; padding: 0 14px; border-radius: 999px;
+  font-size: 13px; font-weight: 500; line-height: 1; white-space: nowrap;
+  color: var(--ink);
+  transition: background .3s ease, color .3s ease;
+}
+.sc-seg-btn::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%;
+  height: 44px; transform: translateY(-50%);
+}
+.sc-seg-btn.on {
+  background: var(--lens-bg); color: var(--lens-ink);
+  border: 1px solid var(--lens-border); box-shadow: var(--lens-shadow);
+}
+
+/* Desktop pool: dotted stage + soft halo washes, production composition. */
+.sc-stage {
+  position: relative; overflow: hidden;
+  flex: 1; min-height: 520px;
+  width: 100%; max-width: 1440px; margin: 22px auto 0;
+  border-radius: 26px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(560px 380px at 6% 0%, rgba(120, 110, 190, .28), transparent 65%),
+    radial-gradient(560px 380px at 97% 40%, rgba(190, 150, 70, .22), transparent 65%),
+    radial-gradient(620px 420px at 8% 106%, rgba(90, 110, 170, .26), transparent 65%),
+    color-mix(in srgb, var(--bg) 55%, transparent);
+}
+.sc-stage::before {
+  content: ""; position: absolute; inset: 0;
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 26%, transparent) 1.25px, transparent 1.25px);
+  background-size: 20px 20px;
+}
+[data-theme="dark"] .sc-stage {
+  background:
+    radial-gradient(560px 380px at 6% 0%, rgba(88, 64, 160, .34), transparent 65%),
+    radial-gradient(560px 380px at 97% 40%, rgba(150, 104, 40, .28), transparent 65%),
+    radial-gradient(620px 420px at 8% 106%, rgba(50, 70, 130, .34), transparent 65%),
+    linear-gradient(180deg, #0d1219 0%, #090b0f 48%, #060708 100%);
+}
+.sc-centre {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  margin: 0; text-align: center; pointer-events: none; z-index: 1;
+}
+.sc-centre-title {
+  display: block; font-family: "Instrument Serif", Georgia, serif;
+  font-size: 38px; line-height: 1.12; font-weight: 400; color: var(--ink); white-space: nowrap;
+}
+.sc-centre-sub { display: block; margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--ink2); white-space: nowrap; }
+
+/* Cards — production .ip-card-frame geometry (6px glass ring, 20px radius,
+   no backdrop-filter for pan/zoom perf). */
+.sc-card { --sc-rot: 0deg; position: absolute; width: 232px; z-index: 2; }
+.sc-pos-a { left: 13%; top: 10%; }
+.sc-pos-b { right: 13%; top: 9%; }
+.sc-pos-c { left: 20%; bottom: 7%; }
+@media (max-width: 900px) {
+  .sc-card { width: 190px; }
+  .sc-pos-a { left: 6%; }
+  .sc-pos-b { right: 6%; }
+  .sc-pos-c { left: 10%; }
+}
+@media (max-width: 480px) { .sc-card { width: 164px; } .sc-stage { min-height: 560px; } }
+.sc-frame {
+  display: block; padding: 6px; border-radius: 20px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  transform: rotate(var(--sc-rot));
+  transition: box-shadow .3s ease;
+}
+[data-theme="dark"] .sc-frame {
+  background: linear-gradient(160deg, rgba(32, 35, 46, .5), rgba(11, 12, 17, .72) 58%, rgba(20, 21, 29, .62));
+  border-color: rgba(255, 255, 255, .2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), inset 0 -1px 0 rgba(255, 255, 255, .06), 0 18px 34px -16px rgba(0, 0, 0, .68);
+}
+/* Visible-shadow state: light = black contact+drop (unchanged);
+   dark = soft white contact+drop at ~85% of the first white pass. */
+.sc-frame-shadow {
+  box-shadow: var(--glass-shadow),
+    0 4px 10px -3px rgba(20, 22, 26, .12),
+    0 20px 36px -12px rgba(20, 22, 26, .30);
+}
+[data-theme="dark"] .sc-frame-shadow {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), inset 0 -1px 0 rgba(255, 255, 255, .06),
+    0 4px 10px -3px rgba(255, 255, 255, .085),
+    0 20px 38px -12px rgba(255, 255, 255, .187);
+}
+.sc-art { position: relative; display: block; aspect-ratio: 480 / 544; border-radius: 14px; overflow: hidden; background: var(--card); }
+.sc-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sc-scrim {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 32%, rgba(0,0,0,.48) 65%, rgba(0,0,0,.82) 100%);
+}
+.sc-pill {
+  position: absolute; top: 10px; z-index: 2;
+  padding: 5px 10px; border-radius: 999px;
+  background: var(--smoked); color: var(--smoked-ink);
+  border: 1px solid var(--lens-border); box-shadow: var(--lens-shadow);
+  backdrop-filter: blur(20px) saturate(190%);
+  font-size: 11.5px; font-weight: 600; white-space: nowrap;
+}
+.sc-pill-left { left: 10px; }
+.sc-pill-right { right: 10px; }
+.sc-copy { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 2; display: flex; flex-direction: column; }
+.sc-genre { font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,.85); letter-spacing: .02em; }
+.sc-title { margin-top: 2px; font-family: "Instrument Serif", Georgia, serif; font-size: 20px; line-height: 1.2; color: #fff; }
+
+.sc-foot { max-width: 1440px; width: 100%; margin: 16px auto 0; font-size: 12.5px; color: var(--ink2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-theme, .sc-seg-btn, .sc-frame { transition-duration: .01ms !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .sc-glass, .sc-pill { backdrop-filter: none; }
+  .sc-glass { background: var(--bg); }
+}

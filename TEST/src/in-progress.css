@@ -238,7 +238,11 @@ img { -webkit-user-drag: none; }
   border-radius: 20px;
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
+  /* TEST ONLY (24 Dec 2026): proposed subtle bottom drop shadow —
+     appended layer over --glass-shadow so cards sit on the pool like
+     the Shelf fan cards (rgba(16,24,38,…) family, shelf.css). Preview
+     for approval; not yet in core/. */
+  box-shadow: var(--glass-shadow), 0 4px 10px -3px rgba(20, 22, 26, .12), 0 20px 36px -12px rgba(20, 22, 26, .30);
   /* Perf: no backdrop-filter here — the frame is a 6px ring around the
      artwork, and blur on a large element moving with the pan/zoom
      transform is the main jank source on phones. Small glass (pills,
@@ -247,6 +251,10 @@ img { -webkit-user-drag: none; }
   transition: transform .2s var(--spring);
 }
 .ip-card:active .ip-card-frame { transform: rotate(var(--ip-rot)) scale(.97); }
+[data-theme="dark"] .ip-card-frame {
+  /* Dark: soft white drop (black is invisible on the dark pool). */
+  box-shadow: var(--glass-shadow), 0 4px 10px -3px rgba(255, 255, 255, .085), 0 20px 38px -12px rgba(255, 255, 255, .187);
+}
 .ip-card-art {
   position: relative; display: block;
   border-radius: 14px; overflow: hidden;

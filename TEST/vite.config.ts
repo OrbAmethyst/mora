@@ -33,6 +33,7 @@ export default defineConfig({
         "in-progress": resolve(__dirname, "in-progress.html"),
         "bookstore-2": resolve(__dirname, "bookstore-2.html"),
         profile: resolve(__dirname, "profile.html"),
+        "shadow-compare": resolve(__dirname, "shadow-compare.html"),
       },
     },
   },
