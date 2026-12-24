@@ -43,7 +43,7 @@ const CANVAS_W = 1080;
 const CANVAS_H = 1200;
 const CENTER = { x: 540, y: 600 };
 const MAX_SCALE = 2.4;
-const LONG_PRESS_MS = 480;
+const LONG_PRESS_MS = 600;
 
 /* V1 canvas slots (positions/tilts from the approved TEST V1). */
 interface Slot { left: number; top: number; width: number; rot: number; imgHeight: number; pillSide: "left" | "right" }
@@ -180,6 +180,7 @@ export function InProgress({ state, onBack, onToggleTheme, onOpenStory }: Props)
   const dragRef = useRef<{
     id: number; startX: number; startY: number; startPanX: number; startPanY: number;
     moved: boolean; lastX: number; lastY: number; lastT: number; vx: number; vy: number;
+    bookId: string | null;
   } | null>(null);
   const momentumRef = useRef<number | null>(null);
   const pinchRef = useRef<{ dist: number; centerCanvasX: number; centerCanvasY: number; scale: number } | null>(null);
@@ -393,13 +394,13 @@ export function InProgress({ state, onBack, onToggleTheme, onOpenStory }: Props)
     }
     if (pointersRef.current.size !== 1) return;
 
+    const target = (e.target as HTMLElement).closest<HTMLElement>("[data-book]");
+    const bookId = target?.dataset.book ?? null;
     dragRef.current = {
       id: e.pointerId, startX: e.clientX, startY: e.clientY,
       startPanX: transformRef.current.x, startPanY: transformRef.current.y, moved: false,
-      lastX: e.clientX, lastY: e.clientY, lastT: performance.now(), vx: 0, vy: 0,
+      lastX: e.clientX, lastY: e.clientY, lastT: performance.now(), vx: 0, vy: 0, bookId,
     };
-    const target = (e.target as HTMLElement).closest<HTMLElement>("[data-book]");
-    const bookId = target?.dataset.book ?? null;
     if (bookId) {
       const timer = window.setTimeout(() => {
         longPressRef.current = null;
@@ -463,13 +464,27 @@ export function InProgress({ state, onBack, onToggleTheme, onOpenStory }: Props)
         dragRef.current = {
           id: rest[0], startX: e.clientX, startY: e.clientY,
           startPanX: transformRef.current.x, startPanY: transformRef.current.y, moved: true,
-          lastX: e.clientX, lastY: e.clientY, lastT: performance.now(), vx: 0, vy: 0,
+          lastX: e.clientX, lastY: e.clientY, lastT: performance.now(), vx: 0, vy: 0, bookId: null,
         };
       }
       return;
     }
     const d = dragRef.current;
     if (d && d.id === e.pointerId) {
+      /* Genuine tap on a card (not a pan, long-press still pending):
+         open it here on pointer-up. The viewport's setPointerCapture
+         retargets the following mouse click to the viewport, so the
+         card button's onClick never fires for mouse users (touch has
+         implicit capture to the button, which is why mobile worked).
+         suppressClickRef swallows that stray click at the root; the
+         button onClick remains for keyboard activation. */
+      if (!d.moved && d.bookId && longPressRef.current?.bookId === d.bookId) {
+        suppressClickRef.current = true;
+        dragRef.current = null;
+        cancelLongPress();
+        onOpenStory(d.bookId);
+        return;
+      }
       suppressClickRef.current = d.moved;
       dragRef.current = null;
       if (d.moved) startReleaseMotion(d.vx, d.vy);
