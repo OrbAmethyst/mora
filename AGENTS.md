@@ -31,6 +31,7 @@ If code and docs disagree, code wins — then update the docs. Do not rely on me
 - Do not change `core/src/styles/tokens.css` values casually. If a new shared token is genuinely needed, add it for **both** themes, update the docs, and use it through `var(--…)`.
 - Never add a `-webkit-backdrop-filter` twin in active stylesheets; the minifier drops the standard property. Use standard `backdrop-filter` only.
 - Cannot stress this enough: **the header UI and floating dock are fixed reference points.** Do not move them unless the user explicitly asks.
+- **Always include the URL(s) where the user can check the result** in the final answer for every completed task (core app `http://192.168.29.228:5173/…` / `http://localhost:5173/…`, TEST lab `http://192.168.29.228:5174/…` / `http://localhost:5174/…`, with the specific route/tab/scroll position needed to see the change). Verify the server is actually responding before sending the URL.
 
 ## Design system rules (non-negotiable)
 

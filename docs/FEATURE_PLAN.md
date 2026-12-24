@@ -7,7 +7,9 @@ Decisions this plan follows:
 - **Plan first** on essential features for the DB/S3 question (this doc); no backend yet.
 - **Shelf/Ritual designed in `TEST/` first** (`TEST/shelf.html`, `TEST/ritual.html`,
   variants A/B/C each); wire into `core/` only after a variant is picked.
-- **Profile: discussion only** for now — concepts in §4, no build until specced.
+- **Profile: invite-only magic-link decided 24 Dec 2026** — TEST mock-up
+  at `TEST/profile.html` (signed-out + signed-in states); no core/auth/
+  DB build until the design is approved (see §4 + §7, 24 Dec 2026).
 - **Safari sweep**: user enables Safari → Develop → "Allow JavaScript from Apple
   Events"; sweep runs after the grant.
 - **Native KMP deferred entirely** (no toolchain install, no `:shared` port yet).
@@ -121,9 +123,21 @@ Ritual content was unspecced; the lab explores what "ritual" could mean:
 - **C · Calendar** — month heatmap, current/longest streak, weekly minutes,
   recent finishes. Most stats-forward; best if Ritual should motivate via record.
 
-### Profile — discussion only, no build yet
+### Profile — invite-only magic-link account (decided 24 Dec 2026, TEST mock-up)
 
-Three candidate meanings, undecided:
+Decisions (24 Dec 2026): **invite-only** (whitelisted emails only; no
+public sign-up), **magic-link sign-in** (no passwords stored by Mora),
+alpha scale ~10–20 users. The three candidate meanings below collapse
+into one page: reader-card summary + settings hub + account (§4.1/4.2/4.3),
+because at alpha scale a separate page per concern is unjustified.
+Mock-up: `TEST/profile.html` — signed-out email-link flow (with
+check-your-inbox state) and signed-in dashboard (identity, stamina/
+reading summary, My Notes from finish reflections, settings incl. the
+reserved Shelf V4/V3 appearance toggle + reader text size, account/
+invite status + sign-out). No backend in the mock-up; no core build
+until approved. Full decision log: §7, 2026-12-24 Profile entry.
+
+Three candidate meanings from the original concept pass:
 
 1. **Reader card** — avatar, name, current level + streak, finished count,
    favourite genre. A quiet identity summary; optionally a shareable card.
@@ -186,3 +200,63 @@ Append new dated entries here; update status as they resolve.
 - **Revisit trigger:** before the catalogue grows beyond 4
   in-progress titles, or before designing the density layout.
 - **Status:** open, deferred by design.
+
+### 2026-12-24 — Profile, invite-only magic-link auth, book sourcing (discussion → TEST design)
+
+- **Page:** `/profile` (today only a placeholder in both shells;
+  dock/rail avatar already routes here).
+- **Decided — accounts:** invite-only alpha (~10–20 users). Only
+  whitelisted emails may request a sign-in link; no public sign-up, no
+  passwords stored by Mora (auth provider owns credentials/sessions;
+  password/passkey login is a later provider toggle, not day-one build).
+  API keys/secrets never ship in the Vite client — DB/auth calls go
+  through Vercel API routes. `MoraState` (`localStorage mora-v1`) stays
+  as the instant local cache and syncs to per-user rows when signed in;
+  guests keep today's local-only behaviour.
+- **Decided — database shape (when the §5 Postgres trigger fires, now
+  expected with accounts):** one managed Postgres serves (a) account
+  rows, (b) per-user reading data (progress mini/full, finishes/
+  days-read, likes, shelf state, reflections/notes, stamina, prefs),
+  (c) curated catalogue metadata. Free/managed tiers suffice at alpha
+  scale (20 users, hundreds of books). Provider choice (e.g. Neon via
+  Vercel Marketplace + Clerk, or Supabase all-in-one) is **not** decided
+  — criteria: magic-link quality, email deliverability (SPF/DKIM,
+  own domain), dashboard polish, exit/export.
+- **Decided — sourcing (hybrid, user direction 24 Dec 2026):** metadata
+  is always fetched once at ingestion into our DB (fast, consistent,
+  source-outage-proof); book **files**: host curated public-domain/CC0
+  EPUBs ourselves (own CDN storage — speed, same-domain/no-CORS,
+  reliability; ~7 books/week curation pace, storage trivial), fetch
+  large public-domain PDFs on demand initially, and never host
+  borrow/preview-only in-copyright files (link/preview only). Sources:
+  Open Library (discovery/covers/identifiers), Project Gutenberg via
+  Gutendex (readable files), Standard Ebooks OPDS (CC0 editions),
+  Internet Archive (public-domain PDF/EPUB files), Google Books
+  (metadata enrichment/preview). No piracy sources.
+- **Metadata matching:** done once at ingestion, never live. Each DB
+  book = one chosen edition + a `book_sources` crosswalk (source,
+  source_id, URL, fetched-at). Match order: exact Gutenberg ID /
+  Archive identifier / ISBN → cross-resolve OL/Google/Gutendex IDs →
+  normalised title+author fuzzy fallback with human confirmation at
+  weekly curation. Covers are downloaded/stored, not hotlinked.
+  Minutes estimated from word count (~200 wpm, existing logic).
+- **Profile page design (TEST mock-up, 24 Dec 2026):**
+  `TEST/profile.html` + `TEST/src/profile.tsx` / `profile.css`,
+  following DESIGN_REFERENCE §3/§4 (tokens.css, blur(20px) only,
+  floating header, no backing bars, 44px targets, reduced-motion/
+  transparency handling). Signed-out state: email field + smoked
+  primary "Email me a sign-in link", invite-only helper copy,
+  check-your-inbox success state. Signed-in state: identity header
+  (avatar/name/email/invite pill/sign-out), "Your reading" summary
+  (current stamina level + ladder display, days read, finished —
+  earned, never user-set), "My Notes" (finish reflections), Settings
+  (Shelf appearance V4 current / V3 reserved-disabled, reader text
+  size S/M/L, opt-in reminder switch default off), Account (signed-in
+  email, invite status, export notes). Deliberately excluded:
+  password/create-account fields, public sign-up, social/followers/
+  public profile, badges/leaderboards/streak flames, deep charts
+  (Ritual's job if specced), profile banner/avatar editing at alpha.
+- **Open:** auth/database provider choice; email sending domain/setup;
+  whether to mirror Standard Ebooks CC0 EPUBs vs link Gutenberg files
+  v1; **status: TEST design only — no auth, DB, or core wiring until
+  the user approves the design and says build.**
