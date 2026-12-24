@@ -31,6 +31,8 @@ export default defineConfig({
         "shelf-final": resolve(__dirname, "shelf-final.html"),
         ritual: resolve(__dirname, "ritual.html"),
         "in-progress": resolve(__dirname, "in-progress.html"),
+        "bookstore-2": resolve(__dirname, "bookstore-2.html"),
+        profile: resolve(__dirname, "profile.html"),
       },
     },
   },

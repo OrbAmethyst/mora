@@ -1,0 +1,426 @@
+@import "../../core/src/styles/tokens.css";
+/* TEST ONLY — "Bookstore 2": ONLY the individual In Progress book card
+   is reused (glass frame, artwork cut, smoked pill, scrim copy), laid
+   straight (no tilt, no pool canvas) in a plain scrolling e-commerce
+   grid — 50 placeholder books over the exported thumbnails
+   (./bookstore-thumbs.ts) — with search + genre filters to browse by.
+   Themed values from core tokens.css; header glass is the exact
+   production .glass system (regular glass, §3.1). Standard
+   backdrop-filter only — never a -webkit- twin (§3.5).
+
+   Token audit (24 Dec 2026, docs/DESIGN_REFERENCE.md §3 + tokens.css):
+   .glass consumes var(--glass-bg/--glass-border/--glass-shadow) (blur
+   20px saturate(210%) brightness(1.04), §3.1/§3.5); selected chips/add
+   use the §3.4 selected-pill tokens (--seg-on-bg/--lens-*); card pill
+   uses --smoked/--lens-* + blur(20px) saturate(190%) exactly as the
+   production In Progress pill (§3.5). Remaining hard-coded values are
+   documented surface exceptions: card scrim + white copy over artwork,
+   and the dark graphite card frame copied from Shelf's dark tiles. */
+
+* { box-sizing: border-box; }
+html { -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Plus Jakarta Sans", -apple-system, system-ui, sans-serif;
+  background: #08080a; color: var(--ink);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+button {
+  font: inherit; color: inherit; background: none; border: none; padding: 0;
+  cursor: pointer; touch-action: manipulation;
+}
+button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 999px; }
+input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+img { -webkit-user-drag: none; }
+
+/* ---------- exact production glass + header (core/src/index.css) ---------- */
+/* Regular glass, §3.1/§3.5 — values via tokens (dark --glass-shadow
+   token carries the dark inset/drop shadow, so no dark override here). */
+.glass {
+  position: relative;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+  color: var(--ink);
+}
+/* ---------- page ---------- */
+.bs2-root {
+  min-height: 100dvh;
+  background: var(--bg); color: var(--ink);
+  font-family: "Plus Jakarta Sans", -apple-system, system-ui, sans-serif;
+  padding-bottom: calc(28px + env(safe-area-inset-bottom));
+}
+/* Container widths mirror the live Bookstore (core shelf.css): mobile
+   pane-inner max-width 520px inside 20px pane padding (560px box);
+   desktop .shx-d-content max-width 1040px with 48px padding (944px
+   inner grid). The catalogue grid never exceeds that — centred. */
+/* Live Shelf header geometry: mobile .shx-m-head padding 22px 20px,
+   desktop .shx-d-content top padding 34px. Toggle left, theme right,
+   transparent over the page (no backing bar — §3.8 floating rule). */
+.bs2-head {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; max-width: 560px; margin: 0 auto;
+  padding: calc(22px + env(safe-area-inset-top)) 20px 0;
+}
+.bs2-wrap { max-width: 560px; margin: 0 auto; padding: 0 20px; }
+@media (min-width: 901px) {
+  .bs2-head { max-width: 1040px; padding: 34px 48px 0; }
+  .bs2-wrap { max-width: 1040px; padding-left: 48px; padding-right: 48px; }
+  .bs2-search { margin-top: 16px; }
+}
+/* Theme circle — production .shx-m-theme recipe (44px HIG target). */
+.bs2-theme {
+  width: 44px; height: 44px; border-radius: 50%; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--ink);
+  transition: transform .18s var(--spring), background .45s ease, border-color .45s ease;
+}
+.bs2-theme svg { width: 20px; height: 20px; }
+.bs2-theme:active { transform: scale(.94); }
+
+/* ---------- My Shelf | Bookstore segmented toggle ----------
+   Ported from production Shelf (.shx-seg, core/src/styles/shelf.css):
+   outer pill is regular glass (.glass), active state is one shared lens
+   (--lens-* tokens); duplicate label row in --lens-ink is clipped to
+   the lens rect so text inverts exactly under the glass. Tap-only here
+   (production also drives it from the mobile pager swipe). */
+.bs2-seg { position: relative; display: inline-flex; align-items: center; padding: 4px; border-radius: 999px; flex: none; transition: background .45s ease, border-color .45s ease, box-shadow .45s ease; }
+.bs2-seg-lens {
+  position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none;
+  border-radius: 999px; will-change: transform, width;
+  transition: transform 420ms var(--spring), width 300ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.bs2-seg-lens-inner {
+  position: absolute; inset: 0; border-radius: inherit;
+  background: var(--lens-bg); border: 1px solid var(--lens-border);
+  box-shadow: var(--lens-shadow);
+  transform-origin: center; will-change: transform;
+}
+.bs2-seg-ink {
+  position: absolute; inset: 4px; z-index: 2; pointer-events: none;
+  display: flex; align-items: center; color: var(--lens-ink);
+  clip-path: inset(0 100% 0 0);
+}
+.bs2-seg-btn, .bs2-seg-ink-btn {
+  height: 29px; padding: 0 11px; border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 13px; font-weight: 500; line-height: 1; letter-spacing: 0;
+  white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.bs2-seg-btn {
+  position: relative; z-index: 1;
+  background: transparent; color: var(--ink);
+  transition: opacity .18s ease;
+}
+/* HIG 44px touch target around the 29px visual button (production rule). */
+.bs2-seg-btn::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%;
+  height: 44px; transform: translateY(-50%);
+}
+.bs2-seg-btn:active { opacity: .72; }
+@media (min-width: 901px) {
+  /* production desktop sizing (.shx-d-content .shx-seg-btn) */
+  .bs2-seg-btn, .bs2-seg-ink-btn { height: 34px; padding: 0 20px; font-size: 14.5px; }
+}
+
+.bs2-countline { margin-top: 12px; font-size: 12.5px; font-weight: 600; color: var(--ink2); }
+.bs2-countline .bs2-tag { opacity: .75; font-weight: 500; }
+
+/* search */
+.bs2-search {
+  margin-top: 12px; height: 50px; border-radius: 999px;
+  display: flex; align-items: center; gap: 10px; padding: 0 8px 0 18px;
+}
+.bs2-search svg { width: 19px; height: 19px; flex: none; color: var(--ink2); }
+.bs2-search input {
+  flex: 1; min-width: 0; border: none; background: none; color: var(--ink);
+  font: inherit; font-size: 15px; font-weight: 500; outline: none;
+  -webkit-user-select: text; user-select: text;
+}
+.bs2-search input::placeholder { color: var(--ink2); }
+.bs2-search-clear {
+  flex: none; width: 44px; height: 44px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--ink2);
+}
+.bs2-search-clear svg { width: 17px; height: 17px; }
+
+/* genre chips */
+.bs2-chips {
+  margin-top: 14px; display: flex; gap: 8px;
+  overflow-x: auto; padding: 4px 2px; scrollbar-width: none;
+}
+.bs2-chips::-webkit-scrollbar { display: none; }
+.bs2-chip {
+  flex: none; height: 44px; padding: 0 16px; border-radius: 999px;
+  display: inline-flex; align-items: center;
+  font-size: 13px; font-weight: 600; white-space: nowrap;
+  transition: transform .2s var(--spring), background .25s ease, color .25s ease;
+}
+.bs2-chip:active { transform: scale(.95); }
+/* Selected pill, §3.4: --seg-on-bg gradient + lens ink/border/shadow. */
+.bs2-chip-on {
+  background: var(--seg-on-bg); color: var(--lens-ink);
+  border-color: var(--lens-border); box-shadow: var(--lens-shadow);
+}
+
+/* ---------- section titles ---------- */
+.bs2-section-title {
+  margin: 26px 0 14px;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400; font-size: 28px; line-height: 1.15; color: var(--ink);
+}
+
+/* ---------- Paper Boats feature banner — ported from production
+   Shelf .shx-feature (core/src/styles/shelf.css): same heights, radii,
+   shade, copy positions and + button, incl. desktop overrides. ---------- */
+.bs2-feature {
+  position: relative; width: 100%; height: 222px; flex: none;
+  margin-top: 16px;
+  border-radius: 30px; overflow: hidden; isolation: isolate;
+  background: #14110e;
+  box-shadow: 0 22px 46px -22px rgba(8, 12, 20, .65), 0 6px 16px -8px rgba(8, 12, 20, .35);
+}
+.bs2-feature::after {
+  content: ""; position: absolute; inset: 0; z-index: 5; border-radius: inherit; padding: 1.5px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  background: linear-gradient(165deg, rgba(255, 255, 255, .6), rgba(255, 255, 255, .14) 38%, rgba(255, 255, 255, .28));
+}
+.bs2-feature-img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 44%; display: block;
+}
+.bs2-feature-shade {
+  position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(to bottom, rgba(10, 14, 18, 0) 42%, rgba(24, 18, 13, .55) 58%, #1b1510 73%, #141110 100%);
+}
+.bs2-feature-open {
+  position: absolute; inset: 0; z-index: 3; text-align: left;
+}
+.bs2-feature-copy { position: absolute; left: 18px; right: 18px; bottom: 15px; color: #fff; pointer-events: none; }
+.bs2-feature-title {
+  display: block;
+  margin: 0; font-family: "Instrument Serif", Georgia, serif; font-weight: 400;
+  font-size: 28px; line-height: 1.05; letter-spacing: -.01em; color: #fff;
+}
+.bs2-feature-sub { display: block; margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: rgba(255, 255, 255, .84); }
+.bs2-feature-add {
+  position: absolute; top: 14px; right: 14px; z-index: 4;
+  width: 38px; height: 38px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; background: rgba(18, 21, 25, .5); border: 1.5px solid rgba(255, 255, 255, .62);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), 0 8px 18px -8px rgba(0, 0, 0, .55);
+  backdrop-filter: blur(20px) saturate(190%);
+  transition: transform .22s var(--spring), background .3s ease, color .3s ease, border-color .3s ease;
+}
+.bs2-feature-add svg { width: 18px; height: 18px; }
+.bs2-feature-add:active { transform: scale(.93); }
+/* HIG 44px touch target (visual 38px circle): transparent 3px inset ring. */
+.bs2-feature-add::after {
+  content: ""; position: absolute; inset: -3px; border-radius: 50%;
+}
+.bs2-feature-add-on {
+  background: linear-gradient(165deg, rgba(252, 251, 249, .94), rgba(236, 233, 226, .9));
+  border-color: rgba(255, 255, 255, .85); color: #111114;
+}
+@media (min-width: 901px) {
+  .bs2-feature { height: 376px; border-radius: 34px; }
+  .bs2-feature-img { object-position: 50% 40.5%; }
+  .bs2-feature-shade {
+    background: linear-gradient(to bottom, rgba(10, 14, 18, 0) 44%, rgba(24, 18, 13, .52) 62%, #1b1510 81%, #141110 100%);
+  }
+  .bs2-feature-copy { left: 26px; right: 26px; bottom: 22px; }
+  .bs2-feature-title { font-size: 38px; }
+  .bs2-feature-sub { margin-top: 5px; font-size: 15px; }
+  .bs2-feature-add { top: 20px; right: 20px; width: 46px; height: 46px; }
+  .bs2-feature-add svg { width: 21px; height: 21px; }
+}
+
+/* ---------- category tiles — ported from production .shx-genre ----------
+   Warm-white glass in light / graphite glass in dark (same white-alpha
+   family as --glass-bg; local surface tuning, as in shelf.css). */
+.bs2-genres { margin-top: 26px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.bs2-genre {
+  display: flex; flex-direction: column; align-items: stretch; gap: 12px;
+  min-height: 116px; padding: 12px 12px 12px 14px; text-align: left;
+  border-radius: 24px; color: var(--ink);
+  backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+  transition: transform .28s var(--spring), background .3s ease, box-shadow .3s ease;
+}
+[data-theme="light"] .bs2-genre {
+  background: linear-gradient(155deg, rgba(255, 255, 255, .74), rgba(255, 255, 255, .46) 50%, rgba(255, 255, 255, .6));
+}
+[data-theme="dark"] .bs2-genre {
+  background: linear-gradient(155deg, rgba(36, 38, 43, .78), rgba(17, 18, 21, .86) 55%, rgba(22, 23, 26, .82));
+  border-color: rgba(255, 255, 255, .15);
+}
+.bs2-genre:active { transform: scale(.975); }
+.bs2-genre-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.bs2-emoji {
+  font-size: 30px; line-height: 1.15; display: inline-block;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
+.bs2-go {
+  width: 30px; height: 30px; border-radius: 50%; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--ink);
+  background: rgba(255, 255, 255, .55); border: 1px solid rgba(255, 255, 255, .85);
+  box-shadow: 0 2px 8px -2px rgba(20, 20, 20, .14), inset 0 1px 0 rgba(255, 255, 255, .8);
+}
+.bs2-go svg { width: 14px; height: 14px; }
+[data-theme="dark"] .bs2-go {
+  background: rgba(255, 255, 255, .09); border-color: rgba(255, 255, 255, .15);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+.bs2-genre-copy { display: flex; flex-direction: column; gap: 2px; }
+.bs2-genre-title {
+  font-family: "Instrument Serif", Georgia, serif; font-size: 21px; line-height: 1.1;
+  font-weight: 400; color: var(--ink);
+}
+.bs2-genre-sub { font-size: 12.5px; line-height: 1.35; color: var(--p-label2); }
+@media (min-width: 901px) {
+  .bs2-genres { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .bs2-genre { min-height: 146px; padding: 16px 16px 16px 20px; gap: 18px; border-radius: 26px; }
+  .bs2-emoji { font-size: 38px; }
+  .bs2-go { width: 36px; height: 36px; }
+  .bs2-go svg { width: 16px; height: 16px; }
+  .bs2-genre-title { font-size: 25px; }
+  .bs2-genre-sub { margin-top: 2px; font-size: 13.5px; }
+}
+
+/* ---------- e-commerce grid (inside the live container width above) ---------- */
+.bs2-grid {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 22px 18px;
+}
+@media (max-width: 480px) {
+  .bs2-grid { grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 18px 12px; }
+}
+
+/* ---------- the individual In Progress card, straight (no tilt) ---------- */
+.bs2-card {
+  position: relative;
+  text-align: left; width: 100%;
+  animation: bs2-in .45s var(--spring) both;
+}
+@keyframes bs2-in { from { opacity: 0; transform: translateY(10px); } }
+.bs2-card-frame {
+  display: block; padding: 6px; border-radius: 20px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  /* No backdrop-filter on the frame (production perf rule). Straight:
+     In Progress rotation is a pool-layout device, not part of the card. */
+  transition: transform .25s var(--spring), box-shadow .25s ease;
+}
+.bs2-card:hover .bs2-card-frame { transform: translateY(-3px); }
+.bs2-card:active .bs2-card-frame { transform: scale(.98); }
+.bs2-card-selected .bs2-card-frame { outline: 2px solid var(--focus); outline-offset: 2px; }
+[data-theme="dark"] .bs2-card-frame {
+  background: linear-gradient(160deg, rgba(32, 35, 46, .5), rgba(11, 12, 17, .72) 58%, rgba(20, 21, 29, .62));
+  border-color: rgba(255, 255, 255, .2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), inset 0 -1px 0 rgba(255, 255, 255, .06), 0 18px 34px -16px rgba(0, 0, 0, .68);
+}
+.bs2-card-art {
+  position: relative; display: block;
+  aspect-ratio: 480 / 544; /* the exported cut's own ratio — no recrop */
+  border-radius: 14px; overflow: hidden; background: var(--card);
+}
+.bs2-card-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bs2-card-scrim {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 32%, rgba(0,0,0,.48) 65%, rgba(0,0,0,.82) 100%);
+}
+.bs2-card-pill {
+  position: absolute; top: 10px; z-index: 2;
+  padding: 5px 10px; border-radius: 999px;
+  background: var(--smoked); color: var(--smoked-ink);
+  border: 1px solid var(--lens-border);
+  box-shadow: var(--lens-shadow);
+  backdrop-filter: blur(20px) saturate(190%);
+  font-size: 11.5px; font-weight: 600; letter-spacing: .01em; white-space: nowrap;
+}
+.bs2-pill-right { right: 10px; }
+.bs2-pill-left { left: 10px; }
+.bs2-card-copy {
+  position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 2;
+  display: flex; flex-direction: column;
+}
+.bs2-card-author { font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,.85); letter-spacing: .02em; }
+.bs2-card-title {
+  margin-top: 2px;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 20px; line-height: 1.2; color: #fff;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+/* My Shelf tab placeholder (Bookstore is this test screen's subject;
+   the shelf side lives in production /shelf) */
+.bs2-shelf-note { margin: 72px auto; max-width: 420px; text-align: center; }
+.bs2-shelf-note h2 {
+  margin: 0; font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400; font-size: 32px; line-height: 1.15; color: var(--ink);
+}
+.bs2-shelf-note p { margin: 12px 0 0; font-size: 14.5px; line-height: 1.55; color: var(--ink2); }
+.bs2-shelf-note button {
+  margin-top: 20px; min-height: 44px; padding: 0 22px; border-radius: 999px;
+  font-size: 13.5px; font-weight: 600;
+}
+
+/* empty state */
+.bs2-empty { margin: 64px 0; text-align: center; }
+.bs2-empty p { margin: 0; font-family: "Instrument Serif", Georgia, serif; font-size: 26px; color: var(--ink); }
+.bs2-empty span { display: block; margin-top: 8px; font-size: 14px; color: var(--ink2); }
+.bs2-empty button {
+  margin-top: 18px; min-height: 44px; padding: 0 20px; border-radius: 999px;
+  font-size: 13.5px; font-weight: 600;
+}
+
+/* ---------- selected-book bar (fixed bottom) ---------- */
+.bs2-selected {
+  position: fixed; z-index: 40;
+  left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
+  max-width: 560px; margin: 0 auto;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 10px 10px 16px; border-radius: 20px;
+  animation: bs2-rise .3s var(--spring);
+}
+@keyframes bs2-rise { from { transform: translateY(14px); opacity: 0; } }
+.bs2-selected-copy { flex: 1; min-width: 0; }
+.bs2-selected-title {
+  margin: 0; font-family: "Instrument Serif", Georgia, serif;
+  font-size: 19px; line-height: 1.2; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.bs2-selected-meta { margin: 2px 0 0; font-size: 12px; font-weight: 500; color: var(--ink2); white-space: nowrap; }
+.bs2-selected-add {
+  flex: none; min-height: 44px; padding: 0 18px; border-radius: 999px;
+  background: var(--smoked); color: var(--smoked-ink);
+  border: 1px solid var(--lens-border); box-shadow: var(--lens-shadow);
+  font-size: 13px; font-weight: 600;
+}
+.bs2-selected-add-on {
+  background: var(--seg-on-bg); color: var(--lens-ink);
+  border-color: var(--lens-border); box-shadow: var(--lens-shadow);
+}
+.bs2-selected-close {
+  flex: none; width: 44px; height: 44px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--ink2);
+}
+.bs2-selected-close svg { width: 18px; height: 18px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bs2-card, .bs2-selected { animation: none; }
+  .bs2-card-frame, .bs2-chip, .bs2-seg-lens, .bs2-genre, .bs2-feature-add, .bs2-theme, .bs2-seg { transition: none; }
+  .bs2-card:hover .bs2-card-frame, .bs2-card:active .bs2-card-frame, .bs2-theme:active { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .bs2-chip, .bs2-card-pill, .bs2-genre, .bs2-feature-add { backdrop-filter: none; }
+  .glass, .bs2-chip { background: var(--bg); }
+}
