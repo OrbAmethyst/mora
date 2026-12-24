@@ -25,6 +25,8 @@ export interface HomeProps {
   setActive: (i: number) => void;
   onOpenDetail: (slug: string) => void;
   onOpenInProgress: () => void;
+  /** Bookstore card tap: opens Detail with Back returning to /shelf. */
+  onOpenShelfStory: (slug: string) => void;
   onNavigate: (view: DockView) => void;
   onToggleTheme: () => void;
   /** Shelf presentation: "v4" active, "v3" reserved (Profile → Settings later) */
@@ -54,6 +56,7 @@ export function Home(props: HomeProps) {
           onToggleTheme={props.onToggleTheme}
           onNavigate={props.onNavigate}
           onOpenInProgress={props.onOpenInProgress}
+          onOpenShelfStory={props.onOpenShelfStory}
           shelfMode={props.shelfMode}
         />
       );

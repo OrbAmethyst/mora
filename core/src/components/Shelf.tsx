@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import {
+  BOOKSTORE_PLACEHOLDER_CARDS,
   SHELF_AMBIENT,
   SHELF_COLLECTIONS,
   SHELF_FEATURE,
@@ -7,6 +8,7 @@ import {
   SHELF_HERO_COVERS,
   type ShelfCollection,
 } from "../data/shelf";
+import { STORIES } from "../data/stories";
 import type { ShelfMode } from "../lib/stamina";
 import { DockNav, type DockView } from "./Dock";
 import { IconCheck, IconMoon, IconSun } from "./icons";
@@ -15,7 +17,10 @@ import "../styles/shelf.css";
 /* Shelf screen — promoted from TEST/shelf-final (21 Dec 2026).
    Two in-shelf sections toggled by the glass segmented pill:
      · My Shelf  — frameless fan hero + 2×2 collections grid
-     · Bookstore — Paper Boats feature card + 2×3 genre grid
+     · Bookstore — search + Paper Boats feature card + Trending book
+       cards (2 rows) + 2×3 genre grid + remaining catalogue cards
+       (sections carried from TEST Bookstore 2, 24 Dec 2026; feature,
+       genres and all existing geometry unchanged)
 
    Active look = V4: frameless fan hero, rich tinted glass collection tiles
    (enhanced in both light and dark).
@@ -46,6 +51,12 @@ const IconPlus = (
 const IconChevron = (
   <svg viewBox="0 0 24 24" aria-hidden="true" {...stroke} strokeWidth="2.2"><path d="M9 5l7 7-7 7" /></svg>
 );
+const IconSearch = (
+  <svg viewBox="0 0 24 24" aria-hidden="true" {...stroke}><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.8-3.8" /></svg>
+);
+const IconClose = (
+  <svg viewBox="0 0 24 24" aria-hidden="true" {...stroke}><path d="M6 6l12 12M18 6L6 18" /></svg>
+);
 
 const TABS: { id: ShelfTab; label: string }[] = [
   { id: "shelf", label: "My Shelf" },
@@ -55,7 +66,14 @@ const TABS: { id: ShelfTab; label: string }[] = [
 /* Local UI state: active section, Bookstore feature "added" toggle and the
    transient glass toast. Mirrors the approved TEST behaviour. */
 function useShelfController() {
-  const [tab, setTab] = useState<ShelfTab>("shelf");
+  /* One-shot tab restore: a Bookstore card sets this before opening
+     Detail so Back from Detail lands back on the Bookstore side. */
+  const [tab, setTab] = useState<ShelfTab>(() => {
+    try { return sessionStorage.getItem("mora-shelf-tab") === "bookstore" ? "bookstore" : "shelf"; } catch { return "shelf"; }
+  });
+  useEffect(() => {
+    try { sessionStorage.removeItem("mora-shelf-tab"); } catch { /* private mode */ }
+  }, []);
   const [added, setAdded] = useState(false);
   const [toast, setToast] = useState("");
   const toastTimer = useRef<number | undefined>(undefined);
@@ -465,51 +483,189 @@ function ShelfMyShelf({ onOpen, onOpenInProgress }: { onOpen: (c: ShelfCollectio
   );
 }
 
-function ShelfStore({ added, onToggleAdded, onToast }: {
+interface BookstoreCardItem {
+  id: string;
+  slug?: string;
+  title: string;
+  author: string;
+  genre: string;
+  minutes: number;
+  img: string;
+  focus: string;
+}
+
+/* Real catalogue first (tappable → Detail), then the placeholder cards
+   that fill Trending's 2 rows + the remaining grid (tappable → toast).
+   Swap placeholder entries for real stories as the catalogue grows. */
+const BOOKSTORE_CATALOGUE: BookstoreCardItem[] = [
+  ...STORIES.map((s) => ({
+    id: s.slug, slug: s.slug, title: s.title, author: s.author,
+    genre: s.genre, minutes: s.minutes, img: s.thumbImg, focus: "50% 50%",
+  })),
+  ...BOOKSTORE_PLACEHOLDER_CARDS.map((c) => ({
+    id: c.id, title: c.title, author: c.author,
+    genre: c.genre, minutes: c.minutes, img: c.img, focus: c.focus,
+  })),
+];
+
+function ShelfStore({ added, onToggleAdded, onToast, onOpenShelfStory }: {
   added: boolean;
   onToggleAdded: () => void;
   onToast: (msg: string) => void;
+  onOpenShelfStory: (slug: string) => void;
 }) {
-  return (
-    <div className="shx-view shx-view-store" role="tabpanel" aria-label="Bookstore">
-      <article className="shx-feature">
-        <img className="shx-feature-img" src={SHELF_FEATURE.cover} alt={SHELF_FEATURE.alt} draggable={false} />
-        <span className="shx-feature-shade" aria-hidden="true" />
-        <button
-          type="button"
-          className={`shx-add${added ? " on" : ""}`}
-          aria-pressed={added}
-          aria-label={added ? `Remove ${SHELF_FEATURE.title} from My Shelf` : `Add ${SHELF_FEATURE.title} to My Shelf`}
-          onClick={onToggleAdded}
-        >
-          {added ? IconCheck : IconPlus}
-        </button>
-        <div className="shx-feature-copy">
-          <h2 className="shx-feature-title">{SHELF_FEATURE.title}</h2>
-          <p className="shx-feature-sub">{SHELF_FEATURE.sub}</p>
-        </div>
-      </article>
+  /* Search + catalogue sections carried from TEST Bookstore 2
+     (24 Dec 2026): search bar above the feature banner (same container
+     width), then Trending (exactly 2 rows at the measured grid width),
+     the genre tiles, then the remaining catalogue. Cards are the
+     straight In Progress card (.shx-book-* in shelf.css); real-catalogue
+     cards open Detail (Back returns here, /shelf), placeholder cards
+     toast "coming soon". Searching collapses to a single results grid.
+     Feature, genres and
+     all pre-existing geometry are unchanged. */
+  const [query, setQuery] = useState("");
+  const viewRef = useRef<HTMLDivElement>(null);
+  const [trendingCount, setTrendingCount] = useState(10);
+  useEffect(() => {
+    const el = viewRef.current;
+    if (!el) return;
+    const measure = () => {
+      const w = el.clientWidth;
+      const minCard = w <= 440 ? 152 : 168;
+      const gap = w <= 440 ? 12 : 18;
+      const cols = Math.max(2, Math.floor((w + gap) / (minCard + gap)));
+      setTrendingCount(cols * 2);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", measure);
+      return () => window.removeEventListener("resize", measure);
+    }
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
-      <div className="shx-genres">
-        {SHELF_GENRES.map((g) => (
-          <button
-            key={g.id}
-            type="button"
-            className="shx-genre shx-glass"
-            onClick={() => onToast(`${g.title} — ${g.sub}`)}
-            aria-label={`${g.title}: ${g.sub}`}
-          >
-            <span className="shx-genre-top">
-              <span className="shx-emoji" aria-hidden="true">{g.emoji}</span>
-              <span className="shx-go" aria-hidden="true">{IconChevron}</span>
-            </span>
-            <span className="shx-genre-copy">
-              <span className="shx-genre-title">{g.title}</span>
-              <span className="shx-genre-sub">{g.sub}</span>
-            </span>
+  const q = query.trim().toLowerCase();
+  const filtered = q !== "";
+  const results = BOOKSTORE_CATALOGUE.filter(
+    (s) => !q || `${s.title} ${s.author} ${s.genre}`.toLowerCase().includes(q),
+  );
+  const trending = BOOKSTORE_CATALOGUE.slice(0, trendingCount);
+  const remaining = BOOKSTORE_CATALOGUE.slice(trendingCount);
+
+  const bookCard = (b: BookstoreCardItem, pos: number) => (
+    <button
+      key={b.id}
+      type="button"
+      className="shx-book"
+      style={{ animationDelay: `${Math.min(pos, 24) * 28}ms` }}
+      aria-label={`${b.title} by ${b.author} — ${b.genre}, ${b.minutes} minutes`}
+      onClick={() => (b.slug ? onOpenShelfStory(b.slug) : onToast(`${b.title} — coming soon`))}
+    >
+      <span className="shx-book-frame">
+        <span className="shx-book-art">
+          <img src={b.img} alt="" draggable={false} decoding="async" loading={pos < 12 ? "eager" : "lazy"} style={{ objectPosition: b.focus }} />
+          <span className="shx-book-scrim" aria-hidden="true" />
+          <span className="shx-book-pill">{b.minutes} min</span>
+          <span className="shx-book-copy">
+            <span className="shx-book-author">{b.author}</span>
+            <span className="shx-book-title">{b.title}</span>
+          </span>
+        </span>
+      </span>
+    </button>
+  );
+
+  return (
+    <div className="shx-view shx-view-store" role="tabpanel" aria-label="Bookstore" ref={viewRef}>
+      <div className="shx-search shx-glass">
+        {IconSearch}
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search title, author or genre"
+          aria-label="Search books by title, author or genre"
+        />
+        {query && (
+          <button type="button" className="shx-search-clear" aria-label="Clear search" onClick={() => setQuery("")}>
+            {IconClose}
           </button>
-        ))}
+        )}
       </div>
+
+      {filtered ? (
+        results.length > 0 ? (
+          <div className="shx-book-grid" role="list" aria-label={`${results.length} books`}>
+            {results.map((s, pos) => bookCard(s, pos))}
+          </div>
+        ) : (
+          <div className="shx-store-empty">
+            <p>Nothing on this shelf</p>
+            <span>No stories match “{query.trim()}”.</span>
+            <button type="button" className="shx-glass" onClick={() => setQuery("")}>Clear search</button>
+          </div>
+        )
+      ) : (
+        <>
+          <article className="shx-feature">
+            <img className="shx-feature-img" src={SHELF_FEATURE.cover} alt={SHELF_FEATURE.alt} draggable={false} />
+            <span className="shx-feature-shade" aria-hidden="true" />
+            <button
+              type="button"
+              className={`shx-add${added ? " on" : ""}`}
+              aria-pressed={added}
+              aria-label={added ? `Remove ${SHELF_FEATURE.title} from My Shelf` : `Add ${SHELF_FEATURE.title} to My Shelf`}
+              onClick={onToggleAdded}
+            >
+              {added ? IconCheck : IconPlus}
+            </button>
+            <div className="shx-feature-copy">
+              <h2 className="shx-feature-title">{SHELF_FEATURE.title}</h2>
+              <p className="shx-feature-sub">{SHELF_FEATURE.sub}</p>
+            </div>
+          </article>
+
+          <h2 className="shx-section-title">Trending</h2>
+          <div className="shx-book-grid" role="list" aria-label="Trending books">
+            {trending.map((s, pos) => bookCard(s, pos))}
+          </div>
+
+          <section className="shx-categories" aria-label="Categories">
+            <h2 className="shx-section-title">Categories</h2>
+            <div className="shx-genres">
+              {SHELF_GENRES.map((g) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  className="shx-genre shx-glass"
+                  onClick={() => onToast(`${g.title} — ${g.sub}`)}
+                  aria-label={`${g.title}: ${g.sub}`}
+                >
+                  <span className="shx-genre-top">
+                    <span className="shx-emoji" aria-hidden="true">{g.emoji}</span>
+                    <span className="shx-go" aria-hidden="true">{IconChevron}</span>
+                  </span>
+                  <span className="shx-genre-copy">
+                    <span className="shx-genre-title">{g.title}</span>
+                    <span className="shx-genre-sub">{g.sub}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {remaining.length > 0 && (
+            <>
+              <h2 className="shx-section-title">All stories</h2>
+              <div className="shx-book-grid" role="list" aria-label="All stories">
+                {remaining.map((s, pos) => bookCard(s, pos + trendingCount))}
+              </div>
+            </>
+          )}
+        </>
+      )}
     </div>
   );
 }
@@ -522,11 +678,12 @@ function ShelfStore({ added, onToggleAdded, onToast }: {
    rubber-banding) and the release settles smoothly to the nearest page
    using distance + flick velocity. Each page keeps its own vertical
    scroller; vertical drags never move the pager. */
-export function ShelfMobile({ theme, onToggleTheme, onNavigate, onOpenInProgress, shelfMode }: {
+export function ShelfMobile({ theme, onToggleTheme, onNavigate, onOpenInProgress, onOpenShelfStory, shelfMode }: {
   theme: "light" | "dark";
   onToggleTheme: () => void;
   onNavigate: (view: DockView) => void;
   onOpenInProgress: () => void;
+  onOpenShelfStory: (slug: string) => void;
   shelfMode: ShelfMode;
 }) {
   const c = useShelfController();
@@ -815,7 +972,7 @@ export function ShelfMobile({ theme, onToggleTheme, onNavigate, onOpenInProgress
                   aria-hidden={c.tab !== "bookstore" ? true : undefined}
                 >
                   <div className="shx-pane-inner">
-                    <ShelfStore added={c.added} onToggleAdded={c.toggleAdded} onToast={c.showToast} />
+                    <ShelfStore added={c.added} onToggleAdded={c.toggleAdded} onToast={c.showToast} onOpenShelfStory={onOpenShelfStory} />
                   </div>
                 </section>
               </div>
@@ -835,7 +992,7 @@ export function ShelfMobile({ theme, onToggleTheme, onNavigate, onOpenInProgress
    Returns the Shelf ambient (direct child; reuses .ambient-stack so the
    dashboard's rail-bleed rules apply) + the content shell. The 96px rail
    and top-right theme button stay in DashboardHome. */
-export function ShelfDesktop({ shelfMode, onOpenInProgress }: { shelfMode: ShelfMode; onOpenInProgress: () => void }) {
+export function ShelfDesktop({ shelfMode, onOpenInProgress, onOpenShelfStory }: { shelfMode: ShelfMode; onOpenInProgress: () => void; onOpenShelfStory: (slug: string) => void }) {
   const c = useShelfController();
   return (
     <>
@@ -848,7 +1005,7 @@ export function ShelfDesktop({ shelfMode, onOpenInProgress }: { shelfMode: Shelf
           {c.tab === "shelf" ? (
             <ShelfMyShelf onOpen={(col) => c.showToast(`${col.title} — ${col.meta}`)} onOpenInProgress={onOpenInProgress} />
           ) : (
-            <ShelfStore added={c.added} onToggleAdded={c.toggleAdded} onToast={c.showToast} />
+            <ShelfStore added={c.added} onToggleAdded={c.toggleAdded} onToast={c.showToast} onOpenShelfStory={onOpenShelfStory} />
           )}
         </div>
         <div className={`shx-toast shx-d-toast shx-glass${c.toast ? " show" : ""}`} role="status" aria-live="polite">{c.toast}</div>

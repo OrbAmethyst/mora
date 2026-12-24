@@ -73,9 +73,9 @@ function currentRoute(): Route {
 export default function App() {
   const [state, setState] = useState<MoraState>(() => loadState());
   const [route, setRoute] = useState<Route>(() => currentRoute());
-  /* Where Detail's Back button returns to: "/home" normally, but
-     "/in-progress" when the story was opened from the In Progress
-     canvas (so the round trip remembers its origin). */
+  /* Where Detail's Back button returns to: "/home" normally,
+     "/in-progress" from the In Progress canvas, "/shelf" from a
+     Bookstore card (so the round trip remembers its origin). */
   const detailReturnRef = useRef("/home");
   const [active, setActive] = useState(() => {
     const r = currentRoute();
@@ -243,6 +243,11 @@ export default function App() {
           setActive={setActive}
           onOpenDetail={openDetail}
           onOpenInProgress={() => navigate("/in-progress")}
+          onOpenShelfStory={(slug) => {
+            detailReturnRef.current = "/shelf";
+            try { sessionStorage.setItem("mora-shelf-tab", "bookstore"); } catch { /* private mode */ }
+            navigate(`/story/${slug}`);
+          }}
           onNavigate={onNavigateDock}
           onToggleTheme={toggleTheme}
           shelfMode={state.shelfMode}

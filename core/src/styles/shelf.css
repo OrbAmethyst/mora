@@ -46,6 +46,13 @@
 }
 [data-theme="dark"] .shx-amb[data-tab="bookstore"] .shx-amb-img { opacity: .56; }
 
+/* Desktop ambient is FIXED to the viewport: .dash-main is the scroller,
+   so an absolute inset:0 layer ends one viewport-height down the page
+   and its hard bottom edge scrolls into view once content outgrows the
+   fold (Bookstore sections, Dec 2026). Fixed matches mobile, where the
+   ambient lives outside the scrolling pane. */
+.dash-root .dash-main > .shx-amb-desktop { position: fixed; inset: 0; }
+
 /* desktop ambient: calmer, same artwork (lives under the rail via
    .dash-root[data-rail="a"] .ambient-stack { left: -96px }) */
 .shx-amb-desktop .shx-amb-img { filter: blur(84px) saturate(1.3); opacity: .1; }
@@ -323,6 +330,115 @@
 .shx-genre-sub { font-size: 12.5px; line-height: 1.35; color: var(--p-label2); }
 
 /* ============================================================
+   Bookstore — search bar + catalogue cards (carried from TEST
+   Bookstore 2, 24 Dec 2026). Search sits above the feature banner at
+   the container's own width (never wider than the banner/grid).
+   Cards are the straight In Progress card (frame/art/pill/copy
+   recipes from styles/in-progress.css), pill always left.
+   ============================================================ */
+.shx-search {
+  height: 50px; border-radius: 999px;
+  display: flex; align-items: center; gap: 10px; padding: 0 8px 0 18px;
+}
+.shx-search > svg { width: 19px; height: 19px; flex: none; color: var(--ink2); }
+.shx-search input {
+  flex: 1; min-width: 0; border: none; background: none; color: var(--ink);
+  font: inherit; font-size: 15px; font-weight: 500; outline: none;
+  -webkit-user-select: text; user-select: text;
+}
+.shx-search input::placeholder { color: var(--ink2); }
+.shx-search input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.shx-search-clear {
+  flex: none; width: 44px; height: 44px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--ink2);
+}
+.shx-search-clear svg { width: 17px; height: 17px; }
+
+.shx-section-title {
+  margin: 14px 0 -2px;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400; font-size: 28px; line-height: 1.15; color: var(--ink);
+}
+.shx-d-content .shx-section-title { margin-top: 10px; margin-bottom: -2px; }
+
+/* Categories section: "Categories" title + genre tiles grouped as one
+   section. Inner gap mirrors the .shx-view-store gap (12px mobile /
+   16px desktop) so title→grid spacing matches Trending / All stories,
+   while the outer store gap keeps section→section spacing unchanged. */
+.shx-categories { display: flex; flex-direction: column; gap: 12px; }
+.shx-d-content .shx-categories { gap: 16px; }
+
+.shx-book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 22px 18px;
+}
+@media (max-width: 480px) {
+  .shx-book-grid { grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 18px 12px; }
+}
+.shx-book {
+  position: relative;
+  text-align: left; width: 100%; min-width: 0;
+  animation: shxBookIn .45s var(--spring) both;
+}
+@keyframes shxBookIn { from { opacity: 0; transform: translateY(10px); } }
+.shx-book-frame {
+  display: block; padding: 6px; border-radius: 20px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  /* No backdrop-filter on the frame (production In Progress perf rule). */
+  transition: transform .25s var(--spring), box-shadow .25s ease;
+}
+.shx-book:active .shx-book-frame { transform: scale(.98); }
+[data-theme="dark"] .shx-book-frame {
+  background: linear-gradient(160deg, rgba(32, 35, 46, .5), rgba(11, 12, 17, .72) 58%, rgba(20, 21, 29, .62));
+  border-color: rgba(255, 255, 255, .2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), inset 0 -1px 0 rgba(255, 255, 255, .06), 0 18px 34px -16px rgba(0, 0, 0, .68);
+}
+.shx-book-art {
+  position: relative; display: block;
+  aspect-ratio: 480 / 544;
+  border-radius: 14px; overflow: hidden; background: var(--card);
+}
+.shx-book-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.shx-book-scrim {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 32%, rgba(0,0,0,.48) 65%, rgba(0,0,0,.82) 100%);
+}
+.shx-book-pill {
+  position: absolute; top: 10px; left: 10px; z-index: 2;
+  padding: 5px 10px; border-radius: 999px;
+  background: var(--smoked); color: var(--smoked-ink);
+  border: 1px solid var(--lens-border);
+  box-shadow: var(--lens-shadow);
+  backdrop-filter: blur(20px) saturate(190%);
+  font-size: 11.5px; font-weight: 600; letter-spacing: .01em; white-space: nowrap;
+}
+.shx-book-copy {
+  position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 2;
+  display: flex; flex-direction: column;
+}
+.shx-book-author { font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,.85); letter-spacing: .02em; }
+.shx-book-title {
+  margin-top: 2px;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 20px; line-height: 1.2; color: #fff;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+@media (hover: hover) and (pointer: fine) {
+  .shx-book:hover .shx-book-frame { transform: translateY(-3px); }
+}
+
+.shx-store-empty { margin: 48px 0; text-align: center; }
+.shx-store-empty p { margin: 0; font-family: "Instrument Serif", Georgia, serif; font-size: 26px; color: var(--ink); }
+.shx-store-empty span { display: block; margin-top: 8px; font-size: 14px; color: var(--ink2); }
+.shx-store-empty button {
+  margin-top: 18px; min-height: 44px; padding: 0 20px; border-radius: 999px;
+  font-size: 13.5px; font-weight: 600;
+}
+
+/* ============================================================
    Mobile shell — inside the canonical Mobile D .phone frame.
    Immersive floating controls (21 Dec 2026): header and dock are
    transparent overlays on top of a full-height scroller, so the shelf
@@ -475,7 +591,7 @@
 
 /* ---------- accessibility fallbacks ---------- */
 @media (prefers-reduced-transparency: reduce) {
-  .shx-glass, .shx-col-glass, .shx-add, .shx-amb-img, .shx-col-amb { backdrop-filter: none !important; }
+  .shx-glass, .shx-col-glass, .shx-add, .shx-amb-img, .shx-col-amb, .shx-book-pill { backdrop-filter: none !important; }
   .shx-amb-img, .shx-col-amb { display: none; }
   .shx-glass { background: #fff; }
   [data-theme="dark"] .shx-glass { background: #1c1c1e; }
@@ -483,7 +599,7 @@
   [data-theme="dark"] .shx-col-glass { background: #1c1c1e; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .shx-view, .shx-toast, .shx-fan-card, .shx-col-art, .shx-seg-lens, .shx-seg-btn, .shx-seg-ink, .shx-m-theme, .shx-add {
+  .shx-view, .shx-toast, .shx-fan-card, .shx-col-art, .shx-seg-lens, .shx-seg-btn, .shx-seg-ink, .shx-m-theme, .shx-add, .shx-book, .shx-book-frame {
     transition-duration: .01ms !important; animation-duration: .01ms !important;
   }
 }

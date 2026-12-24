@@ -123,7 +123,9 @@
   position: relative; display: flex; flex-direction: column;
 }
 .dash-root .dash-main::-webkit-scrollbar { display: none; }
-.dash-root .dash-main > *:not(.ambient-stack):not(.dash-halo):not(.dash-theme-btn) { position: relative; z-index: 1; }
+/* .shx-amb-desktop excluded: the Shelf desktop ambient is viewport-fixed
+   (shelf.css) so it stays seamless at any scroll depth. */
+.dash-root .dash-main > *:not(.ambient-stack):not(.dash-halo):not(.dash-theme-btn):not(.shx-amb-desktop) { position: relative; z-index: 1; }
 .dash-root .dash-main > .dash-theme-btn { position: fixed; }
 
 /* ambient wash: per-story glow layers + keyed halo (Mobile D recipe) */
