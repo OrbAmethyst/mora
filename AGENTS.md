@@ -69,7 +69,7 @@ If code and docs disagree, code wins — then update the docs. Do not rely on me
 
 - V4 (Standard) is the default on both shells. V3 (Minimal — frameless collection tiles, covers float on the ambient) is selectable in Profile → Settings → Shelf appearance via `MoraState.shelfMode: "v3"` (`core/src/lib/stamina.ts`, `data-shelf-mode="v3"`). Default is `"v4"`.
 - **Mobile My Shelf spacing:** `padding-top: 154px` on `.shx-pane-shelf`, `gap: 86px` on `.shx-view`, hero height `200px`.
-  - At 393×852: header controls bottom `66px`, fan artwork visible `166.3–333.7px`, collections grid top `440px`, bottom `~839px`; visible headroom `~100px`, visible fan→grid gap `~106px`; pane scrolls `81px` at 393×852 (`166px` at 360×740), and at scroll end the grid clears the dock by `~6px`.
+  - At 393×852: header controls bottom `74px` (30px top inset unified with Home/Ritual header.top on 27 Dec; was 66px), fan artwork visible `166.3–333.7px`, collections grid top `440px`, bottom `~839px`; visible headroom `~92px`, visible fan→grid gap `~106px`; pane scrolls `81px` at 393×852 (`166px` at 360×740), and at scroll end the grid clears the dock by `~6px`.
   - **Bookstore unchanged:** top padding `82px`, view gap `12px`.
   - **Desktop unchanged:** hero `330px` (`300px` ≤1080), view gap `128px`.
 - **Pager:** My Shelf and Bookstore sit side-by-side in a 1:1 draggable horizontal track with edge rubber-band and distance/velocity settle. Vertical scroll is independent; `.shx-pager` must stay `position: absolute; inset: 0`.

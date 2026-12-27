@@ -6,6 +6,39 @@ this file in the same batch — dated entry, short commit hashes, and
 core / TEST / docs kept separate. Entries are written when work is
 pushed; work in progress sits under **Unreleased** below until then.
 
+## 2026-12-27 — pushed (`60f312d`)
+
+- **core:** `60f312d` feat: unify tab chrome and add In Progress Stop
+  reading — measured header/dock geometry across Home/Shelf/Ritual/
+  Profile/Settings/Patch Notes (393×852 + desktop) and aligned every
+  tab screen to the Home/Ritual Mobile D reference (`header.top`):
+  theme button 30px top / 20px side everywhere (Shelf mobile head
+  padding-top 22px→30px; profile `.pd-head` 16px→30px + safe-area),
+  dock bottom inset 22px everywhere (profile `.pd-dock` 14px→22px =
+  DockNav). Shelf mobile geometry otherwise unchanged (fan/pane
+  positions identical; header controls bottom now 74px). Desk-page
+  Back button removed on the mobile standalone (desktop embedded
+  never had one) — Back now appears only on Settings and Patch
+  Notes, theme-only right-aligned header on the desk. In Progress
+  header aligned to the shared `.app-head` (Reader/Detail) 26px top
+  inset on both shells (was a 14px override; side insets already
+  matched). Long-press menu gains a third option, red **Stop
+  reading** (prohibition icon; existing menu danger pair `#d92d20`
+  light / `#ff7a6e` dark shared with Clear annotations): removes the
+  book from the In Progress canvas — mini + full progress and any
+  finish cleared, new `MoraState.readingStopped` flag hides it while
+  progress stays 0, and beginning the book again (progress > 0)
+  brings the card back automatically; annotations and stamina
+  history untouched, book stays on shelf/Home. `InProgress` receives
+  `setState` from App. Retail 27 Dec Fixes extended in the same
+  commit (Stop reading + steady chrome/desk Back removal). Verified:
+  geometry identical across tab screens (mobile + desktop), synthetic
+  600ms holds on both shells (menu opens, stop removes + persists,
+  re-begin restores), core build + lint clean. Auto-deploys.
+- **docs:** this pushed-entry conversion; `AGENTS.md` Shelf metrics
+  updated for the unified 30px header inset (controls bottom 74px,
+  headroom ~92px at 393×852).
+
 ## 2026-12-27 — pushed (`7c412eb`, `ab6c621`)
 
 - **core:** `7c412eb` feat: Reading Desk profile, Settings and in-app
