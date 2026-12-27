@@ -76,13 +76,19 @@ img { -webkit-user-drag: none; }
   padding-bottom: calc(112px + env(safe-area-inset-bottom));
 }
 
-/* ---------- floating header (app-head pattern, §3.8) ---------- */
+/* ---------- floating header (Mobile D header.top reference) ----------
+   Buttons sit at the same 30px top / 20px side inset as Home/Ritual
+   (header.top 26px + pill offset 4px; side inset via .pd-col padding)
+   and Shelf, so tab-screen chrome never hops (unified 27 Dec). */
 .pd-head {
   position: sticky; top: 0; z-index: 30;
   max-width: 480px; margin: 0 auto;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: calc(16px + env(safe-area-inset-top)) 0 8px;
+  padding: calc(30px + env(safe-area-inset-top)) 0 8px;
 }
+/* Desk has no Back button (user, 27 Dec): Back lives on Settings and
+   Patch Notes only; the dock's Home circle leaves the desk. */
+[data-page="desk"] .pd-head { justify-content: flex-end; }
 .pd-icon-btn {
   width: 44px; height: 44px; border-radius: 50%; flex: none;
   display: inline-flex; align-items: center; justify-content: center;
@@ -316,7 +322,7 @@ img { -webkit-user-drag: none; }
 .pd-dock {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
   display: flex; justify-content: center;
-  padding: 0 20px calc(14px + env(safe-area-inset-bottom));
+  padding: 0 20px calc(22px + env(safe-area-inset-bottom)); /* = DockNav inset */
   pointer-events: none;
 }
 .pd-dock-inner {

@@ -255,6 +255,7 @@ export default function App() {
       ) : route.name === "in-progress" ? (
         <InProgress
           state={state}
+          setState={setState}
           onBack={() => navigate("/shelf")}
           onToggleTheme={toggleTheme}
           onOpenStory={(slug) => {

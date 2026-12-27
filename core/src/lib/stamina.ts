@@ -53,6 +53,10 @@ export interface MoraState {
   likes: Record<string, boolean>;
   /** storyId -> explicitly removed from shelf (absent = on today's shelf) */
   shelfRemoved: Record<string, boolean>;
+  /** storyId -> stopped from In Progress via "Stop reading" (hidden from
+   *  the canvas while progress is 0; reappears automatically once the
+   *  book is begun again and progress > 0) */
+  readingStopped: Record<string, boolean>;
   theme: "light" | "dark";
   textSize: "s" | "m" | "l";
   /** Shelf look: "v4" (active) or "v3" (reserved, not activated yet) */
@@ -78,6 +82,7 @@ export function createState(stamina: StaminaMinutes = 2): MoraState {
     progressFullById: {},
     likes: {},
     shelfRemoved: {},
+    readingStopped: {},
     theme: "light",
     textSize: "m",
     shelfMode: "v4",

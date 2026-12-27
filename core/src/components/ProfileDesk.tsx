@@ -1,7 +1,7 @@
 import { useLayoutEffect, useState } from "react";
 import type { MoraState } from "../lib/stamina";
 import { STORIES } from "../data/stories";
-import { IconBack, IconBook, IconHome, IconLeaf, IconLibrary, IconMoon, IconSun } from "./icons";
+import { IconBook, IconHome, IconLeaf, IconLibrary, IconMoon, IconSun } from "./icons";
 import type { DockView } from "./Dock";
 import { AvatarHero, FRAME_GEO } from "./AvatarHero";
 import "../styles/profile-desk.css";
@@ -90,14 +90,6 @@ export function ProfileDesk({ state, embedded = false, onToggleTheme, onNavigate
       <div className="pd-col">
         {!embedded && (
           <header className="pd-head">
-            <button
-              type="button"
-              className="pd-icon-btn pd-glass"
-              aria-label="Back"
-              onClick={() => onNavigate("home")}
-            >
-              {IconBack}
-            </button>
             <button
               type="button"
               className="pd-icon-btn pd-glass"

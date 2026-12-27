@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { STORIES } from "../data/stories";
 import type { MoraState } from "../lib/stamina";
 import { IconBack, IconMoon, IconSun, IconTrash } from "./icons";
@@ -14,7 +14,10 @@ import "../styles/in-progress.css";
    Header is the shared app-head (Back + theme) — Back returns to /shelf.
    Long-press a book → Add a note / Add an emoji annotation, persisted
    per slug in localStorage; emojis sit in corner discs, notes peek from
-   the card's side. Motion on mobile: 1:1 pan with rubber-band edges,
+   the card's side. The same menu's red "Stop reading" removes that
+   book from the canvas (progress cleared + stopped flag) until it is
+   begun again.
+   Motion on mobile: 1:1 pan with rubber-band edges,
    flick inertia, pinch/double-tap zoom; the canvas always covers the
    viewport (dynamic min zoom + hard rest clamp) so dots stay seamless.
    Desktop (>900px) is a fixed, bounded composition instead: no pan/
@@ -37,6 +40,9 @@ const IconNoteEdit = (
 );
 const IconEmojiFace = (
   <svg viewBox="0 0 24 24" aria-hidden="true" {...stroke}><circle cx="12" cy="12" r="9" /><path d="M9 9.5h.01M15 9.5h.01" strokeWidth="2.6" /><path d="M8.3 14.2c1 1.3 2.2 2 3.7 2s2.7-.7 3.7-2" /></svg>
+);
+const IconStop = (
+  <svg viewBox="0 0 24 24" aria-hidden="true" {...stroke}><circle cx="12" cy="12" r="8.5" /><path d="M6.2 6.2l11.6 11.6" /></svg>
 );
 
 const CANVAS_W = 1080;
@@ -67,7 +73,13 @@ interface BookMeta {
 
 function useBooks(state: MoraState): BookMeta[] {
   return useMemo(() => {
-    const ranked = STORIES.map((story) => {
+    /* "Stop reading" removes a book from the canvas while its progress
+       stays 0; beginning it again (progress > 0) brings it back. */
+    const visible = STORIES.filter((story) => {
+      const p = Math.max(state.progressById[story.slug] ?? 0, state.progressFullById[story.slug] ?? 0);
+      return !(state.readingStopped[story.slug] && p === 0 && !state.finishes[story.slug]);
+    });
+    const ranked = visible.map((story) => {
       const mini = state.progressById[story.slug] ?? 0;
       const full = state.progressFullById[story.slug] ?? 0;
       const p = Math.max(mini, full);
@@ -141,12 +153,13 @@ function desktopSlots(w: number, h: number): Slot[] {
 
 interface Props {
   state: MoraState;
+  setState: Dispatch<SetStateAction<MoraState>>;
   onBack: () => void;
   onToggleTheme: () => void;
   onOpenStory: (slug: string) => void;
 }
 
-export function InProgress({ state, onBack, onToggleTheme, onOpenStory }: Props) {
+export function InProgress({ state, setState, onBack, onToggleTheme, onOpenStory }: Props) {
   const theme = state.theme;
   const books = useBooks(state);
   const [annotations, setAnnotations] = useState<Annotations>(loadAnnotations);
@@ -525,6 +538,27 @@ export function InProgress({ state, onBack, onToggleTheme, onOpenStory }: Props)
     patchAnn(menu.bookId, { emojis: [], note: null });
     setMenu(null);
   };
+  /* Stop reading: remove this book from the In Progress canvas —
+     clear both progress tracks and any finish, and flag it stopped
+     so it stays off the canvas until it is begun again (progress
+     > 0 brings it back; Detail CTA returns to "Begin" meanwhile).
+     Annotations are kept; stamina history is untouched. */
+  const stopReading = () => {
+    if (!menu) return;
+    const slug = menu.bookId;
+    setState((s) => {
+      const finishes = { ...s.finishes };
+      delete finishes[slug];
+      return {
+        ...s,
+        finishes,
+        progressById: { ...s.progressById, [slug]: 0 },
+        progressFullById: { ...s.progressFullById, [slug]: 0 },
+        readingStopped: { ...s.readingStopped, [slug]: true },
+      };
+    });
+    setMenu(null);
+  };
 
   /* Swallow the click that ends a pan/pinch/long-press so it cannot also
      open a card or dismiss the menu that just opened under the finger.
@@ -574,7 +608,7 @@ export function InProgress({ state, onBack, onToggleTheme, onOpenStory }: Props)
         className="ip-viewport"
         ref={viewportRef}
         role="region"
-        aria-label="In progress books canvas. Drag to pan, pinch or double-tap to zoom, long-press a book to add a note or emoji."
+        aria-label="In progress books canvas. Drag to pan, pinch or double-tap to zoom, long-press a book for a note, an emoji, or to stop reading it."
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endPointer}
@@ -600,7 +634,7 @@ export function InProgress({ state, onBack, onToggleTheme, onOpenStory }: Props)
                 ref={(el) => { cardRefs.current[b.id] = el; }}
                 className="ip-card"
                 style={{ left: g.left, top: g.top, width: g.width, "--ip-rot": `${g.rot}deg` } as React.CSSProperties}
-                aria-label={`${b.aria}. Long-press to add a note or emoji.`}
+                aria-label={`${b.aria}. Long-press for a note, an emoji, or to stop reading.`}
                 onClick={() => {
                   if (suppressClickRef.current) { suppressClickRef.current = false; return; }
                   onOpenStory(b.id);
@@ -638,7 +672,7 @@ export function InProgress({ state, onBack, onToggleTheme, onOpenStory }: Props)
 
           <div className="ip-compass">
             <h1 className="ip-compass-title">In Progress</h1>
-            <p className="ip-compass-sub">{desktop ? <>Long-press a book to add a note or emoji</> : <>Pinch to zoom<br />Long-press a book to add a note or emoji</>}</p>
+            <p className="ip-compass-sub">{desktop ? <>Long-press a book for notes, emoji &amp; more</> : <>Pinch to zoom<br />Long-press a book for notes, emoji &amp; more</>}</p>
           </div>
         </div>
       </div>
@@ -694,6 +728,9 @@ export function InProgress({ state, onBack, onToggleTheme, onOpenStory }: Props)
                     <span className="ip-menu-icon" aria-hidden="true">{IconTrash}</span>Clear annotations
                   </button>
                 )}
+                <button type="button" className="ip-menu-item ip-menu-danger" onClick={stopReading}>
+                  <span className="ip-menu-icon" aria-hidden="true">{IconStop}</span>Stop reading
+                </button>
               </>
             )}
             {menu.mode === "emoji" && (

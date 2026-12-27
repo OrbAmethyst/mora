@@ -50,10 +50,13 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), inset 0 -1px 0 rgba(255, 255, 255, .06), 0 4px 10px -3px rgba(255, 255, 255, .085), 0 20px 38px -12px rgba(255, 255, 255, .187);
 }
 
-/* Floating header over the canvas (transparent overlay, §3.8). */
+/* Floating header over the canvas (transparent overlay, §3.8).
+   Top inset matches the shared .app-head (Reader/Detail, 26px) so the
+   Back/theme buttons stay put between those screens and this one
+   (unified 27 Dec; was 14px). */
 .ip-root .app-head.ip-head {
   position: absolute; top: 0; left: 0; right: 0; z-index: 30;
-  padding-top: calc(14px + env(safe-area-inset-top));
+  padding-top: calc(26px + env(safe-area-inset-top));
 }
 
 /* ---------- halo (blurred artwork orbs, fixed behind the pool) ---------- */
@@ -253,6 +256,8 @@
 }
 .ip-menu-icon { display: inline-flex; flex: none; color: var(--ink2); }
 .ip-menu-icon svg { width: 20px; height: 20px; }
+/* Destructive pair shared by Clear annotations + Stop reading: the
+   design-system error red (#d92d20 light / #ff7a6e dark). */
 .ip-menu-danger { color: #d92d20; }
 .ip-menu-danger .ip-menu-icon { color: inherit; }
 [data-theme="dark"] .ip-menu-danger { color: #ff7a6e; }

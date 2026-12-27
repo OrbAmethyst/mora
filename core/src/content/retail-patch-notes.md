@@ -23,6 +23,8 @@ Your profile becomes a Reading Desk — with a proper Settings page, and this ve
 
 - Settings, Patch Notes and your desk now always open at the top, instead of inheriting wherever you'd scrolled the page before.
 - The Back buttons on Settings and Patch Notes now line up with the theme toggle at the screen's edges, Reader-style.
+- **Stop reading, right from the pool.** Long-press a book in In Progress and choose Stop reading to take it out of the pool — begin it again any time from its story page and it'll be right back.
+- The buttons and bottom dock now sit in exactly the same place on every tab screen, so nothing hops around as you move between Home, Shelf, Ritual and Profile. Your Reading Desk also drops its Back button — the dock takes you home from there, and Back lives on Settings and Patch Notes.
 
 ## Coming soon — in the workshop
 

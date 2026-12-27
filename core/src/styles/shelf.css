@@ -440,7 +440,9 @@
    content runs edge-to-edge behind the glass buttons / dock (no reserved
    flat strips — same pattern as the Reader header). Main gets matching
    top/bottom padding so content clears the controls at rest and at the
-   end of scroll.
+   end of scroll. Header top inset is 30px, matching the Mobile D
+   header.top theme row (Home/Ritual) so tab-screen chrome stays put
+   when switching tabs (unified 27 Dec).
    ============================================================ */
 .shx-mobile-shell .mobile-frame .shx-mobile-phone {
   height: 100dvh; min-height: 0; max-height: 100dvh;
@@ -449,7 +451,7 @@
 }
 .shx-m-head {
   position: absolute; top: 0; left: 0; right: 0; z-index: 6;
-  padding: 22px 20px 14px; pointer-events: none;
+  padding: 30px 20px 14px; pointer-events: none;
 }
 .shx-m-head-inner {
   width: 100%; max-width: 520px; margin: 0 auto;
