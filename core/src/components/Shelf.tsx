@@ -24,10 +24,10 @@ import "../styles/shelf.css";
 
    Active look = V4: frameless fan hero, rich tinted glass collection tiles
    (enhanced in both light and dark).
-   Reserved inactive look = V3 (state.shelfMode === "v3" → data-shelf-mode
+   Alternate look = V3, "Minimal" (state.shelfMode === "v3" → data-shelf-mode
    "v3"): same frameless hero, collection tiles lose their glass frames so
-   the cover stacks float on the ambient. No toggle yet — wired so the
-   upcoming Profile → Settings appearance option can switch it on.
+   the cover stacks float on the ambient. Switched from Profile → Settings
+   → Shelf appearance.
 
    Shells stay canonical: mobile renders inside the Mobile D .phone frame
    with the shared DockNav (Shelf selected); desktop renders inside the

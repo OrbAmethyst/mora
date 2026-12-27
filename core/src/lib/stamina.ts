@@ -26,6 +26,15 @@ export interface ReadMeta {
  *  loadState() spreads over createState() so old saves pick up "v4". */
 export type ShelfMode = "v4" | "v3";
 
+/** Profile avatar picture-frame shape (Settings > Picture frame;
+ *  Pill = baked default; others are MaterialShapes ports). */
+export type AvatarFrame = "pill" | "cookie" | "ghost" | "pixel" | "bun";
+
+/** Card shadow depth, app-wide (Settings > Card shadows): "standard"
+ *  (baked default, resolves to the former Medium layers) vs "subtle"
+ *  (token shadow only, current approved In Progress values). */
+export type CardShadow = "subtle" | "standard";
+
 export interface MoraState {
   onboarded: boolean;
   stamina: StaminaMinutes;
@@ -48,6 +57,12 @@ export interface MoraState {
   textSize: "s" | "m" | "l";
   /** Shelf look: "v4" (active) or "v3" (reserved, not activated yet) */
   shelfMode: ShelfMode;
+  /** Profile avatar frame shape (Settings > Picture frame) */
+  avatarFrame: AvatarFrame;
+  /** Card shadow depth app-wide (Settings > Card shadows) */
+  cardShadow: CardShadow;
+  /** Daily reminder opt-in (Settings; off by default, no scheduler yet) */
+  reminderOn: boolean;
 }
 
 export function createState(stamina: StaminaMinutes = 2): MoraState {
@@ -66,6 +81,9 @@ export function createState(stamina: StaminaMinutes = 2): MoraState {
     theme: "light",
     textSize: "m",
     shelfMode: "v4",
+    avatarFrame: "pill",
+    cardShadow: "standard",
+    reminderOn: false,
   };
 }
 

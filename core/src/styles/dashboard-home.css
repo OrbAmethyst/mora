@@ -144,6 +144,19 @@
 .dash-root .dash-halo img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.25); filter: blur(24px) saturate(1.5); display: block; animation: dashHaloIn .8s ease both; }
 @keyframes dashHaloIn { from { opacity: 0; } }
 .dash-root .dash-halo::after { content: ""; position: absolute; inset: 0; background: var(--halo-tint); transition: background .45s ease; }
+/* Profile/Settings halo is sourced from the profile image (27 Dec):
+   the flat saturated illustration needs calming vs the story-photo
+   halo — stronger tint wash in light (.5 vs token .32), gentler
+   saturation, crop anchored to the hair/face top of the portrait. */
+.dash-root[data-halo="profile"] .dash-halo { opacity: .75; }
+.dash-root[data-theme="light"][data-halo="profile"] .dash-halo::after { background: rgba(242, 242, 247, .62); }
+.dash-root[data-halo="profile"] .dash-halo img { object-position: 50% 8%; filter: blur(36px) saturate(1.05); }
+/* Fixed halo on Profile views (user, 27 Dec): background stays put
+   while cards scroll in dash-main — same viewport-fixed pattern as
+   the Shelf desktop ambient (.shx-amb-desktop). Standalone mobile
+   pages already use position:fixed (.pd-amb). */
+.dash-root[data-halo="profile"] .dash-halo { position: fixed; top: 0; left: 0; right: 0; }
+.dash-root[data-halo="profile"] .ambient-stack { position: fixed; top: 0; bottom: 0; left: 96px; right: 0; }
 
 /* theme toggle — top-right everywhere */
 .dash-root .dash-theme-btn {

@@ -23,10 +23,15 @@ import type { MoraState } from "./lib/stamina";
      /home        Home — desktop: dashboard; mobile: Mobile D layout
      /shelf       Shelf — the approved V4 Shelf screen on both shells
                   (desktop: inside the dashboard shell; mobile: Mobile D
-                  .phone frame + shared dock). V3 look is reserved in state
-                  (shelfMode) for the future Profile → Settings toggle.
+                  .phone frame + shared dock). The V3 look is selectable
+                  in state (shelfMode) from Profile → Settings.
      /ritual      Ritual placeholder — same shell behaviour as /shelf
-     /profile     Profile placeholder — same shell behaviour as /shelf
+     /profile     Profile (Reading Desk) — shell behaviour as /shelf
+     /profile/settings Settings sub-page (own history entry pushed from
+                    the desk gear button, so in-app Back and the
+                    browser/Android/iOS gesture both return to /profile)
+     /profile/settings/patch-notes Patch Notes sub-page (pushed from
+                    Settings > Your data; Back/gesture return to Settings)
      /in-progress In Progress canvas — opened from the Shelf fan hero
                    (the In Progress frame); Back returns to /shelf
      /story/:slug Detail
@@ -42,6 +47,8 @@ type Route =
   | { name: "shelf" }
   | { name: "ritual" }
   | { name: "profile" }
+  | { name: "profile-settings" }
+  | { name: "patch-notes" }
   | { name: "in-progress" }
   | { name: "detail"; slug: string }
   | { name: "reader"; slug: string; version: "mini" | "full" };
@@ -55,6 +62,8 @@ function parseRoute(pathname: string, search: string): Route | null {
   if (p === "/shelf") return { name: "shelf" };
   if (p === "/ritual") return { name: "ritual" };
   if (p === "/profile") return { name: "profile" };
+  if (p === "/profile/settings") return { name: "profile-settings" };
+  if (p === "/profile/settings/patch-notes") return { name: "patch-notes" };
   if (p === "/in-progress") return { name: "in-progress" };
   const story = p.match(/^\/story\/([^/]+)$/);
   if (story && STORIES.some((s) => s.slug === story[1])) return { name: "detail", slug: story[1] };
@@ -77,6 +86,10 @@ export default function App() {
      "/in-progress" from the In Progress canvas, "/shelf" from a
      Bookstore card (so the round trip remembers its origin). */
   const detailReturnRef = useRef("/home");
+  /* In-app history depth (pushes minus pops): lets the Settings Back
+     button use a real history pop when it arrived via in-app
+     navigation, and fall back to /profile on a cold deep link. */
+  const navDepthRef = useRef(0);
   const [active, setActive] = useState(() => {
     const r = currentRoute();
     if (r.name === "detail" || r.name === "reader") {
@@ -105,6 +118,7 @@ export default function App() {
   // Browser/Android/iOS back & forward: sync screen from the URL.
   useEffect(() => {
     const onPop = () => {
+      navDepthRef.current = Math.max(0, navDepthRef.current - 1);
       const r = parseRoute(window.location.pathname, window.location.search);
       if (r === null) {
         window.history.replaceState({}, "", "/home");
@@ -129,6 +143,8 @@ export default function App() {
       : route.name === "shelf" ? "Shelf — Mora"
       : route.name === "ritual" ? "Ritual — Mora"
       : route.name === "profile" ? "Profile — Mora"
+      : route.name === "profile-settings" ? "Settings — Mora"
+      : route.name === "patch-notes" ? "Patch Notes — Mora"
       : route.name === "in-progress" ? "In Progress — Mora"
       : route.name === "reader" && route.version === "full" ? `${getStory(route.slug).title} (full story) — Mora`
       : `${getStory(route.slug).title} — Mora`;
@@ -145,6 +161,7 @@ export default function App() {
   const navigate = (path: string) => {
     if (window.location.pathname + window.location.search !== path) {
       window.history.pushState({}, "", path);
+      navDepthRef.current += 1;
     }
     applyRoute(parseRoute(new URL(path, window.location.origin).pathname, new URL(path, window.location.origin).search) ?? HOME);
   };
@@ -155,6 +172,17 @@ export default function App() {
     window.history.replaceState({}, "", path);
     setRoute({ name: "reader", slug, version });
   };
+
+  /* Sub-page Back (Settings → Profile, Patch Notes → Settings):
+     real history pop when we arrived in-app (so the forward stack +
+     gesture stay truthful); fallback push on a cold deep link where
+     popping would leave the app. */
+  const goBackHist = (fallback: string) => {
+    if (navDepthRef.current > 0) window.history.back();
+    else navigate(fallback);
+  };
+  const goBackToProfile = () => goBackHist("/profile");
+  const goBackToSettings = () => goBackHist("/profile/settings");
 
   const toggleTheme = () =>
     setState((s) => ({ ...s, theme: s.theme === "light" ? "dark" : "light" }));
@@ -178,7 +206,8 @@ export default function App() {
   const isMobile = useIsMobile();
   const isShellRoute =
     route.name === "home" || route.name === "shelf" ||
-    route.name === "ritual" || route.name === "profile";
+    route.name === "ritual" || route.name === "profile" ||
+    route.name === "profile-settings" || route.name === "patch-notes";
   // data-screen values feed index.css ambient strengths — keep the
   // legacy shelf/ritual names ("library"/"progress") they key on. On
   // desktop the four shell routes render inside the dashboard (which
@@ -191,7 +220,7 @@ export default function App() {
     : isShellRoute && !isMobile ? "home"
     : route.name === "shelf" ? "library"
     : route.name === "ritual" ? "progress"
-    : route.name === "profile" ? "profile"
+    : route.name === "profile" || route.name === "profile-settings" || route.name === "patch-notes" ? "profile"
     : "home";
 
   return (
@@ -251,6 +280,11 @@ export default function App() {
           onNavigate={onNavigateDock}
           onToggleTheme={toggleTheme}
           shelfMode={state.shelfMode}
+          setState={setState}
+          onOpenSettings={() => navigate("/profile/settings")}
+          onBackToProfile={goBackToProfile}
+          onOpenPatchNotes={() => navigate("/profile/settings/patch-notes")}
+          onBackToSettings={goBackToSettings}
         />
       )}
     </div>

@@ -1,8 +1,11 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, Dispatch, SetStateAction } from "react";
 import { STORIES } from "../data/stories";
 import type { MoraState, ShelfMode } from "../lib/stamina";
 import type { DockView } from "./Dock";
 import { ShelfDesktop } from "./Shelf";
+import { ProfileDesk } from "./ProfileDesk";
+import { ProfileSettings } from "./ProfileSettings";
+import { PatchNotes } from "./PatchNotes";
 import moraLogo from "../assets/mora-glass.webp";
 import moraLogoDark from "../assets/mora-glass-dark.webp";
 const avatarImg = "/avatar.webp"; /* public path, preloaded in index.html */
@@ -15,14 +18,16 @@ import "../styles/dashboard-home.css";
    ambient/halo extended under the rail). Shell for /home, /shelf,
    /ritual and /profile: the rail + theme toggle stay put, only the
    selected icon and the main column change (`view` is route-driven).
-   /shelf renders the promoted Shelf screen (ShelfDesktop — V4 active,
-   V3 reserved via shelfMode) with its own Paper Boats ambient; Ritual
-   and Profile keep their in-progress placeholders. Wiring: theme/active
+   /shelf renders the promoted Shelf screen (ShelfDesktop — look picked
+   by shelfMode from Settings) with its own Paper Boats ambient; Profile
+   renders the Reading Desk embedded (ProfileDesk) and its Settings
+   sub-page (/profile/settings) embedded too — rail stays, Profile
+   icon selected. Ritual keeps its in-progress placeholder. Wiring: theme/active
    are App-controlled (shared with mobile); front card / Begin open the
    real Detail route. Styles: styles/dashboard-home.css (.dash-root) +
    styles/shelf.css (.shx-*). */
 
-export type DashView = "home" | "shelf" | "ritual" | "profile";
+export type DashView = "home" | "shelf" | "ritual" | "profile" | "profile-settings" | "patch-notes";
 
 const ic = {
   fill: "none",
@@ -49,13 +54,17 @@ interface Props {
   onNavigate: (view: DockView) => void;
   onToggleTheme: () => void;
   shelfMode: ShelfMode;
+  setState: Dispatch<SetStateAction<MoraState>>;
+  onOpenSettings: () => void;
+  onBackToProfile: () => void;
+  onOpenPatchNotes: () => void;
+  onBackToSettings: () => void;
 }
 
 /* In-progress placeholders shown in the main column for the paused
    sections (copy mirrors the mobile PlaceholderScreen). */
-const PLACEHOLDERS: Record<"ritual" | "profile", { title: string; body: string }> = {
+const PLACEHOLDERS: Record<"ritual", { title: string; body: string }> = {
   ritual: { title: "Ritual is coming in the next build", body: "Your reading progress will live here. This step is in progress right now." },
-  profile: { title: "Profile is in progress", body: "Your reading profile will live here. This step is in progress right now." },
 };
 
 function fanTransform(offset: number): CSSProperties {
@@ -69,15 +78,20 @@ function fanTransform(offset: number): CSSProperties {
   };
 }
 
-export function DashboardHome({ state, view, active, setActive, onOpenDetail, onOpenInProgress, onOpenShelfStory, onNavigate, onToggleTheme, shelfMode }: Props) {
+export function DashboardHome({ state, view, active, setActive, onOpenDetail, onOpenInProgress, onOpenShelfStory, onNavigate, onToggleTheme, shelfMode, setState, onOpenSettings, onBackToProfile, onOpenPatchNotes, onBackToSettings }: Props) {
   const theme = state.theme;
   const story = STORIES[active];
   const isHome = view === "home";
   const isShelf = view === "shelf";
-  const placeholder = view === "ritual" || view === "profile" ? PLACEHOLDERS[view] : null;
+  const placeholder = view === "ritual" ? PLACEHOLDERS[view] : null;
+  /* Halo source: Profile/Settings use the profile image itself as the
+     halo wash (user, 27 Dec); other shell views keep the per-story halo. */
+  const haloSrc = view === "profile" || view === "profile-settings" || view === "patch-notes"
+    ? avatarImg
+    : theme === "light" ? story.coverImg : story.ambImg;
 
   return (
-    <div className="dash-root" data-theme={theme} data-rail="a">
+    <div className="dash-root" data-theme={theme} data-rail="a" data-halo={view === "profile" || view === "profile-settings" || view === "patch-notes" ? "profile" : undefined}>
       <aside className="dash-side">
         <div className="dash-logo-block">
           <img className="dash-logo-img" src={theme === "light" ? moraLogoDark : moraLogo} alt="Mora" />
@@ -87,7 +101,7 @@ export function DashboardHome({ state, view, active, setActive, onOpenDetail, on
           <button type="button" className={`dash-nav-btn${view === "shelf" ? " on" : ""}`} aria-label="Shelf" aria-current={view === "shelf" ? "page" : undefined} onClick={() => onNavigate("library")}>{IconLibrary}</button>
           <button type="button" className={`dash-nav-btn${view === "ritual" ? " on" : ""}`} aria-label="Ritual" aria-current={view === "ritual" ? "page" : undefined} onClick={() => onNavigate("progress")}>{IconLeaf}</button>
         </nav>
-        <button type="button" className={`dash-profile-btn${view === "profile" ? " on" : ""}`} aria-label="Profile" aria-current={view === "profile" ? "page" : undefined} onClick={() => onNavigate("profile")}><img src={avatarImg} alt="" decoding="async" fetchPriority="high" /></button>
+        <button type="button" className={`dash-profile-btn${view === "profile" || view === "profile-settings" || view === "patch-notes" ? " on" : ""}`} aria-label="Profile" aria-current={view === "profile" || view === "profile-settings" || view === "patch-notes" ? "page" : undefined} onClick={() => onNavigate("profile")}><img src={avatarImg} alt="" decoding="async" fetchPriority="high" /></button>
       </aside>
 
       <main className="dash-main">
@@ -107,7 +121,7 @@ export function DashboardHome({ state, view, active, setActive, onOpenDetail, on
               ))}
             </div>
             <div className="dash-halo" aria-hidden="true">
-              <img key={theme === "light" ? story.coverImg : story.ambImg} src={theme === "light" ? story.coverImg : story.ambImg} alt="" />
+              <img key={haloSrc} src={haloSrc} alt="" />
             </div>
           </>
         )}
@@ -123,10 +137,38 @@ export function DashboardHome({ state, view, active, setActive, onOpenDetail, on
 
         {isShelf ? (
           <ShelfDesktop shelfMode={shelfMode} onOpenInProgress={onOpenInProgress} onOpenShelfStory={onOpenShelfStory} />
+        ) : view === "profile" ? (
+          <ProfileDesk
+            embedded
+            state={state}
+            onToggleTheme={onToggleTheme}
+            onNavigate={onNavigate}
+            onOpenSettings={onOpenSettings}
+            onOpenInProgress={onOpenInProgress}
+            onOpenDetail={onOpenDetail}
+          />
+        ) : view === "profile-settings" ? (
+          <ProfileSettings
+            embedded
+            state={state}
+            setState={setState}
+            onBack={onBackToProfile}
+            onToggleTheme={onToggleTheme}
+            onNavigate={onNavigate}
+            onOpenPatchNotes={onOpenPatchNotes}
+          />
+        ) : view === "patch-notes" ? (
+          <PatchNotes
+            embedded
+            state={state}
+            onBack={onBackToSettings}
+            onToggleTheme={onToggleTheme}
+            onNavigate={onNavigate}
+          />
         ) : placeholder ? (
-          <section className="dash-placeholder" aria-label={view === "profile" ? "Profile placeholder" : "Ritual placeholder"}>
+          <section className="dash-placeholder" aria-label="Ritual placeholder">
             <div className="ph-icon glass-btn">
-              {view === "ritual" ? IconLeaf : <img src={avatarImg} alt="" decoding="async" fetchPriority="high" />}
+              {IconLeaf}
             </div>
             <h2>{placeholder.title}</h2>
             <p>{placeholder.body}</p>
