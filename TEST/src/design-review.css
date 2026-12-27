@@ -1,0 +1,63 @@
+/* TEST ONLY — Design-review pack page (26 Dec 2026). Deliberately a
+   plain document (not app UI): readable on screen and clean when
+   printed to PDF for NotebookLM upload. Screen captures are <img>
+   evidence, not live app glass. */
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Plus Jakarta Sans", -apple-system, system-ui, sans-serif;
+  background: #f2f2f7; color: #14161a;
+  -webkit-font-smoothing: antialiased;
+}
+.dr-root { max-width: 1180px; margin: 0 auto; padding: 40px 24px 72px; }
+.dr-head { border-bottom: 1px solid rgba(20,22,26,.14); padding-bottom: 28px; }
+.dr-kicker {
+  margin: 0; font-size: 12.5px; font-weight: 700; letter-spacing: .14em;
+  text-transform: uppercase; color: rgba(20,22,26,.55);
+}
+.dr-h1 {
+  margin: 10px 0 0; font-family: "Instrument Serif", Georgia, serif;
+  font-size: clamp(34px, 5vw, 52px); line-height: 1.08; font-weight: 400;
+}
+.dr-lede { margin: 14px 0 0; max-width: 780px; font-size: 16px; line-height: 1.6; color: rgba(20,22,26,.78); }
+.dr-index { margin: 20px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.dr-index a {
+  font-weight: 600; color: #14161a; text-decoration: none;
+  border-bottom: 1px solid rgba(20,22,26,.35);
+}
+.dr-index li span { color: rgba(20,22,26,.6); font-size: 14px; }
+
+.dr-screen { padding-top: 44px; }
+.dr-h2 {
+  margin: 0; font-family: "Instrument Serif", Georgia, serif;
+  font-size: clamp(28px, 4vw, 40px); line-height: 1.12; font-weight: 400;
+}
+.dr-route { margin: 6px 0 0; font-size: 13.5px; font-weight: 600; color: rgba(20,22,26,.6); }
+.dr-notes { margin: 12px 0 0; max-width: 820px; font-size: 15.5px; line-height: 1.65; color: rgba(20,22,26,.82); }
+.dr-shots {
+  margin-top: 20px; display: grid; gap: 20px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 901px) { .dr-shots { grid-template-columns: 1fr 1fr; } }
+.dr-shot { margin: 0; }
+.dr-shot img {
+  width: 100%; height: auto; display: block;
+  border: 1px solid rgba(20,22,26,.18); border-radius: 14px;
+  background: #fff;
+}
+.dr-shot figcaption { margin-top: 8px; font-size: 13px; color: rgba(20,22,26,.62); }
+.dr-h3 { margin: 24px 0 0; font-size: 16px; font-weight: 700; }
+.dr-judge, .dr-prompts { margin: 10px 0 0; padding-left: 22px; display: grid; gap: 7px; max-width: 840px; }
+.dr-judge li, .dr-prompts li { font-size: 15px; line-height: 1.55; color: rgba(20,22,26,.85); }
+
+@media print {
+  body { background: #fff; }
+  .dr-root { max-width: none; padding: 0; }
+  .dr-screen { page-break-before: always; padding-top: 0; }
+  .dr-head { page-break-after: always; }
+  .dr-shot { page-break-inside: avoid; }
+  .dr-index a { border-bottom: none; }
+  a { color: inherit; text-decoration: none; }
+}
+@page { margin: 14mm; }

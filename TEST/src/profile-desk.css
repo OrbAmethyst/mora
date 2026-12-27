@@ -1,0 +1,577 @@
+@import "../../core/src/styles/tokens.css";
+/* TEST ONLY — Profile · Reading Desk (Stitch V3-A1 "Scallop Cookie &
+   Desk", adapted 26 Dec 2026). Mora rules applied over the Stitch
+   layout (docs/DESIGN_REFERENCE.md §3/§4 + AGENTS.md):
+   - All glass consumes core token recipes (--glass-bg/border/shadow,
+     --lens-* for the selected dock item) with the ONE canonical blur
+     blur(20px) saturate(210%) brightness(1.04). Stitch's blur(24px)/
+     blur(18px)/blur(28px) layers and -webkit- twins are NOT carried
+     over (§3.5 minifier trap — standard property only).
+   - Floating chrome only (§3.8): the sticky header controls and the
+     fixed dock are their own glass circles/pills over the scroller —
+     no backing bar/strip anywhere. Content clears both ends.
+   - Documented local exceptions (Stitch-sourced, surface-only):
+     artwork scrims (raw black gradients, Shelf precedent), the avatar
+     photo frame ring + its dark tint, and dot-grid ink alpha via
+     color-mix on --ink. Sticker tiles use local Mora artwork crops in
+     place of Stitch's remote 3D-sticker images.
+   - HIG: 44px targets (invisible ::after on the small pills), --focus
+     outlines, screen-reader labels/state, reduced-motion snap,
+     reduced-transparency solid fills, safe-area insets, 20px margins,
+     8pt spacing, continuous (concentric) radii. */
+
+* { box-sizing: border-box; }
+html { -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Plus Jakarta Sans", -apple-system, system-ui, sans-serif;
+  background: var(--bg); color: var(--ink);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+button {
+  font: inherit; color: inherit; background: none; border: none; padding: 0;
+  cursor: pointer; touch-action: manipulation;
+}
+a { color: inherit; text-decoration: none; }
+button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 999px;
+}
+img { -webkit-user-drag: none; }
+
+/* ---------- ambient: blurred Paper Boats wash + veil + dot paper ---------- */
+.pd-amb { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.pd-amb img {
+  position: absolute; left: 50%; top: 50%;
+  width: 150%; height: 150%; object-fit: cover; object-position: 50% 46%;
+  transform: translate(-50%, -50%) scale(1.1);
+  filter: blur(64px) saturate(1.35);
+  opacity: .15;
+  transition: opacity .6s ease;
+}
+.pd-amb-veil {
+  position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, .16), rgba(255, 255, 255, .34) 50%, rgba(242, 242, 247, .6));
+  transition: background .45s ease;
+}
+.pd-dots {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 20%, transparent) 1.25px, transparent 1.25px);
+  background-size: 20px 20px;
+}
+[data-theme="dark"] .pd-amb img { opacity: .5; }
+[data-theme="dark"] .pd-amb-veil {
+  background: linear-gradient(to bottom, rgba(10, 10, 12, .30), rgba(10, 10, 12, .42) 55%, rgba(10, 10, 12, .56));
+}
+[data-theme="dark"] .pd-dots {
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 16%, transparent) 1.25px, transparent 1.25px);
+}
+
+/* ---------- regular glass (§3.1 tokens, §3.5 blur) ---------- */
+.pd-glass {
+  position: relative;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(20px) saturate(210%) brightness(1.04);
+  color: var(--ink);
+}
+
+/* ---------- layout ---------- */
+.pd-root {
+  position: relative; min-height: 100dvh;
+  background: var(--bg); color: var(--ink);
+  overflow-x: clip;
+}
+.pd-col {
+  position: relative; z-index: 1;
+  max-width: 880px; margin: 0 auto; padding: 0 20px;
+}
+@media (min-width: 901px) { .pd-col { max-width: 1040px; padding: 0 48px; } }
+.pd-main {
+  max-width: 480px; margin: 0 auto;
+  padding-bottom: calc(112px + env(safe-area-inset-bottom));
+}
+
+/* ---------- floating header (app-head pattern, §3.8) ---------- */
+.pd-head {
+  position: sticky; top: 0; z-index: 30;
+  max-width: 480px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: calc(16px + env(safe-area-inset-top)) 0 8px;
+}
+.pd-icon-btn {
+  width: 44px; height: 44px; border-radius: 50%; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: transform .18s var(--spring);
+}
+.pd-icon-btn svg { width: 20px; height: 20px; }
+.pd-icon-btn:active { transform: scale(.94); }
+.pd-head-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px 6px 7px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap;
+}
+.pd-head-pill img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; flex: none; }
+
+/* Segmented controls (Settings panel; recipe mirrors profile.css
+   .pf-mini-seg — lens tokens on the selected segment, invisible
+   ::after extends the 29px visual button to a 44px hit area). The
+   old TEST harness bars were removed 27 Dec — these controls are
+   now the real Settings preview. */
+.pd-seg { display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; }
+.pd-seg-btn {
+  position: relative; height: 29px; padding: 0 14px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; line-height: 1; white-space: nowrap;
+  color: var(--ink);
+  transition: background .3s ease, color .3s ease;
+}
+.pd-seg-btn::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%;
+  height: 44px; transform: translateY(-50%);
+}
+.pd-seg-btn.on {
+  background: var(--lens-bg); color: var(--lens-ink);
+  border: 1px solid var(--lens-border); box-shadow: var(--lens-shadow);
+}
+
+/* ---------- identity: scallop pill avatar ---------- */
+.pd-hero { padding-top: 20px; display: flex; flex-direction: column; align-items: center; }
+.pd-avatar-wrap { position: relative; width: 208px; height: 208px; flex: none; }
+.pd-avatar-frame {
+  position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+  width: 173px; height: 208px; border-radius: 999px; overflow: hidden;
+  border: 4px solid rgba(255, 255, 255, .92);
+  background: var(--bg);
+  box-shadow: 0 18px 36px -16px rgba(20, 22, 26, .35);
+}
+.pd-avatar-frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 6%; display: block; }
+[data-theme="dark"] .pd-avatar-frame {
+  border-color: rgba(255, 255, 255, .32);
+  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .7);
+}
+
+/* Shaped frames (harness toggle ?frame=cookie|ghost|pixel|bun): SVG
+   versions of the same 173×208 frame — ring = scaled outer shape,
+   photo clipped by the inner shape. Shadows move to drop-shadow
+   filters (they follow the clipped silhouette; box-shadow would stay
+   rectangular) per theme / variant / shadow level. NOTE: drop-shadow
+   takes no spread radius (box-shadow syntax is invalid there and the
+   declaration is dropped) — values re-expressed offset/blur/alpha at
+   equivalent visible strength (fixed 26 Dec after review: shaped
+   frames rendered with no shadow). Pill frame above is untouched. */
+.pd-avatar-frame.pd-avatar-frame--svg {
+  border: 0; background: transparent; overflow: visible; box-shadow: none;
+  filter: drop-shadow(0 14px 30px rgba(20, 22, 26, .34));
+}
+.pd-avatar-svg { display: block; }
+.pd-frame-ring { fill: rgba(255, 255, 255, .92); }
+[data-theme="dark"] .pd-avatar-frame.pd-avatar-frame--svg {
+  border-color: transparent; box-shadow: none;
+  filter: drop-shadow(0 16px 34px rgba(0, 0, 0, .65));
+}
+[data-theme="dark"] .pd-frame-ring { fill: rgba(255, 255, 255, .32); }
+[data-variant="v2"][data-theme="dark"] .pd-avatar-frame.pd-avatar-frame--svg {
+  box-shadow: none;
+  filter: drop-shadow(0 4px 12px rgba(255, 255, 255, .10)) drop-shadow(0 16px 32px rgba(255, 255, 255, .22)) drop-shadow(0 16px 34px rgba(0, 0, 0, .65));
+}
+[data-variant="v2"][data-shadow="medium"] .pd-avatar-frame.pd-avatar-frame--svg {
+  box-shadow: none;
+  filter: drop-shadow(0 14px 30px rgba(20, 22, 26, .34)) drop-shadow(0 8px 18px rgba(20, 22, 26, .20));
+}
+[data-variant="v2"][data-shadow="medium"][data-theme="dark"] .pd-avatar-frame.pd-avatar-frame--svg {
+  box-shadow: none;
+  filter: drop-shadow(0 5px 12px rgba(255, 255, 255, .13)) drop-shadow(0 16px 32px rgba(255, 255, 255, .26)) drop-shadow(0 16px 34px rgba(0, 0, 0, .65));
+}
+[data-variant="v2"][data-shadow="strong"] .pd-avatar-frame.pd-avatar-frame--svg {
+  box-shadow: none;
+  filter: drop-shadow(0 14px 30px rgba(20, 22, 26, .34)) drop-shadow(0 14px 28px rgba(20, 22, 26, .30));
+}
+[data-variant="v2"][data-shadow="strong"][data-theme="dark"] .pd-avatar-frame.pd-avatar-frame--svg {
+  box-shadow: none;
+  filter: drop-shadow(0 5px 12px rgba(255, 255, 255, .16)) drop-shadow(0 16px 32px rgba(255, 255, 255, .34)) drop-shadow(0 16px 34px rgba(0, 0, 0, .65));
+}
+
+/* Straddling glass sticker tiles (decorative artwork crops). */
+.pd-sticker {
+  position: absolute; z-index: 20; padding: 4px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.pd-sticker img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pd-stk-book { top: 20px; left: 0; width: 48px; height: 48px; border-radius: 16px; transform: rotate(-12deg); }
+.pd-stk-book img { border-radius: 12px; }
+.pd-stk-coffee { bottom: 56px; left: -4px; width: 40px; height: 40px; border-radius: 50%; transform: rotate(6deg); }
+.pd-stk-coffee img { border-radius: 50%; }
+.pd-stk-pin { bottom: -4px; left: 48px; width: 44px; height: 44px; border-radius: 16px; transform: rotate(-6deg); }
+.pd-stk-pin img { border-radius: 12px; }
+.pd-stk-lantern { bottom: 20px; right: 0; width: 48px; height: 48px; border-radius: 50%; transform: rotate(12deg); }
+.pd-stk-lantern img { border-radius: 50%; }
+
+/* Edge note pill — visual ~32px, hit area extended to 44px (§3 HIG rule). */
+.pd-edge-note {
+  position: absolute; z-index: 21;
+  top: 28px; right: -48px; transform: rotate(6deg);
+  padding: 7px 12px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 600; line-height: 1.25; white-space: nowrap;
+  transition: transform .18s var(--spring);
+}
+.pd-edge-note::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%;
+  height: 44px; transform: translateY(-50%);
+}
+.pd-edge-note:active { transform: rotate(6deg) scale(.94); }
+
+.pd-name {
+  margin: 12px 0 0;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 32px; line-height: 1.1; font-weight: 400; letter-spacing: -.01em;
+  text-align: center; color: var(--ink);
+}
+.pd-stats {
+  margin: 10px 0 0; padding: 0; list-style: none;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
+}
+/* Stats row + circular Settings gear (44px glass circle) at its right
+   end — gear opens Settings as its own page (27 Dec). */
+.pd-stats-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.pd-stats-row .pd-stats { margin-top: 0; flex: 1; }
+.pd-gear-btn { flex: none; }
+.pd-stat-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px 5px 6px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 600; line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.pd-stat-pill img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; flex: none; }
+/* Stat pills + gear: graphite glass tokens instead of regular
+   transparent glass (user, 27 Dec) — graphite in dark, warm-white
+   counterpart in light (token pair). */
+.pd-stat-pill.pd-glass,
+.pd-gear-btn.pd-glass {
+  background: var(--graphite-glass-bg);
+  border-color: var(--graphite-glass-border);
+}
+
+/* ---------- On the Desk Mat ---------- */
+.pd-mat { margin-top: 24px; border-radius: 32px; padding: 16px; }
+.pd-mat-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pd-mat-label { font-size: 12.5px; font-weight: 600; line-height: 1.3; color: var(--ink2); }
+.pd-sound-pill {
+  position: relative; flex: none;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px 6px 10px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 600; line-height: 1.25; white-space: nowrap;
+  transition: transform .18s var(--spring);
+}
+.pd-sound-pill::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%;
+  height: 44px; transform: translateY(-50%);
+}
+.pd-sound-pill svg { width: 15px; height: 15px; flex: none; }
+.pd-sound-pill:active { transform: scale(.94); }
+
+.pd-mat-row {
+  margin-top: 16px;
+  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 12px; align-items: center;
+}
+.pd-open-book {
+  position: relative; display: block; height: 176px;
+  border-radius: 20px; overflow: hidden;
+  transition: transform .28s var(--spring);
+}
+.pd-open-book:active { transform: scale(.985); }
+.pd-open-book img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pd-scrim {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 28%, rgba(0, 0, 0, .56) 62%, rgba(0, 0, 0, .84) 100%);
+}
+.pd-open-copy { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 2px; }
+.pd-open-meta { font-size: 12.5px; font-weight: 600; line-height: 1.3; color: #fff; font-variant-numeric: tabular-nums; }
+.pd-open-title {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 26px; line-height: 1.08; font-weight: 400; color: #fff;
+}
+
+.pd-mat-side { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.pd-coaster { padding: 8px; border-radius: 50%; flex: none; }
+.pd-coaster img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; display: block; }
+.pd-sticky {
+  /* Light graphite glass tokens (27 Dec): white-alpha fill/border —
+     same values as regular glass, named treatment. Shadow/blur stay
+     on the shared .pd-glass recipe. */
+  background: var(--light-graphite-glass-bg);
+  border-color: var(--light-graphite-glass-border);
+  width: 100%; min-height: 56px; padding: 10px 12px;
+  border-radius: 20px; transform: rotate(2deg);
+  font-family: "Instrument Serif", Georgia, serif; font-style: italic;
+  font-size: 17px; line-height: 1.3; text-align: left;
+  transition: transform .28s var(--spring);
+}
+.pd-sticky:active { transform: rotate(2deg) scale(.97); }
+
+/* ---------- desk accessories ---------- */
+.pd-accessories {
+  margin-top: 16px;
+  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 16px; align-items: stretch;
+}
+.pd-postcard {
+  display: block; padding: 8px; border-radius: 24px;
+  transform: rotate(-1deg);
+  transition: transform .28s var(--spring);
+}
+.pd-postcard:active { transform: rotate(-1deg) scale(.985); }
+.pd-postcard-img { position: relative; display: block; height: 112px; border-radius: 16px; overflow: hidden; }
+.pd-postcard-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pd-postcard-label {
+  position: absolute; left: 12px; bottom: 10px;
+  font-size: 12.5px; font-weight: 600; line-height: 1.3; color: #fff;
+}
+.pd-notebook {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px; border-radius: 24px; transform: rotate(1deg);
+  transition: transform .28s var(--spring);
+}
+.pd-notebook:active { transform: rotate(1deg) scale(.985); }
+.pd-notebook svg { width: 28px; height: 28px; }
+.pd-notebook-label { font-size: 12.5px; font-weight: 600; line-height: 1.3; color: var(--ink2); font-variant-numeric: tabular-nums; }
+
+/* ---------- bottom dock (production DockNav pattern) ---------- */
+.pd-dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  display: flex; justify-content: center;
+  padding: 0 20px calc(14px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.pd-dock-inner {
+  display: inline-flex; align-items: center; gap: 10px;
+  pointer-events: auto;
+}
+.pd-dock-item {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 48px; min-width: 48px; padding: 10px 18px; border-radius: 999px;
+  border: 1px solid transparent; background: transparent; cursor: pointer;
+  font-size: 13px; font-weight: 500; color: inherit;
+  transition: transform .22s var(--spring), background .3s ease, color .3s ease, border-color .3s ease, box-shadow .3s ease;
+}
+.pd-dock-item:active { transform: scale(.94); }
+.pd-dock-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+/* Today circle keeps its glass frame even when inactive (core rule). */
+.pd-dock-circle {
+  width: 48px; height: 48px; padding: 0; border-radius: 50%; flex: none;
+}
+.pd-dock-group { display: inline-flex; align-items: center; gap: 4px; padding: 5px; border-radius: 999px; }
+/* Selected = §3.4 lens tokens (invert per theme via tokens.css). */
+.pd-dock-item.on {
+  background: var(--lens-bg); color: var(--lens-ink);
+  border-color: var(--lens-border); box-shadow: var(--lens-shadow);
+}
+.pd-dock-avatar { width: 48px; min-width: 48px; height: 48px; padding: 0; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
+.pd-dock-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 6%; display: block; pointer-events: none; }
+.pd-dock-avatar.on::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  border: 2px solid var(--ink); box-sizing: border-box; pointer-events: none;
+}
+
+/* ---------- V2: graphite glass card treatment ---------- */
+/* Desk Mat + postcard + notebook cards take the graphite glass tokens
+   (--graphite-glass-bg/border in tokens.css — warm-white in light,
+   graphite-black in dark; tokenized 27 Dec 2026 from the Bookstore
+   genre-tile values they previously copied verbatim), over the same
+   .pd-glass border/shadow/blur recipe. V2 only — V1 keeps the
+   regular token glass fill everywhere. */
+[data-variant="v2"] .pd-mat,
+[data-variant="v2"] .pd-postcard,
+[data-variant="v2"] .pd-notebook {
+  background: var(--graphite-glass-bg);
+  border-color: var(--graphite-glass-border);
+}
+/* V2 avatar: approved soft-white dark shadow (core In Progress dark
+   card values — white contact + drop at reduced alpha, invisible-black
+   replacement) appended to the frame's dark shadow. Dark + V2 only. */
+[data-variant="v2"][data-theme="dark"] .pd-avatar-frame {
+  box-shadow: 0 4px 10px -3px rgba(255, 255, 255, .085), 0 20px 36px -12px rgba(255, 255, 255, .187), 0 18px 40px -14px rgba(0, 0, 0, .7);
+}
+
+/* V2 shadow-strength preview (?sh=medium / ?sh=strong, harness only —
+   not production values until picked). Subtle (default) = the approved
+   In Progress layers (light black .12/.30, dark white .085/.187) on the
+   avatar only, token shadow on the cards. Medium sits halfway in
+   intensity between Subtle and Strong with a tighter spread (small
+   blur/offset, review 26 Dec: the earlier Strong/Strongest geometry
+   spread too wide — Strongest removed, Strong pulled in to match).
+   Layers append to the V2 cards and avatar frame: black in light,
+   soft white in dark (same family throughout) — except the Medium+
+   dark cards, which take black layers instead (see rule below). */
+[data-variant="v2"][data-shadow="medium"] .pd-mat,
+[data-variant="v2"][data-shadow="medium"] .pd-postcard,
+[data-variant="v2"][data-shadow="medium"] .pd-notebook {
+  box-shadow: var(--glass-shadow), 0 3px 8px -3px rgba(20, 22, 26, .09), 0 14px 26px -10px rgba(20, 22, 26, .22);
+}
+[data-variant="v2"][data-shadow="medium"][data-theme="dark"] .pd-mat,
+[data-variant="v2"][data-shadow="medium"][data-theme="dark"] .pd-postcard,
+[data-variant="v2"][data-shadow="medium"][data-theme="dark"] .pd-notebook {
+  /* Exception (review 26 Dec): Medium+dark cards take BLACK shadow
+     layers (grounding against the warm ambient) while the avatar
+     frame keeps its soft-white shadow at every level. */
+  box-shadow: var(--glass-shadow), 0 3px 8px -3px rgba(0, 0, 0, .35), 0 14px 26px -10px rgba(0, 0, 0, .55);
+}
+/* App-wide shadow setting (user, 27 Dec): Subtle/Standard applies to
+   every card surface live — desk cards above and Settings panels
+   below (same Standard layers; Subtle = token shadow only). */
+[data-variant="v2"][data-shadow="medium"] .pd-set-panel {
+  box-shadow: var(--glass-shadow), 0 3px 8px -3px rgba(20, 22, 26, .09), 0 14px 26px -10px rgba(20, 22, 26, .22);
+}
+[data-variant="v2"][data-shadow="medium"][data-theme="dark"] .pd-set-panel {
+  box-shadow: var(--glass-shadow), 0 3px 8px -3px rgba(0, 0, 0, .35), 0 14px 26px -10px rgba(0, 0, 0, .55);
+}
+[data-variant="v2"][data-shadow="strong"] .pd-mat,
+[data-variant="v2"][data-shadow="strong"] .pd-postcard,
+[data-variant="v2"][data-shadow="strong"] .pd-notebook {
+  box-shadow: var(--glass-shadow), 0 5px 12px -3px rgba(20, 22, 26, .18), 0 20px 36px -12px rgba(20, 22, 26, .42);
+}
+[data-variant="v2"][data-shadow="strong"][data-theme="dark"] .pd-mat,
+[data-variant="v2"][data-shadow="strong"][data-theme="dark"] .pd-postcard,
+[data-variant="v2"][data-shadow="strong"][data-theme="dark"] .pd-notebook {
+  box-shadow: var(--glass-shadow), 0 5px 12px -3px rgba(255, 255, 255, .14), 0 20px 36px -12px rgba(255, 255, 255, .30);
+}
+[data-variant="v2"][data-shadow="medium"] .pd-avatar-frame {
+  box-shadow: 0 18px 36px -16px rgba(20, 22, 26, .35), 0 10px 22px -12px rgba(20, 22, 26, .18);
+}
+[data-variant="v2"][data-shadow="medium"][data-theme="dark"] .pd-avatar-frame {
+  box-shadow: 0 5px 12px -3px rgba(255, 255, 255, .11), 0 20px 36px -12px rgba(255, 255, 255, .24), 0 18px 40px -14px rgba(0, 0, 0, .7);
+}
+[data-variant="v2"][data-shadow="strong"] .pd-avatar-frame {
+  box-shadow: 0 18px 36px -16px rgba(20, 22, 26, .35), 0 20px 36px -12px rgba(20, 22, 26, .30);
+}
+[data-variant="v2"][data-shadow="strong"][data-theme="dark"] .pd-avatar-frame {
+  box-shadow: 0 5px 12px -3px rgba(255, 255, 255, .14), 0 20px 36px -12px rgba(255, 255, 255, .30), 0 18px 40px -14px rgba(0, 0, 0, .7);
+}
+
+/* ---------- settings panel preview (27 Dec 2026) ---------- */
+/* Rows/panels mirror profile.css (.pf-panel/.pf-row/.pf-mini-seg/
+   .pf-switch values) retokened as pd-*: glass panels from .pd-glass,
+   inner segmented tracks on --fill-soft/--line, lens tokens when on. */
+.pd-settings { margin-top: 28px; }
+.pd-settings-title {
+  margin: 0;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 26px; line-height: 1.15; font-weight: 400; color: var(--ink);
+}
+.pd-set-group { margin: 22px 4px 0; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--ink2); }
+.pd-set-panel { margin-top: 10px; border-radius: 26px; padding: 4px 18px; }
+/* Dark settings panels: graphite glass tokens, not transparent glass
+   morphism (user, 27 Dec). Light keeps regular glass. */
+[data-theme="dark"] .pd-set-panel {
+  background: var(--graphite-glass-bg);
+  border-color: var(--graphite-glass-border);
+}
+.pd-set-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 15px 0; border-top: 1px solid var(--line);
+}
+.pd-set-row:first-child { border-top: 0; }
+.pd-set-row--stack { flex-direction: column; align-items: stretch; gap: 12px; }
+.pd-set-row--stack .pd-set-seg { align-self: flex-end; }
+.pd-set-row--dim { opacity: .55; }
+.pd-set-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.pd-set-title { font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--ink); }
+.pd-set-sub { font-size: 12.5px; line-height: 1.35; color: var(--ink2); }
+.pd-set-value { flex: none; font-size: 13.5px; line-height: 1.3; color: var(--ink2); font-variant-numeric: tabular-nums; text-align: right; }
+.pd-set-seg { background: var(--fill-soft); border: 1px solid var(--line); box-shadow: none; flex: none; }
+.pd-seg-btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+.pd-set-row-btn {
+  width: 100%; text-align: left; cursor: pointer;
+  transition: transform .28s var(--spring);
+}
+.pd-set-row-btn:active { transform: scale(.985); }
+.pd-set-chev { display: inline-flex; flex: none; color: var(--ink2); }
+.pd-set-chev svg { width: 16px; height: 16px; }
+.pd-set-foot { margin: 14px 4px 0; font-size: 12px; line-height: 1.45; color: var(--ink2); }
+
+/* Picture-frame picker (user, 27 Dec): Shapes variant retained —
+   blank silhouette thumbs + label (Names/text-only variant and the
+   test-only comparison toggle removed). Selected
+   state = design-system lens accent (--lens-*; smoked black in light,
+   white lens in dark — same as segmented .on), not a blue focus ring
+   (--focus stays reserved for :focus-visible keyboard focus). */
+.pd-frame-opts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.pd-frame-opt {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 10px 4px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--fill-soft);
+  font-size: 12.5px; font-weight: 600; line-height: 1.2; color: var(--ink);
+  transition: transform .28s var(--spring), background .3s ease, color .3s ease, border-color .3s ease, box-shadow .3s ease;
+}
+.pd-frame-opt:active { transform: scale(.96); }
+.pd-frame-opt.on {
+  background: var(--lens-bg); color: var(--lens-ink);
+  border: 1px solid var(--lens-border); box-shadow: var(--lens-shadow);
+}
+.pd-frame-opt--shapes {
+  flex-direction: column; justify-content: flex-end; gap: 6px;
+  min-height: 76px; padding: 10px 4px 8px; border-radius: 16px;
+  font-size: 12px;
+}
+.pd-frame-thumb { width: 32px; height: 36px; flex: none; }
+.pd-frame-thumb-path { fill: color-mix(in srgb, var(--ink) 45%, transparent); }
+.pd-frame-thumb-pill {
+  width: 26px; height: 36px; border-radius: 999px; flex: none;
+  background: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+/* Selected (lens) thumbs flip to lens-ink alpha so the silhouette
+   stays readable on the smoked/white lens fill. */
+.pd-frame-opt.on .pd-frame-thumb-path,
+.pd-frame-opt.on .pd-frame-thumb-pill {
+  fill: color-mix(in srgb, var(--lens-ink) 75%, transparent);
+  background: color-mix(in srgb, var(--lens-ink) 75%, transparent);
+}
+
+/* Live preview box (inside Picture frame): rectangle viewport holding
+   an exact, full-size replica of the Profile hero (AvatarHero) + name,
+   so the chosen shape previews precisely as it looks on Profile.
+   Replica only — no caption (user, 27 Dec). */
+.pd-frame-preview {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 24px 16px 20px; border-radius: 18px;
+  border: 1px solid var(--line); background: var(--fill-soft);
+}
+.pd-frame-preview .pd-name { margin-top: 14px; }
+
+/* Switch — recipe from profile.css .pf-switch (track 52×32). */
+.pd-switch {
+  position: relative; width: 52px; height: 32px; border-radius: 999px; flex: none;
+  background: var(--fill); border: 1px solid var(--line);
+  transition: background .3s ease;
+}
+.pd-switch::after {
+  content: ""; position: absolute; left: -6px; right: -6px; top: 50%;
+  height: 44px; transform: translateY(-50%);
+}
+.pd-switch-knob {
+  position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--smoked-ink);
+  box-shadow: 0 2px 6px rgba(16, 24, 38, .28);
+  transition: transform .3s var(--spring), background .3s ease;
+}
+.pd-switch.on { background: var(--lens-bg); border-color: var(--lens-border); }
+.pd-switch.on .pd-switch-knob { transform: translateX(20px); background: var(--lens-ink); }
+
+/* ---------- reduced motion / transparency (HIG) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .pd-amb img, .pd-amb-veil, .pd-icon-btn, .pd-edge-note, .pd-sound-pill,
+  .pd-open-book, .pd-sticky, .pd-postcard, .pd-notebook, .pd-dock-item,
+  .pd-frame-opt, .pd-set-row-btn, .pd-switch, .pd-switch-knob {
+    transition-duration: .01ms !important; animation-duration: .01ms !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .pd-glass { backdrop-filter: none; background: var(--bg); }
+  [data-variant="v2"] .pd-mat,
+  [data-variant="v2"] .pd-postcard,
+  [data-variant="v2"] .pd-notebook { background: var(--bg); }
+  .pd-stat-pill.pd-glass,
+  .pd-gear-btn.pd-glass { background: var(--bg); }
+  .pd-dots { opacity: .35; }
+}
