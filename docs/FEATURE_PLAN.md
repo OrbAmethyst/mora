@@ -250,7 +250,7 @@ Append new dated entries here; update status as they resolve.
   (avatar/name/email/invite pill/sign-out), "Your reading" summary
   (current stamina level + ladder display, days read, finished —
   earned, never user-set), "My Notes" (finish reflections), Settings
-  (Shelf appearance V4 current / V3 reserved-disabled, reader text
+  (Shelf appearance Standard=V4 / Minimal=V3 frameless, reader text
   size S/M/L, opt-in reminder switch default off), Account (signed-in
   email, invite status, export notes). Deliberately excluded:
   password/create-account fields, public sign-up, social/followers/
@@ -260,3 +260,83 @@ Append new dated entries here; update status as they resolve.
   whether to mirror Standard Ebooks CC0 EPUBs vs link Gutenberg files
   v1; **status: TEST design only — no auth, DB, or core wiring until
   the user approves the design and says build.**
+
+### 2026-12-27 — Settings panel inventory (Reading Desk preview → core pending)
+
+- **Context:** user picked Reading Desk **V2 + Medium shadows** as the
+  baked defaults and ruled that **all five avatar frame shapes stay
+  available** (Pill baked default; Cookie/Ghost/Pixel/Bun selectable
+  in Settings). The TEST harness bars were removed from the desk
+  preview; their controls moved into a Settings panel preview at the
+  foot of `TEST/profile-desk.html`. Everything previously saved as
+  "for Settings" is included below. Core promotion (no commit/push/
+  deploy) waits for user approval of the panel look.
+- **Appearance:** Theme Light/Dark (existing `MoraState.theme`; the
+  floating header toggle stays the contextual shortcut — no duplication
+  of state, one preference). Picture frame: Pill/Cookie/Ghost/Pixel/Bun
+  (new; live preview on avatar; shaped frames use the fixed
+  drop-shadow rules). Card shadows: Subtle/Medium/Strong (new; Medium
+  default). Shelf appearance: V4 current / **V3 reserved-disabled**
+  (`shelfMode` already in state; V3 preview in TEST `shelf-final.html`).
+- **Reading & ritual:** Reader text size S/M/L (existing dead
+  `textSize` state — wire to Reader per §3.2; spacing/font variants
+  only if S/M/L proves insufficient). Daily reminder: opt-in switch,
+  **off by default**, + reminder time (disabled until on; §3.11).
+- **Accessibility:** Motion = follows system, Transparency = follows
+  system (OS media queries already honoured app-wide; settings rows
+  state the behaviour, no override invented).
+- **Your data / account (future-triggered):** Export my notes
+  (reflections file; §3.9). Sync = "This device only" until the
+  Postgres/account trigger fires (§5), then: signed-in email,
+  invite status, sign-out (magic-link, invite-only — §7 24 Dec).
+  Clear reading data / reset on this device (§4 settings-hub concept).
+  Offline/PWA caching (§3.10) joins Your data when it lands.
+- **Deliberately NOT settings:** stamina level (earned, never
+  user-set); passwords/public sign-up (provider owns auth);
+  avatar photo/name/profile editing (excluded at alpha, §7 24 Dec —
+  frame *shape* selection is presentation, not photo editing);
+  deep stats (Ritual's job); desk V1 (lab reference only, not a user
+  preference); reader spacing/font family (deferred unless S/M/L
+  insufficient).
+- **Status:** promoted to `core/` locally 27 Dec 2026 (user approved
+  the look; pushed 27 Dec). `/profile` = Reading
+  Desk (standalone mobile / embedded desktop shell); **`/profile/settings`
+  is a separate history-pushed sub-page** — gear push, in-app Back and
+  browser/phone gesture return to `/profile`, cold deep-link Back falls
+  back to `/profile` (App `navDepthRef` + popstate). Prefs persisted in
+  `MoraState`: `avatarFrame`, `cardShadow`, `reminderOn` (+ existing
+  theme/textSize/shelfMode). Export/clear/sync rows remain inert
+  future-trigger placeholders; reminder has no scheduler yet.
+- **Later 27 Dec revisions (user, TEST preview updated):** Settings
+  moved off the Profile page to **its own page** (page shift), opened
+  by a **circular gear button beside the three hero stat pills**
+  (44px circle, not a pill); dark settings panels use **graphite
+  glass** tokens instead of transparent glass morphism (light keeps
+  regular glass). Frame picker thumbs are **all blank silhouettes**
+  (Pill photo thumb removed). Shelf labels renamed: **Standard**
+  (= V4) / **Minimal** (= V3, still reserved-disabled) — internal
+  `shelfMode` values unchanged. Shadow options reduced to **Subtle**
+  and **Standard** (Medium renamed Standard; Strong removed from UI,
+  internal level retained for lab params only). Stat pills + gear
+  switched to graphite glass tokens; **Desk ambience row removed
+  from Settings** (user, 27 Dec) — the Desk Mat sound pill on the
+  desk itself remains. The sticky's white-alpha glass values were
+  tokenized as **light graphite glass** (`--light-graphite-glass-*`,
+  same values as regular `--glass-bg/border`) and the sticky now
+  consumes them. Settings > Picture frame gained a **live preview
+  box** (full-size replica of the Profile hero — framed avatar,
+  straddling tiles, edge note, name — inside a rectangle viewport,
+  so the chosen shape shows exactly as on Profile; frame-name
+  caption below) that updates as the frame names are tapped —
+  needed because Settings is its own page, away from the desk hero.
+  Desk hero and preview share one `AvatarHero` component verbatim.
+  Preview caption removed (replica only, user, 27 Dec), frame picker
+  shows **names only** (no shape thumbs), and the shadow setting is
+  **app-wide + live**: Subtle/Standard drives desk cards and every
+  Settings panel alike (same appended layers). Settings also gained a **Patch notes** entry (Your data) linking a dedicated patch-notes page — TEST preview first (renders retail-patch-notes.md, the simplified website copy; PATCH_NOTES.md stays internal), core route /profile/settings/patch-notes promoted 27 Dec (pushed same day). Frame picker settled
+  on the **Shapes picker** (blank silhouette thumbs + label; the
+  Names/text-only variant and its test-only comparison toggle were
+  removed 27 Dec),
+  and its selected state switched from a blue `--focus` ring to the
+  design-system **lens accent** (smoked black in light, white lens
+  in dark; `--focus` remains keyboard-focus only).

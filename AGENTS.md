@@ -15,7 +15,7 @@ If code and docs disagree, code wins — then update the docs. Do not rely on me
 ## Repo map
 
 - `core/` — production Vite app. Entry: `core/src/App.tsx`, `core/src/components/`, `core/src/styles/`, `core/src/data/`.
-- `core/src/styles/tokens.css` — shared token values (28 variables: 27 themed + `--spring`). Imported first by every active core stylesheet.
+- `core/src/styles/tokens.css` — shared token values (32 variables: 31 themed + `--spring`; `--graphite-glass-*` + `--light-graphite-glass-*` added 27 Dec 2026). Imported first by every active core stylesheet.
 - `docs/DESIGN_REFERENCE.md` — canonical, detailed design reference.
 - `DESIGN.md` — portable copy of the spec + token values for external AI tools. It is updated manually alongside `docs/DESIGN_REFERENCE.md`.
 - `TEST/` — experimental variant lab (separate Vite app on port 5174). `TEST/shelf-final.html?variant=4` mirrors the production shelf interactions/spacing. V1–V3 are older lab variants and must stay untouched unless asked.
@@ -32,6 +32,7 @@ If code and docs disagree, code wins — then update the docs. Do not rely on me
 - Never add a `-webkit-backdrop-filter` twin in active stylesheets; the minifier drops the standard property. Use standard `backdrop-filter` only.
 - Cannot stress this enough: **the header UI and floating dock are fixed reference points.** Do not move them unless the user explicitly asks.
 - **Always include the URL(s) where the user can check the result** in the final answer for every completed task (core app `http://192.168.29.228:5173/…` / `http://localhost:5173/…`, TEST lab `http://192.168.29.228:5174/…` / `http://localhost:5174/…`, with the specific route/tab/scroll position needed to see the change). Verify the server is actually responding before sending the URL.
+- **Patch notes:** maintain `PATCH_NOTES.md` (repo root, internal technical history). On every user-approved commit/push, add/convert a dated entry there in the same batch (short hashes; core / TEST / docs separated; unreleased work stays under its Unreleased heading until pushed). `retail-patch-notes.md` (canonical copy in `core/src/content/`, 27 Dec 2026) is the simplified reader-facing copy derived from it — the source for the in-app Patch Notes page; keep both in step (plain language, no hashes/jargon in retail). Never commit or push without explicit approval — recording the rule does not authorize a push.
 
 ## Design system rules (non-negotiable)
 
@@ -66,7 +67,7 @@ If code and docs disagree, code wins — then update the docs. Do not rely on me
 
 ## Current `/shelf` implementation (approved V4, commit `979dbfd`)
 
-- V4 is active on both shells. V3 is reserved inactive via `MoraState.shelfMode: "v3"` (`core/src/lib/stamina.ts`, `data-shelf-mode="v3"`), for a future Profile → Settings toggle. Default is `"v4"`.
+- V4 (Standard) is the default on both shells. V3 (Minimal — frameless collection tiles, covers float on the ambient) is selectable in Profile → Settings → Shelf appearance via `MoraState.shelfMode: "v3"` (`core/src/lib/stamina.ts`, `data-shelf-mode="v3"`). Default is `"v4"`.
 - **Mobile My Shelf spacing:** `padding-top: 154px` on `.shx-pane-shelf`, `gap: 86px` on `.shx-view`, hero height `200px`.
   - At 393×852: header controls bottom `66px`, fan artwork visible `166.3–333.7px`, collections grid top `440px`, bottom `~839px`; visible headroom `~100px`, visible fan→grid gap `~106px`; pane scrolls `81px` at 393×852 (`166px` at 360×740), and at scroll end the grid clears the dock by `~6px`.
   - **Bookstore unchanged:** top padding `82px`, view gap `12px`.
@@ -112,7 +113,7 @@ npm run build
 - **Missing token categories proposed:** glass filter recipes, spacing scale + semantic spacing, radii, typography ramp, motion durations/easings, z-index scale, interaction tokens (`--tap-min`, focus ring, pressed states), and a formal floating-UI rule section in the token doc.
 - **Frozen TEST experiments** still contain legacy `-webkit-backdrop-filter` declarations (`TEST/src/versions/DesktopC.css`, etc.). Keep excluded from active enforcement unless the user asks to clean them.
 - **Home carousel dots** (`/home`, desktop + mobile) are tiny visual tap targets; known cleanup item.
-- **Product gaps:** `/ritual` and `/profile` are still placeholders; Profile → Settings toggle for V3 is not wired; backend/DB/S3 and native KMP are deferred; Safari sweep is partial (desktop light/unknown and several dark/mobile combos remain); `DESIGN.md` sync and historical doc notes need cleanup; `TEST/` + `Asset/` are currently committed in the snapshot (user deferred cleanup).
+- **Product gaps:** `/ritual` is still a placeholder; Profile (Reading Desk) + `/profile/settings` are promoted (27 Dec, pushed same day) with the Shelf appearance toggle wired (Standard = V4, Minimal = V3 frameless tiles — both selectable since 27 Dec) — reminder/export/sync settings rows are future-trigger placeholders; backend/DB/S3 and native KMP are deferred; Safari sweep is partial (desktop light/unknown and several dark/mobile combos remain); `DESIGN.md` sync and historical doc notes need cleanup; `TEST/` + `Asset/` are currently committed in the snapshot (user deferred cleanup).
 
 ## If you are starting a new session
 
